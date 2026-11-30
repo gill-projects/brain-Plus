@@ -2,372 +2,556 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz Arena</title>
 <style>
-  :root{
-    --bg:#0b0c10; --card:#17181f; --text:#ffffff; --muted:#aab0bd;
-    --accent:#818cf8; --accent-2:#a78bfa; --good:#4ade80; --bad:#f87171;
-    --border:#2a2d3a; --chip:#242637;
-    color-scheme: dark;
-  }
+  :root{ --bg:#0b0c10; --card:#17181f; --text:#ffffff; --muted:#aab0bd;
+    --accent:#818cf8; --good:#4ade80; --bad:#f87171; --warn:#fbbf24; --border:#2a2d3a; --chip:#242637; }
   *{box-sizing:border-box;}
-  html{scroll-padding-top:env(safe-area-inset-top,0px);}
-  body{
-    margin:0; background:var(--bg); color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
-    padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
-    min-height:100%;
-  }
-  header{
-    position:sticky; top:0; z-index:10; padding:14px 16px; padding-top:calc(14px + env(safe-area-inset-top,0px));
-    background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff;
-    display:flex; align-items:center; justify-content:space-between;
-  }
-  header h1{font-size:18px; margin:0; font-weight:700;}
-  header .sub{font-size:12px; opacity:.85;}
-  nav{display:flex; gap:6px; padding:10px 14px; overflow-x:auto; border-bottom:1px solid var(--border); background:var(--bg);}
-  nav button{
-    border:1px solid var(--border); background:var(--card); color:var(--text);
-    padding:8px 14px; border-radius:999px; font-size:13px; white-space:nowrap; cursor:pointer;
-  }
-  nav button.active{background:var(--accent); border-color:var(--accent); color:#fff;}
-  main{padding:16px; max-width:640px; margin:0 auto;}
-  .card{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:12px;}
-  .cat-row{display:flex; justify-content:space-between; align-items:center; gap:10px;}
-  .cat-row .name{font-weight:600; font-size:15px;}
-  .cat-row .count{font-size:12px; color:var(--muted);}
-  .btn{background:var(--accent); color:#fff; border:none; padding:9px 14px; border-radius:9px; font-size:13px; cursor:pointer;}
-  .btn.secondary{background:transparent; color:var(--accent); border:1px solid var(--accent);}
-  .btn.danger{background:transparent; color:var(--bad); border:1px solid var(--bad);}
-  .btn:disabled{opacity:.5; cursor:default;}
-  input[type=text], select, textarea{
-    width:100%; padding:10px; border-radius:9px; border:1px solid var(--border);
-    background:var(--bg); color:var(--text); font-size:14px; margin-top:4px;
-  }
-  label{font-size:12px; color:var(--muted); display:block; margin-top:10px;}
-  .opt-row{display:flex; gap:8px; align-items:center; margin-top:8px;}
-  .opt-row input[type=text]{flex:1;}
-  .q-opt{
-    display:block; width:100%; text-align:left; padding:12px; margin-top:8px; border-radius:10px;
-    border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:14px; cursor:pointer;
-  }
-  .q-opt.correct{border-color:var(--good); background:color-mix(in srgb, var(--good) 15%, var(--bg));}
-  .q-opt.wrong{border-color:var(--bad); background:color-mix(in srgb, var(--bad) 15%, var(--bg));}
-  .pill{display:inline-block; background:var(--chip); color:var(--accent); font-size:11px; padding:3px 9px; border-radius:999px; margin-right:6px;}
-  .empty{color:var(--muted); font-size:13px; text-align:center; padding:30px 10px;}
-  .lb-row{display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); font-size:14px;}
-  .lb-row:last-child{border-bottom:none;}
-  .lb-rank{color:var(--muted); width:28px; display:inline-block;}
-  .credits{font-weight:700; color:var(--good);}
-  .top-actions{display:flex; justify-content:flex-end; gap:8px; margin-bottom:10px;}
-  .banner{font-size:12px; color:var(--muted); background:var(--chip); padding:8px 12px; border-radius:9px; margin-bottom:12px;}
-  .name-gate{display:flex; flex-direction:column; gap:10px; align-items:center; text-align:center; padding:40px 20px;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;}
+  header{padding:16px;background:linear-gradient(135deg,#4f46e5,#7c3aed);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+  header h1{margin:0;font-size:18px;}
+  nav{display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+  nav button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:7px 14px;border-radius:999px;font-size:13px;cursor:pointer;}
+  nav button.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  main{padding:16px;max-width:640px;margin:0 auto;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;}
+  .row{display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:12px;}
+  .btn{background:var(--accent);color:#fff;border:none;padding:10px 16px;border-radius:9px;cursor:pointer;font-size:14px;}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .btn.secondary{background:transparent;border:1px solid var(--accent);color:var(--accent);}
+  .btn.small{padding:6px 12px;font-size:12px;}
+  .opt{display:block;width:100%;text-align:left;padding:12px;margin-top:8px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;font-size:14px;}
+  .opt:disabled{cursor:default;opacity:.7;}
+  .muted{color:var(--muted);font-size:13px;}
+  .pill{display:inline-block;background:var(--chip);color:var(--accent);font-size:11px;padding:3px 9px;border-radius:999px;}
+  .status-pill{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:var(--chip);color:var(--warn);}
+  .status-pill.ok{color:var(--good);}
+  .status-pill.no{color:var(--bad);}
+  .center{text-align:center;padding:40px 10px;}
+  .ok{color:var(--good);} .no{color:var(--bad);}
+  .notice{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--chip);font-size:13px;}
 </style>
 </head>
 <body>
 <header>
-  <div>
-    <h1>Quiz Arena</h1>
-    <div class="sub" id="whoami">loading…</div>
-  </div>
-  <div id="creditsBadge" style="font-size:13px;"></div>
+  <h1>Quiz Arena</h1>
+  <div id="userBox"></div>
 </header>
-<nav id="tabs"></nav>
-<main id="main"><div class="empty">Loading…</div></main>
+<nav id="tabs" style="display:none;"></nav>
+<main id="main"><div class="center muted">Loading…</div></main>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
-let db, user, uid, isOwner = false;
-let categories = [], quizzes = [], leaderboard = [], myLb = null;
-let activeTab = "play";
-let playState = { catId: null, quizId: null, chosen: null };
-let myName = "";
-let selectedLang = '';
-try { selectedLang = localStorage.getItem('quizLang') || ''; } catch(e){}
+// ---------- CONFIG ----------
+const firebaseConfig = {
+  apiKey: "AIzaSyCEdc2Tq1k-degwmsPJySot5Vs6GpPceLk",
+  authDomain: "mobile-with-child-hand.firebaseapp.com",
+  databaseURL: "https://mobile-with-child-hand-default-rtdb.firebaseio.com",
+  projectId: "mobile-with-child-hand",
+  storageBucket: "mobile-with-child-hand.firebasestorage.app",
+  messagingSenderId: "748075839928",
+  appId: "1:748075839928:web:cfda2f62fe4755c6e75f4d"
+};
+const OWNER_UID = "GMbbDWXjw1PoXq8nYSCNhG2O9Wu1";
+const CREDIT_REWARD = 10;
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.database();
+
+let user = null;
+let isOwner = false;
+let categories = {};
+let questions = {};
+let myCredits = 0;
+
+// Per-user progress stored under userData/{uid}/...
+let mySolved = {};     // { [qId]: true } -> answered & credited (no repeat credit)
+let myUnresolved = {}; // { [qId]: true } -> wrong / pending retry
+let myCredited = {};   // { [qId]: true } -> explicit credited map
+let myPending = {};    // { [qId]: true } -> waiting for owner review
+
+let submissions = {};
+let answerKeys = {};
+
+// Player tabs: 'new' | 'unsolved' | 'credited'
+// Owner tab: 'admin'
+let activeTab = 'new';
+let view = { catId: null, qId: null, source: 'new', submitting: false };
 
 const $main = document.getElementById('main');
+const $userBox = document.getElementById('userBox');
 const $tabs = document.getElementById('tabs');
-const $whoami = document.getElementById('whoami');
-const $creditsBadge = document.getElementById('creditsBadge');
 
-function esc(s){ const d=document.createElement('div'); d.textContent = s==null?'':String(s); return d.innerHTML; }
+function esc(s){
+  const d = document.createElement('div');
+  d.textContent = s == null ? '' : String(s);
+  return d.innerHTML;
+}
 
-function wireLangSelect(){
-  const sel = document.getElementById('langSelect');
-  if (!sel) return;
-  sel.onchange = () => {
-    selectedLang = sel.value;
-    try { localStorage.setItem('quizLang', selectedLang); } catch(e){}
-    render();
+function resetState(){
+  categories = {};
+  questions = {};
+  myCredits = 0;
+  mySolved = {};
+  myUnresolved = {};
+  myCredited = {};
+  myPending = {};
+  submissions = {};
+  answerKeys = {};
+  activeTab = 'new';
+  view = { catId: null, qId: null, source: 'new', submitting: false };
+}
+
+// ---------- AUTH ----------
+auth.onAuthStateChanged(u => {
+  user = u;
+  isOwner = !!(u && u.uid === OWNER_UID);
+  resetState();
+  renderHeader();
+  if (u) {
+    attachData();
+  } else {
+    $tabs.style.display = 'none';
+    renderSignIn();
+  }
+});
+
+function renderHeader(){
+  if (user) {
+    $userBox.innerHTML = `<span style="font-size:13px;">⭐ ${esc(myCredits)} &nbsp; ${esc(user.displayName || '')}</span> <button class="btn secondary" id="outBtn" style="margin-left:8px;">Sign out</button>`;
+    document.getElementById('outBtn').onclick = () => auth.signOut();
+  } else {
+    $userBox.innerHTML = '';
+  }
+}
+
+function renderSignIn(){
+  $main.innerHTML = `<div class="card center">
+    <p>Sign in with Google to play and earn credits.</p>
+    <button class="btn" id="inBtn">Sign in with Google</button>
+  </div>`;
+  document.getElementById('inBtn').onclick = () => {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(provider).catch(e => alert(e.message));
   };
+}
+
+// ---------- DATA ----------
+function attachData(){
+  db.ref('categories').on('value', snap => { categories = snap.val() || {}; render(); });
+  db.ref('questions').on('value', snap => { questions = snap.val() || {}; render(); });
+  db.ref('userCredits/' + user.uid).on('value', snap => { myCredits = Number(snap.val() || 0); renderHeader(); });
+
+  // Backward-compatible with older 'answered' if present, plus new explicit maps
+  db.ref('userData/' + user.uid + '/answered').on('value', snap => {
+    const legacy = snap.val() || {};
+    Object.keys(legacy).forEach(qId => {
+      if (legacy[qId] && !myCredited[qId] && !mySolved[qId]) {
+        myPending[qId] = true;
+      }
+    });
+    render();
+  });
+  db.ref('userData/' + user.uid + '/solvedQuestions').on('value', snap => {
+    mySolved = snap.val() || {};
+    render();
+  });
+  db.ref('userData/' + user.uid + '/unresolvedQuestions').on('value', snap => {
+    myUnresolved = snap.val() || {};
+    render();
+  });
+  db.ref('userData/' + user.uid + '/creditedQuestions').on('value', snap => {
+    myCredited = snap.val() || {};
+    render();
+  });
+  db.ref('userData/' + user.uid + '/pendingQuestions').on('value', snap => {
+    myPending = snap.val() || {};
+    render();
+  });
+
+  if (isOwner) {
+    db.ref('submissions').on('value', snap => { submissions = snap.val() || {}; render(); });
+    db.ref('answerKeys').on('value', snap => { answerKeys = snap.val() || {}; render(); }, () => {});
+  }
+
+  setTabs();
+  render();
+}
+
+function isQuestionCredited(qId){
+  return !!(myCredited[qId] || mySolved[qId]);
+}
+
+function isQuestionUnresolved(qId){
+  return !isQuestionCredited(qId) && !!myUnresolved[qId];
+}
+
+function isQuestionSeenOrHandled(qId){
+  return !!(isQuestionCredited(qId) || myUnresolved[qId] || myPending[qId]);
+}
+
+function getNewQuestionsForCat(catId){
+  return Object.entries(questions).filter(([id, q]) =>
+    q && q.categoryId === catId && q.isActive !== false && !isQuestionSeenOrHandled(id)
+  );
+}
+
+function getUnsolvedQuestions(){
+  return Object.entries(questions).filter(([id, q]) =>
+    q && q.isActive !== false && isQuestionUnresolved(id) && !myPending[id]
+  );
+}
+
+function getCreditedQuestions(){
+  return Object.entries(questions).filter(([id, q]) =>
+    q && isQuestionCredited(id)
+  );
 }
 
 function setTabs(){
+  const unsolvedCount = getUnsolvedQuestions().length;
+  const creditedCount = getCreditedQuestions().length;
+
   const tabs = [
-    {id:'play', label:'Play'},
-    {id:'leaderboard', label:'Leaderboard'},
+    { id: 'new', label: 'New' },
+    { id: 'unsolved', label: `Unsolved (${unsolvedCount})` },
+    { id: 'credited', label: `Credited (${creditedCount})` }
   ];
-  if (isOwner) tabs.push({id:'admin', label:'Manage'});
-  $tabs.innerHTML = tabs.map(t => `<button data-tab="${t.id}" class="${activeTab===t.id?'active':''}">${esc(t.label)}</button>`).join('');
-  $tabs.querySelectorAll('button').forEach(b => b.onclick = () => { activeTab = b.dataset.tab; playState = {catId:null, quizId:null, chosen:null}; render(); });
-}
+  if (isOwner) {
+    const pendingRev = Object.values(submissions).filter(s => s && !s.reviewed).length;
+    tabs.push({ id: 'admin', label: `Review (${pendingRev})` });
+  }
 
-function render(){
-  setTabs();
-  $creditsBadge.textContent = myLb ? `⭐ ${myLb.credits||0} credits` : '';
-  if (activeTab === 'play') return renderPlay();
-  if (activeTab === 'leaderboard') return renderLeaderboard();
-  if (activeTab === 'admin') return renderAdmin();
-}
+  $tabs.style.display = 'flex';
+  $tabs.innerHTML = tabs.map(t =>
+    `<button data-tab="${t.id}" class="${activeTab === t.id ? 'active' : ''}">${esc(t.label)}</button>`
+  ).join('');
 
-// ---------- PLAY ----------
-function renderPlay(){
-  if (!myName){
-    $main.innerHTML = `
-      <div class="card name-gate">
-        <div style="font-size:15px;">What should we call you on the leaderboard?</div>
-        <input id="nameInput" type="text" placeholder="Your name" style="max-width:260px;">
-        <button class="btn" id="nameSave">Start</button>
-      </div>`;
-    document.getElementById('nameSave').onclick = async () => {
-      const v = document.getElementById('nameInput').value.trim();
-      if (!v) return;
-      myName = v;
-      await db.collection('leaderboard').doc(uid).set({ name: myName, credits: (myLb&&myLb.credits)||0, answered: (myLb&&myLb.answered)||[] });
+  $tabs.querySelectorAll('button').forEach(b => {
+    b.onclick = () => {
+      activeTab = b.dataset.tab;
+      view = { catId: null, qId: null, source: activeTab, submitting: false };
       render();
     };
+  });
+}
+
+// ---------- RENDER ----------
+function render(){
+  if (!user) return;
+  renderHeader();
+  setTabs();
+
+  if (activeTab === 'admin' && isOwner) return renderAdmin();
+  if (view.qId) return renderQuestion();
+  if (activeTab === 'new') {
+    if (view.catId) return renderNewQuestionList();
+    return renderCategories();
+  }
+  if (activeTab === 'unsolved') return renderUnsolvedList();
+  if (activeTab === 'credited') return renderCreditedList();
+  renderCategories();
+}
+
+function renderCategories(){
+  const keys = Object.keys(categories);
+  if (!keys.length){
+    $main.innerHTML = '<div class="muted center">No categories yet.</div>';
     return;
   }
-
-  if (playState.quizId){
-    const q = quizzes.find(x => x.id === playState.quizId);
-    if (!q) { playState.quizId = null; return renderPlay(); }
-    const already = myLb && (myLb.answered||[]).includes(q.id);
-    $main.innerHTML = `
-      <div class="top-actions"><button class="btn secondary" id="backBtn">← Back</button></div>
-      <div class="card">
-        <span class="pill">${esc(categories.find(c=>c.id===q.category)?.name || 'Quiz')}</span>
-        <div style="font-weight:600; margin-top:10px; font-size:16px;">${esc(q.question)}</div>
-        <div id="opts"></div>
-        ${already ? `<div class="banner" style="margin-top:12px;">You've already earned credit for this question.</div>` : ''}
-      </div>`;
-    document.getElementById('backBtn').onclick = () => { playState.quizId=null; render(); };
-    const $opts = document.getElementById('opts');
-    q.options.forEach((opt, i) => {
-      const b = document.createElement('button');
-      b.className = 'q-opt';
-      b.textContent = opt;
-      b.onclick = () => chooseAnswer(q, i, b, $opts);
-      if (already) b.disabled = true;
-      $opts.appendChild(b);
-    });
-    return;
-  }
-
-  if (playState.catId){
-    const cat = categories.find(c => c.id === playState.catId);
-    const qs = quizzes.filter(q => q.category === playState.catId && (!selectedLang || (q.language||'English')===selectedLang));
-    $main.innerHTML = `
-      <div class="top-actions"><button class="btn secondary" id="backBtn">← Categories</button></div>
-      <div class="card"><div class="name">${esc(cat ? cat.name : 'Category')}</div></div>
-      ${qs.length ? qs.map(q => `
-        <div class="card cat-row" data-qid="${q.id}" style="cursor:pointer;">
-          <div class="name" style="font-weight:500;">${esc(q.question)}</div>
-          <div class="count">${myLb && (myLb.answered||[]).includes(q.id) ? '✓ done' : ''}</div>
-        </div>`).join('') : `<div class="empty">No quizzes in this category yet.</div>`}
-    `;
-    document.getElementById('backBtn').onclick = () => { playState.catId=null; render(); };
-    $main.querySelectorAll('[data-qid]').forEach(el => el.onclick = () => { playState.quizId = el.dataset.qid; render(); });
-    return;
-  }
-
-  const langs = Array.from(new Set(quizzes.map(q => q.language || 'English'))).sort();
-  const langBar = `<div class="card" style="padding:12px 16px;">
-    <label style="margin-top:0;">Language</label>
-    <select id="langSelect">
-      <option value="">All languages</option>
-      ${langs.map(l => `<option value="${esc(l)}" ${selectedLang===l?'selected':''}>${esc(l)}</option>`).join('')}
-    </select>
-  </div>`;
-
-  if (!categories.length){
-    $main.innerHTML = langBar + `<div class="empty">No categories yet.${isOwner ? ' Go to Manage to add one.' : ' Check back soon.'}</div>`;
-    wireLangSelect();
-    return;
-  }
-  $main.innerHTML = langBar + categories.map(c => {
-    const count = quizzes.filter(q => q.category === c.id && (!selectedLang || (q.language||'English')===selectedLang)).length;
-    return `<div class="card cat-row" data-cid="${c.id}" style="cursor:pointer;">
-      <div><div class="name">${esc(c.name)}</div><div class="count">${count} quiz${count===1?'':'zes'}</div></div>
+  $main.innerHTML = keys.map(k => {
+    const count = getNewQuestionsForCat(k).length;
+    return `<div class="card row" data-cat="${esc(k)}">
+      <div>
+        <strong>${esc(categories[k])}</strong>
+        <div class="muted">${count} new question${count === 1 ? '' : 's'}</div>
+      </div>
       <div>›</div>
     </div>`;
   }).join('');
-  $main.querySelectorAll('[data-cid]').forEach(el => el.onclick = () => { playState.catId = el.dataset.cid; render(); });
-  wireLangSelect();
-}
 
-async function chooseAnswer(q, idx, btn, $opts){
-  if (playState.chosen !== null) return;
-  playState.chosen = idx;
-  const already = myLb && (myLb.answered||[]).includes(q.id);
-  [...$opts.children].forEach((el, i) => {
-    el.disabled = true;
-    if (i === q.correctIndex) el.classList.add('correct');
-    else if (i === idx) el.classList.add('wrong');
+  document.querySelectorAll('[data-cat]').forEach(el => {
+    el.onclick = () => {
+      view.catId = el.dataset.cat;
+      view.qId = null;
+      view.source = 'new';
+      render();
+    };
   });
-  if (idx === q.correctIndex && !already){
-    const newAnswered = [...((myLb&&myLb.answered)||[]), q.id];
-    const newCredits = ((myLb&&myLb.credits)||0) + 10;
-    try {
-      await db.collection('leaderboard').doc(uid).set({ name: myName, credits: newCredits, answered: newAnswered });
-    } catch(e){ /* retry silently next snapshot */ }
-  }
 }
 
-// ---------- LEADERBOARD ----------
-function renderLeaderboard(){
-  const sorted = [...leaderboard].sort((a,b) => (b.credits||0) - (a.credits||0));
-  if (!sorted.length){ $main.innerHTML = `<div class="empty">No players yet. Be the first to take a quiz!</div>`; return; }
-  $main.innerHTML = `<div class="card">` + sorted.map((p, i) => `
-    <div class="lb-row"><span><span class="lb-rank">#${i+1}</span>${esc(p.name||'Player')}${p.id===uid ? ' (you)' : ''}</span><span class="credits">${p.credits||0}</span></div>
-  `).join('') + `</div>
-  <div class="banner">Credits are tracked per player on this page and are meant as a simple record for you to settle payments from — like any client-side app, a technically savvy player could inflate their own count, so treat totals as a guide rather than an audited ledger.</div>`;
-}
-
-// ---------- ADMIN ----------
-function renderAdmin(){
+function renderNewQuestionList(){
+  const qs = getNewQuestionsForCat(view.catId);
   $main.innerHTML = `
-    <div class="card">
-      <div class="name">Add category</div>
-      <input id="newCatName" type="text" placeholder="e.g. General Knowledge">
-      <button class="btn" id="addCatBtn" style="margin-top:10px;">Add category</button>
-    </div>
-    <div class="card">
-      <div class="name">Add quiz question</div>
-      <label>Category</label>
-      <select id="quizCat">${categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
-      <label>Language</label>
-      <input id="quizLang" type="text" list="langOptions" placeholder="e.g. English, Hindi, Urdu" value="English">
-      <datalist id="langOptions">
-        <option value="English"></option>
-        <option value="Hindi"></option>
-        <option value="Urdu"></option>
-        <option value="Punjabi"></option>
-        <option value="Arabic"></option>
-      </datalist>
-      <label>Question</label>
-      <textarea id="quizQ" rows="2" placeholder="Type the question"></textarea>
-      <label>Options (mark the correct one)</label>
-      <div id="optWrap"></div>
-      <button class="btn" id="addQuizBtn" style="margin-top:12px;" ${categories.length?'':'disabled'}>Add quiz</button>
-      ${categories.length ? '' : '<div class="banner" style="margin-top:10px;">Add a category first.</div>'}
-    </div>
-    <div class="card">
-      <div class="name">Existing categories</div>
-      ${categories.length ? categories.map(c => `
-        <div class="cat-row" style="padding:8px 0; border-bottom:1px solid var(--border);">
-          <div>${esc(c.name)} <span class="count">(${quizzes.filter(q=>q.category===c.id).length})</span></div>
-          <button class="btn danger" data-delcat="${c.id}">Remove</button>
-        </div>`).join('') : '<div class="empty">None yet.</div>'}
-    </div>
-    <div class="card">
-      <div class="name">Existing quizzes</div>
-      ${quizzes.length ? quizzes.map(q => `
-        <div class="cat-row" style="padding:8px 0; border-bottom:1px solid var(--border);">
-          <div style="max-width:75%;">${esc(q.question)} <span class="count">— ${esc(categories.find(c=>c.id===q.category)?.name||'?')} · ${esc(q.language||'English')}</span></div>
-          <button class="btn danger" data-delquiz="${q.id}">Remove</button>
-        </div>`).join('') : '<div class="empty">None yet.</div>'}
-    </div>
-  `;
+    <button class="btn secondary" id="back">← Categories</button>
+    <div class="card" style="margin-top:10px;"><strong>${esc(categories[view.catId] || '')}</strong></div>
+    ${qs.length
+      ? qs.map(([id, q]) => `
+          <div class="card row" data-q="${esc(id)}" data-src="new">
+            <div>${esc(q.question)}</div>
+            <div class="muted">New ›</div>
+          </div>`).join('')
+      : '<div class="muted center">No new questions left in this category. Check Unsolved tab for earlier attempts.</div>'}`;
 
-  const $optWrap = document.getElementById('optWrap');
-  function buildOptRows(n){
-    $optWrap.innerHTML = '';
-    for (let i=0;i<n;i++){
-      const row = document.createElement('div');
-      row.className = 'opt-row';
-      row.innerHTML = `<input type="radio" name="correctOpt" value="${i}" ${i===0?'checked':''}><input type="text" class="optInput" placeholder="Option ${i+1}">`;
-      $optWrap.appendChild(row);
-    }
+  document.getElementById('back').onclick = () => { view.catId = null; render(); };
+  document.querySelectorAll('[data-q]').forEach(el => {
+    el.onclick = () => {
+      view.qId = el.dataset.q;
+      view.source = el.dataset.src || 'new';
+      view.submitting = false;
+      render();
+    };
+  });
+}
+
+function renderUnsolvedList(){
+  const qs = getUnsolvedQuestions();
+  if (!qs.length){
+    $main.innerHTML = '<div class="muted center">No unsolved questions right now.</div>';
+    return;
   }
-  buildOptRows(4);
+  $main.innerHTML = `
+    <div class="card"><div class="muted">Retry earlier unsolved questions. Once credited, they move to Credited and won’t earn credit again.</div></div>
+    ${qs.map(([id, q]) => `
+      <div class="card row" data-q="${esc(id)}" data-src="unsolved">
+        <div>
+          <span class="pill">${esc(categories[q.categoryId] || 'General')}</span>
+          <div style="margin-top:6px;">${esc(q.question)}</div>
+        </div>
+        <div class="status-pill no">Unsolved</div>
+      </div>`).join('')}`;
 
-  document.getElementById('addCatBtn').onclick = async () => {
-    const v = document.getElementById('newCatName').value.trim();
-    if (!v) return;
-    await db.collection('categories').add({ name: v, createdAt: Date.now() });
-  };
-
-  document.getElementById('addQuizBtn').onclick = async () => {
-    const cat = document.getElementById('quizCat').value;
-    const question = document.getElementById('quizQ').value.trim();
-    const language = (document.getElementById('quizLang').value || 'English').trim();
-    const opts = [...document.querySelectorAll('.optInput')].map(i => i.value.trim());
-    const correctIndex = Number(document.querySelector('input[name=correctOpt]:checked').value);
-    if (!question || opts.some(o => !o)) { alert('Fill in the question and all options.'); return; }
-    await db.collection('quizzes').add({ category: cat, question, options: opts, correctIndex, language, createdAt: Date.now() });
-    document.getElementById('quizQ').value = '';
-    document.querySelectorAll('.optInput').forEach(i => i.value = '');
-  };
-
-  $main.querySelectorAll('[data-delcat]').forEach(b => b.onclick = async () => {
-    const id = b.dataset.delcat;
-    if (!confirm('Remove this category and all its quizzes?')) return;
-    const toDelete = quizzes.filter(q => q.category === id);
-    for (const q of toDelete) await db.collection('quizzes').doc(q.id).delete();
-    await db.collection('categories').doc(id).delete();
-  });
-  $main.querySelectorAll('[data-delquiz]').forEach(b => b.onclick = async () => {
-    if (!confirm('Remove this quiz?')) return;
-    await db.collection('quizzes').doc(b.dataset.delquiz).delete();
+  document.querySelectorAll('[data-q]').forEach(el => {
+    el.onclick = () => {
+      view.qId = el.dataset.q;
+      view.source = 'unsolved';
+      view.submitting = false;
+      render();
+    };
   });
 }
 
-// ---------- SEED ----------
-async function seedIfEmpty(){
-  const catsSnap = await db.collection('categories').get();
-  if (!catsSnap.empty) return;
-  const gk = await db.collection('categories').add({ name: 'General Knowledge', createdAt: Date.now() });
-  const sci = await db.collection('categories').add({ name: 'Science', createdAt: Date.now() });
-  const seedQuizzes = [
-    { category: gk.id, question: 'What is the capital of France?', options: ['Paris','Rome','Berlin','Madrid'], correctIndex: 0, language: 'English' },
-    { category: gk.id, question: 'Which ocean is the largest?', options: ['Atlantic','Indian','Pacific','Arctic'], correctIndex: 2, language: 'English' },
-    { category: sci.id, question: 'What gas do plants absorb from the air?', options: ['Oxygen','Carbon dioxide','Nitrogen','Hydrogen'], correctIndex: 1, language: 'English' },
-    { category: sci.id, question: 'How many legs does a spider have?', options: ['6','8','10','12'], correctIndex: 1, language: 'English' },
-  ];
-  for (const q of seedQuizzes) await db.collection('quizzes').add({ ...q, createdAt: Date.now() });
+function renderCreditedList(){
+  const qs = getCreditedQuestions();
+  if (!qs.length){
+    $main.innerHTML = '<div class="muted center">No credited questions yet.</div>';
+    return;
+  }
+  $main.innerHTML = qs.map(([id, q]) => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span class="pill">${esc(categories[q.categoryId] || 'General')}</span>
+        <span class="status-pill ok">✓ Credited</span>
+      </div>
+      <div style="margin-top:8px;">${esc(q.question)}</div>
+    </div>`).join('');
 }
 
-// ---------- INIT ----------
-async function init(){
-  user = await claude.use('user');
-  db = await claude.use('db');
-  if (!db){ $main.innerHTML = '<div class="empty">Storage is unavailable in this view.</div>'; return; }
-  uid = user ? await user.id() : null;
-  isOwner = user ? await user.isOwner() : false;
-  $whoami.textContent = isOwner ? 'Manager view' : 'Player';
+function renderQuestion(){
+  const q = questions[view.qId];
+  if (!q) { view.qId = null; return render(); }
 
-  db.collection('categories').orderBy('createdAt','asc').onSnapshot(snap => {
-    categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    render();
-  }, () => {});
+  const alreadyCredited = isQuestionCredited(view.qId);
+  const isPending = !!myPending[view.qId];
+  const locked = alreadyCredited || isPending || view.submitting;
 
-  db.collection('quizzes').orderBy('createdAt','asc').onSnapshot(snap => {
-    quizzes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    render();
-  }, () => {});
+  let statusNotice = '';
+  if (alreadyCredited) {
+    statusNotice = '<div class="notice ok">✓ This question is already credited. Repeat credit is disabled.</div>';
+  } else if (isPending) {
+    statusNotice = '<div class="notice">Submitted — waiting for review. It will not repeat in New until handled.</div>';
+  } else if (view.source === 'unsolved') {
+    statusNotice = '<div class="notice">Unsolved retry — submit your answer for review.</div>';
+  }
 
-  db.collection('leaderboard').onSnapshot(snap => {
-    leaderboard = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    myLb = uid ? leaderboard.find(p => p.id === uid) || null : null;
-    if (myLb && myLb.name) myName = myLb.name;
-    render();
-  }, () => {});
+  $main.innerHTML = `
+    <button class="btn secondary" id="back">← Back</button>
+    <div class="card" style="margin-top:10px;">
+      <span class="pill">${esc(categories[q.categoryId] || '')}</span>
+      <div style="font-weight:600;margin-top:10px;font-size:16px;">${esc(q.question)}</div>
+      <div id="opts"></div>
+      ${statusNotice}
+    </div>`;
 
-  if (isOwner) seedIfEmpty().catch(()=>{});
+  document.getElementById('back').onclick = () => { view.qId = null; render(); };
+
+  const $opts = document.getElementById('opts');
+  Object.entries(q.options || {}).forEach(([key, text]) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = text;
+    b.disabled = locked;
+    b.onclick = () => submitAnswer(view.qId, q, key, $opts);
+    $opts.appendChild(b);
+  });
 }
 
-init();
+async function submitAnswer(qId, q, chosenKey, $opts){
+  if (view.submitting || isQuestionCredited(qId) || myPending[qId]) return;
+  view.submitting = true;
+  [...$opts.children].forEach(el => { el.disabled = true; });
+
+  try {
+    await db.ref('submissions').push({
+      uid: user.uid,
+      name: user.displayName || '',
+      questionId: qId,
+      categoryId: q.categoryId,
+      chosenOption: chosenKey,
+      fromUnsolved: view.source === 'unsolved',
+      createdAt: firebase.database.ServerValue.TIMESTAMP,
+      reviewed: false
+    });
+
+    // Mark seen/pending so it won't keep repeating in New
+    await db.ref(`userData/${user.uid}/pendingQuestions/${qId}`).set(true);
+    await db.ref(`userData/${user.uid}/answered/${qId}`).set(true);
+
+    // Keep track in unresolved until reviewed/credited
+    if (!myUnresolved[qId]) {
+      await db.ref(`userData/${user.uid}/unresolvedQuestions/${qId}`).set(true);
+    }
+
+    view.submitting = false;
+    render();
+  } catch (e) {
+    console.error(e);
+    view.submitting = false;
+    render();
+  }
+}
+
+// ---------- ADMIN / REVIEW (owner only) ----------
+function isSubmissionCorrect(s){
+  if (!s) return false;
+  const key = answerKeys[s.questionId];
+  return key !== undefined && key !== null && s.chosenOption === key;
+}
+
+async function grantCreditOnce(uid, qId, subId, amount = CREDIT_REWARD){
+  const alreadySnap = await db.ref(`userData/${uid}/creditedQuestions/${qId}`).get();
+  if (alreadySnap.exists() && alreadySnap.val() === true) {
+    await db.ref(`userData/${uid}/solvedQuestions/${qId}`).set(true);
+    await db.ref(`userData/${uid}/unresolvedQuestions/${qId}`).remove();
+    await db.ref(`userData/${uid}/pendingQuestions/${qId}`).remove();
+    if (subId) await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: true });
+    return false;
+  }
+
+  await db.ref(`userCredits/${uid}`).transaction(current => (Number(current) || 0) + amount);
+  await db.ref(`userData/${uid}/creditedQuestions/${qId}`).set(true);
+  await db.ref(`userData/${uid}/solvedQuestions/${qId}`).set(true);
+  await db.ref(`userData/${uid}/unresolvedQuestions/${qId}`).remove();
+  await db.ref(`userData/${uid}/pendingQuestions/${qId}`).remove();
+  if (subId) {
+    await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: true });
+  }
+  return true;
+}
+
+async function markUnresolvedOnly(uid, qId, subId){
+  const alreadySnap = await db.ref(`userData/${uid}/creditedQuestions/${qId}`).get();
+  if (alreadySnap.exists() && alreadySnap.val() === true) {
+    await db.ref(`userData/${uid}/unresolvedQuestions/${qId}`).remove();
+    await db.ref(`userData/${uid}/pendingQuestions/${qId}`).remove();
+    if (subId) await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: true });
+    return;
+  }
+
+  await db.ref(`userData/${uid}/unresolvedQuestions/${qId}`).set(true);
+  await db.ref(`userData/${uid}/pendingQuestions/${qId}`).remove();
+  if (subId) {
+    await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: false });
+  }
+}
+
+function renderAdmin(){
+  const entries = Object.entries(submissions).filter(([id, s]) => s && !s.reviewed);
+  if (!entries.length){
+    $main.innerHTML = '<div class="muted center">No pending submissions to review.</div>';
+    return;
+  }
+
+  const pendingCorrectCount = entries.filter(([id, s]) => isSubmissionCorrect(s)).length;
+
+  const bulkBar = `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+    <div class="muted">${entries.length} pending (${pendingCorrectCount} correct)</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn small" id="creditAllBtn" ${pendingCorrectCount ? '' : 'disabled'}>Credit all correct</button>
+      <button class="btn small secondary" id="unsolvedAllBtn">Unsolved for all</button>
+    </div>
+  </div>`;
+
+  $main.innerHTML = bulkBar + entries.map(([id, s]) => {
+    const q = questions[s.questionId] || {};
+    const key = answerKeys[s.questionId];
+    const known = key !== undefined && key !== null;
+    const correct = known ? (s.chosenOption === key) : null;
+    const chosenText = (q.options && q.options[s.chosenOption]) || s.chosenOption;
+    const correctText = known ? ((q.options && q.options[key]) || key) : '—';
+
+    return `<div class="card">
+      <div>
+        <strong>${esc(s.name || 'Player')}</strong> <span class="muted">answered</span>
+        ${s.fromUnsolved ? '<span class="pill" style="margin-left:6px;">From Unsolved</span>' : ''}
+      </div>
+      <div style="margin-top:6px;">${esc(q.question || s.questionId)}</div>
+      <div class="muted" style="margin-top:6px;">Chose: ${esc(chosenText)}</div>
+      ${known
+        ? `<div class="${correct ? 'ok' : 'no'}" style="margin-top:4px;">Correct answer: ${esc(correctText)} — ${correct ? '✓ correct' : '✗ wrong'}</div>`
+        : '<div class="muted" style="margin-top:4px;">Answer key not set for this question yet.</div>'}
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn small" data-credit="${esc(id)}" data-uid="${esc(s.uid)}" data-qid="${esc(s.questionId)}" ${known && correct ? '' : 'disabled'}>Credit +${CREDIT_REWARD}</button>
+        <button class="btn small secondary" data-skip="${esc(id)}" data-uid="${esc(s.uid)}" data-qid="${esc(s.questionId)}">Keep Unresolved (no credit)</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  $main.querySelectorAll('[data-credit]').forEach(b => {
+    b.onclick = async () => {
+      b.disabled = true;
+      await grantCreditOnce(b.dataset.uid, b.dataset.qid, b.dataset.credit, CREDIT_REWARD);
+      render();
+    };
+  });
+
+  $main.querySelectorAll('[data-skip]').forEach(b => {
+    b.onclick = async () => {
+      b.disabled = true;
+      await markUnresolvedOnly(b.dataset.uid, b.dataset.qid, b.dataset.skip);
+      render();
+    };
+  });
+
+  const creditAllBtn = document.getElementById('creditAllBtn');
+  if (creditAllBtn) {
+    creditAllBtn.onclick = async () => {
+      creditAllBtn.disabled = true;
+      creditAllBtn.textContent = 'Crediting…';
+      const toCredit = entries.filter(([id, s]) => isSubmissionCorrect(s));
+      for (const [id, s] of toCredit) {
+        await grantCreditOnce(s.uid, s.questionId, id, CREDIT_REWARD);
+      }
+      render();
+    };
+  }
+
+  const unsolvedAllBtn = document.getElementById('unsolvedAllBtn');
+  if (unsolvedAllBtn) {
+    unsolvedAllBtn.onclick = async () => {
+      unsolvedAllBtn.disabled = true;
+      unsolvedAllBtn.textContent = 'Moving…';
+      for (const [id, s] of entries) {
+        await markUnresolvedOnly(s.uid, s.questionId, id);
+      }
+      render();
+    };
+  }
+}
 </script>
 </body>
 </html>
