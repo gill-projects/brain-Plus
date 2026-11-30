@@ -1,707 +1,373 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>General Knowledge Quiz</title>
-  <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      background: #f3f6fb;
-      color: #1f2937;
-      padding: 16px;
-      display: flex;
-      justify-content: center;
-    }
-    .app {
-      width: 100%;
-      max-width: 640px;
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 20px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-    }
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #e5e7eb;
-      padding-bottom: 12px;
-      margin-bottom: 18px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .title { font-size: 1.2rem; font-weight: 700; margin: 0; }
-    .badge {
-      background: #eef2ff;
-      color: #3730a3;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-    .q-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-size: 0.9rem;
-      color: #4b5563;
-      font-weight: 600;
-    }
-    .q-text {
-      font-size: 1.1rem;
-      font-weight: 600;
-      line-height: 1.55;
-      margin: 0 0 16px;
-    }
-    .options { display: grid; gap: 10px; }
-    .opt-btn {
-      width: 100%;
-      text-align: left;
-      padding: 12px 14px;
-      border: 1.5px solid #d1d5db;
-      border-radius: 10px;
-      background: #fff;
-      font-size: 1rem;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-    .opt-btn:hover:not(:disabled) { border-color: #4f46e5; background: #f8faff; }
-    .opt-btn.correct { border-color: #15803d; background: #dcfce7; color: #14532d; font-weight: 600; }
-    .opt-btn.wrong { border-color: #b91c1c; background: #fee2e2; color: #7f1d1d; font-weight: 600; }
-    .footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 18px;
-      gap: 10px;
-    }
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 18px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-primary { background: #4f46e5; color: #fff; }
-    .btn-primary:disabled { background: #9ca3af; cursor: not-allowed; }
-    .status { color: #4b5563; padding: 24px 8px; text-align: center; line-height: 1.6; }
-    .result-box { text-align: center; padding: 20px 10px; }
-    .score-big { font-size: 2rem; font-weight: 800; color: #4f46e5; margin: 8px 0; }
-    .timer-badge {
-      background: #eef2ff;
-      color: #3730a3;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      min-width: 54px;
-      text-align: center;
-    }
-    .timer-badge.low { background: #fee2e2; color: #b91c1c; }
-    .btn-secondary {
-      background: #eef2ff;
-      color: #3730a3;
-    }
-    .btn-secondary:hover { background: #e0e7ff; }
-    .user-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-      font-size: 0.85rem;
-      color: #4b5563;
-    }
-    .user-bar .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .user-bar button {
-      font-size: 0.8rem;
-      padding: 6px 10px;
-    }
-    .name-screen { text-align: center; padding: 20px 8px; }
-    .name-screen input {
-      width: 100%;
-      max-width: 280px;
-      padding: 10px 12px;
-      border: 1.5px solid #d1d5db;
-      border-radius: 10px;
-      font-size: 1rem;
-      margin: 14px 0;
-    }
-    .history-list {
-      text-align: left;
-      max-width: 320px;
-      margin: 14px auto;
-      font-size: 0.85rem;
-      color: #374151;
-    }
-    .history-list div { padding: 4px 0; border-bottom: 1px solid #f1f5f9; }
-    #importFileInput { display: none; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz Arena</title>
+<style>
+  :root{
+    --bg:#0b0c10; --card:#17181f; --text:#ffffff; --muted:#aab0bd;
+    --accent:#818cf8; --accent-2:#a78bfa; --good:#4ade80; --bad:#f87171;
+    --border:#2a2d3a; --chip:#242637;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-padding-top:env(safe-area-inset-top,0px);}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+    min-height:100%;
+  }
+  header{
+    position:sticky; top:0; z-index:10; padding:14px 16px; padding-top:calc(14px + env(safe-area-inset-top,0px));
+    background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  header h1{font-size:18px; margin:0; font-weight:700;}
+  header .sub{font-size:12px; opacity:.85;}
+  nav{display:flex; gap:6px; padding:10px 14px; overflow-x:auto; border-bottom:1px solid var(--border); background:var(--bg);}
+  nav button{
+    border:1px solid var(--border); background:var(--card); color:var(--text);
+    padding:8px 14px; border-radius:999px; font-size:13px; white-space:nowrap; cursor:pointer;
+  }
+  nav button.active{background:var(--accent); border-color:var(--accent); color:#fff;}
+  main{padding:16px; max-width:640px; margin:0 auto;}
+  .card{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:12px;}
+  .cat-row{display:flex; justify-content:space-between; align-items:center; gap:10px;}
+  .cat-row .name{font-weight:600; font-size:15px;}
+  .cat-row .count{font-size:12px; color:var(--muted);}
+  .btn{background:var(--accent); color:#fff; border:none; padding:9px 14px; border-radius:9px; font-size:13px; cursor:pointer;}
+  .btn.secondary{background:transparent; color:var(--accent); border:1px solid var(--accent);}
+  .btn.danger{background:transparent; color:var(--bad); border:1px solid var(--bad);}
+  .btn:disabled{opacity:.5; cursor:default;}
+  input[type=text], select, textarea{
+    width:100%; padding:10px; border-radius:9px; border:1px solid var(--border);
+    background:var(--bg); color:var(--text); font-size:14px; margin-top:4px;
+  }
+  label{font-size:12px; color:var(--muted); display:block; margin-top:10px;}
+  .opt-row{display:flex; gap:8px; align-items:center; margin-top:8px;}
+  .opt-row input[type=text]{flex:1;}
+  .q-opt{
+    display:block; width:100%; text-align:left; padding:12px; margin-top:8px; border-radius:10px;
+    border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:14px; cursor:pointer;
+  }
+  .q-opt.correct{border-color:var(--good); background:color-mix(in srgb, var(--good) 15%, var(--bg));}
+  .q-opt.wrong{border-color:var(--bad); background:color-mix(in srgb, var(--bad) 15%, var(--bg));}
+  .pill{display:inline-block; background:var(--chip); color:var(--accent); font-size:11px; padding:3px 9px; border-radius:999px; margin-right:6px;}
+  .empty{color:var(--muted); font-size:13px; text-align:center; padding:30px 10px;}
+  .lb-row{display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); font-size:14px;}
+  .lb-row:last-child{border-bottom:none;}
+  .lb-rank{color:var(--muted); width:28px; display:inline-block;}
+  .credits{font-weight:700; color:var(--good);}
+  .top-actions{display:flex; justify-content:flex-end; gap:8px; margin-bottom:10px;}
+  .banner{font-size:12px; color:var(--muted); background:var(--chip); padding:8px 12px; border-radius:9px; margin-bottom:12px;}
+  .name-gate{display:flex; flex-direction:column; gap:10px; align-items:center; text-align:center; padding:40px 20px;}
+</style>
 </head>
 <body>
-  <div class="app">
-    <div class="header">
-      <h1 class="title">General Knowledge Quiz</h1>
-      <span class="badge" id="scoreBadge">Score: 0</span>
-    </div>
-    <div class="user-bar" id="userBar" style="display:none;">
-      <span id="userNameLabel"></span>
-      <span id="totalCreditsLabel" class="badge"></span>
-      <div class="actions">
-        <button class="btn btn-secondary" id="newSessionBtn">New Session</button>
-        <button class="btn btn-secondary" id="historyBtn">View History</button>
-        <button class="btn btn-secondary" id="adminDashboardBtn" style="display:none;">Admin Dashboard</button>
-        <button class="btn btn-secondary" id="exportBtn">Export Progress</button>
-        <button class="btn btn-secondary" id="importBtn">Import Progress</button>
-        <input type="file" id="importFileInput" accept="application/json" />
-      </div>
-    </div>
-    <div id="content" class="status">Loading questions from the database...</div>
+<header>
+  <div>
+    <h1>Quiz Arena</h1>
+    <div class="sub" id="whoami">loading…</div>
   </div>
+  <div id="creditsBadge" style="font-size:13px;"></div>
+</header>
+<nav id="tabs"></nav>
+<main id="main"><div class="empty">Loading…</div></main>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import { getDatabase, ref, get, push, set } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-    import {
-      getAuth,
-      signInAnonymously,
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+<script>
+let db, user, uid, isOwner = false;
+let categories = [], quizzes = [], leaderboard = [], myLb = null;
+let activeTab = "play";
+let playState = { catId: null, quizId: null, chosen: null };
+let myName = "";
+let selectedLang = '';
+try { selectedLang = localStorage.getItem('quizLang') || ''; } catch(e){}
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyCEdc2Tq1k-degwmsPJySot5Vs6GpPceLk",
-      authDomain: "mobile-with-child-hand.firebaseapp.com",
-      databaseURL: "https://mobile-with-child-hand-default-rtdb.firebaseio.com",
-      projectId: "mobile-with-child-hand",
-      storageBucket: "mobile-with-child-hand.firebasestorage.app",
-      messagingSenderId: "748075839928",
-      appId: "1:748075839928:web:cfda2f62fe4755c6e75f4d"
+const $main = document.getElementById('main');
+const $tabs = document.getElementById('tabs');
+const $whoami = document.getElementById('whoami');
+const $creditsBadge = document.getElementById('creditsBadge');
+
+function esc(s){ const d=document.createElement('div'); d.textContent = s==null?'':String(s); return d.innerHTML; }
+
+function wireLangSelect(){
+  const sel = document.getElementById('langSelect');
+  if (!sel) return;
+  sel.onchange = () => {
+    selectedLang = sel.value;
+    try { localStorage.setItem('quizLang', selectedLang); } catch(e){}
+    render();
+  };
+}
+
+function setTabs(){
+  const tabs = [
+    {id:'play', label:'Play'},
+    {id:'leaderboard', label:'Leaderboard'},
+  ];
+  if (isOwner) tabs.push({id:'admin', label:'Manage'});
+  $tabs.innerHTML = tabs.map(t => `<button data-tab="${t.id}" class="${activeTab===t.id?'active':''}">${esc(t.label)}</button>`).join('');
+  $tabs.querySelectorAll('button').forEach(b => b.onclick = () => { activeTab = b.dataset.tab; playState = {catId:null, quizId:null, chosen:null}; render(); });
+}
+
+function render(){
+  setTabs();
+  $creditsBadge.textContent = myLb ? `⭐ ${myLb.credits||0} credits` : '';
+  if (activeTab === 'play') return renderPlay();
+  if (activeTab === 'leaderboard') return renderLeaderboard();
+  if (activeTab === 'admin') return renderAdmin();
+}
+
+// ---------- PLAY ----------
+function renderPlay(){
+  if (!myName){
+    $main.innerHTML = `
+      <div class="card name-gate">
+        <div style="font-size:15px;">What should we call you on the leaderboard?</div>
+        <input id="nameInput" type="text" placeholder="Your name" style="max-width:260px;">
+        <button class="btn" id="nameSave">Start</button>
+      </div>`;
+    document.getElementById('nameSave').onclick = async () => {
+      const v = document.getElementById('nameInput').value.trim();
+      if (!v) return;
+      myName = v;
+      await db.collection('leaderboard').doc(uid).set({ name: myName, credits: (myLb&&myLb.credits)||0, answered: (myLb&&myLb.answered)||[] });
+      render();
     };
+    return;
+  }
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    const auth = getAuth(app);
-
-    const contentEl = document.getElementById("content");
-    const scoreBadgeEl = document.getElementById("scoreBadge");
-
-    const categoryMap = {
-      general: "General",
-      gk: "General"
-    };
-
-    let questions = [];
-    let currentIndex = 0;
-    let score = 0;
-    let answered = false;
-    const QUESTION_TIME = 30; // seconds per question
-    const SESSION_QUESTION_LIMIT = 15; // max questions per quiz session
-    let timeLeft = QUESTION_TIME;
-    let timerInterval = null;
-
-    const NAME_KEY = "gkQuizUserName";
-    const EMAIL_KEY = "gkQuizUserEmail";
-    const ROLE_KEY = "gkQuizUserRole";
-    const PROGRESS_KEY = "gkQuizProgress";
-    const ADMIN_EMAIL = "muhammadsarwarcka@gmail.com";
-    const userBarEl = document.getElementById("userBar");
-    const userNameLabelEl = document.getElementById("userNameLabel");
-    const exportBtnEl = document.getElementById("exportBtn");
-    const importBtnEl = document.getElementById("importBtn");
-    const importFileInputEl = document.getElementById("importFileInput");
-    const newSessionBtnEl = document.getElementById("newSessionBtn");
-    const historyBtnEl = document.getElementById("historyBtn");
-    const adminDashboardBtnEl = document.getElementById("adminDashboardBtn");
-    const totalCreditsLabelEl = document.getElementById("totalCreditsLabel");
-    let currentUserName = "";
-    let currentUserRole = "User";
-
-    newSessionBtnEl.addEventListener("click", () => {
-      if (!currentUserName) return;
-      clearInterval(timerInterval);
-      loadQuestions();
+  if (playState.quizId){
+    const q = quizzes.find(x => x.id === playState.quizId);
+    if (!q) { playState.quizId = null; return renderPlay(); }
+    const already = myLb && (myLb.answered||[]).includes(q.id);
+    $main.innerHTML = `
+      <div class="top-actions"><button class="btn secondary" id="backBtn">← Back</button></div>
+      <div class="card">
+        <span class="pill">${esc(categories.find(c=>c.id===q.category)?.name || 'Quiz')}</span>
+        <div style="font-weight:600; margin-top:10px; font-size:16px;">${esc(q.question)}</div>
+        <div id="opts"></div>
+        ${already ? `<div class="banner" style="margin-top:12px;">You've already earned credit for this question.</div>` : ''}
+      </div>`;
+    document.getElementById('backBtn').onclick = () => { playState.quizId=null; render(); };
+    const $opts = document.getElementById('opts');
+    q.options.forEach((opt, i) => {
+      const b = document.createElement('button');
+      b.className = 'q-opt';
+      b.textContent = opt;
+      b.onclick = () => chooseAnswer(q, i, b, $opts);
+      if (already) b.disabled = true;
+      $opts.appendChild(b);
     });
+    return;
+  }
 
-    function shuffleArray(arr) {
-      const a = arr.slice();
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
+  if (playState.catId){
+    const cat = categories.find(c => c.id === playState.catId);
+    const qs = quizzes.filter(q => q.category === playState.catId && (!selectedLang || (q.language||'English')===selectedLang));
+    $main.innerHTML = `
+      <div class="top-actions"><button class="btn secondary" id="backBtn">← Categories</button></div>
+      <div class="card"><div class="name">${esc(cat ? cat.name : 'Category')}</div></div>
+      ${qs.length ? qs.map(q => `
+        <div class="card cat-row" data-qid="${q.id}" style="cursor:pointer;">
+          <div class="name" style="font-weight:500;">${esc(q.question)}</div>
+          <div class="count">${myLb && (myLb.answered||[]).includes(q.id) ? '✓ done' : ''}</div>
+        </div>`).join('') : `<div class="empty">No quizzes in this category yet.</div>`}
+    `;
+    document.getElementById('backBtn').onclick = () => { playState.catId=null; render(); };
+    $main.querySelectorAll('[data-qid]').forEach(el => el.onclick = () => { playState.quizId = el.dataset.qid; render(); });
+    return;
+  }
+
+  const langs = Array.from(new Set(quizzes.map(q => q.language || 'English'))).sort();
+  const langBar = `<div class="card" style="padding:12px 16px;">
+    <label style="margin-top:0;">Language</label>
+    <select id="langSelect">
+      <option value="">All languages</option>
+      ${langs.map(l => `<option value="${esc(l)}" ${selectedLang===l?'selected':''}>${esc(l)}</option>`).join('')}
+    </select>
+  </div>`;
+
+  if (!categories.length){
+    $main.innerHTML = langBar + `<div class="empty">No categories yet.${isOwner ? ' Go to Manage to add one.' : ' Check back soon.'}</div>`;
+    wireLangSelect();
+    return;
+  }
+  $main.innerHTML = langBar + categories.map(c => {
+    const count = quizzes.filter(q => q.category === c.id && (!selectedLang || (q.language||'English')===selectedLang)).length;
+    return `<div class="card cat-row" data-cid="${c.id}" style="cursor:pointer;">
+      <div><div class="name">${esc(c.name)}</div><div class="count">${count} quiz${count===1?'':'zes'}</div></div>
+      <div>›</div>
+    </div>`;
+  }).join('');
+  $main.querySelectorAll('[data-cid]').forEach(el => el.onclick = () => { playState.catId = el.dataset.cid; render(); });
+  wireLangSelect();
+}
+
+async function chooseAnswer(q, idx, btn, $opts){
+  if (playState.chosen !== null) return;
+  playState.chosen = idx;
+  const already = myLb && (myLb.answered||[]).includes(q.id);
+  [...$opts.children].forEach((el, i) => {
+    el.disabled = true;
+    if (i === q.correctIndex) el.classList.add('correct');
+    else if (i === idx) el.classList.add('wrong');
+  });
+  if (idx === q.correctIndex && !already){
+    const newAnswered = [...((myLb&&myLb.answered)||[]), q.id];
+    const newCredits = ((myLb&&myLb.credits)||0) + 10;
+    try {
+      await db.collection('leaderboard').doc(uid).set({ name: myName, credits: newCredits, answered: newAnswered });
+    } catch(e){ /* retry silently next snapshot */ }
+  }
+}
+
+// ---------- LEADERBOARD ----------
+function renderLeaderboard(){
+  const sorted = [...leaderboard].sort((a,b) => (b.credits||0) - (a.credits||0));
+  if (!sorted.length){ $main.innerHTML = `<div class="empty">No players yet. Be the first to take a quiz!</div>`; return; }
+  $main.innerHTML = `<div class="card">` + sorted.map((p, i) => `
+    <div class="lb-row"><span><span class="lb-rank">#${i+1}</span>${esc(p.name||'Player')}${p.id===uid ? ' (you)' : ''}</span><span class="credits">${p.credits||0}</span></div>
+  `).join('') + `</div>
+  <div class="banner">Credits are tracked per player on this page and are meant as a simple record for you to settle payments from — like any client-side app, a technically savvy player could inflate their own count, so treat totals as a guide rather than an audited ledger.</div>`;
+}
+
+// ---------- ADMIN ----------
+function renderAdmin(){
+  $main.innerHTML = `
+    <div class="card">
+      <div class="name">Add category</div>
+      <input id="newCatName" type="text" placeholder="e.g. General Knowledge">
+      <button class="btn" id="addCatBtn" style="margin-top:10px;">Add category</button>
+    </div>
+    <div class="card">
+      <div class="name">Add quiz question</div>
+      <label>Category</label>
+      <select id="quizCat">${categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
+      <label>Language</label>
+      <input id="quizLang" type="text" list="langOptions" placeholder="e.g. English, Hindi, Urdu" value="English">
+      <datalist id="langOptions">
+        <option value="English"></option>
+        <option value="Hindi"></option>
+        <option value="Urdu"></option>
+        <option value="Punjabi"></option>
+        <option value="Arabic"></option>
+      </datalist>
+      <label>Question</label>
+      <textarea id="quizQ" rows="2" placeholder="Type the question"></textarea>
+      <label>Options (mark the correct one)</label>
+      <div id="optWrap"></div>
+      <button class="btn" id="addQuizBtn" style="margin-top:12px;" ${categories.length?'':'disabled'}>Add quiz</button>
+      ${categories.length ? '' : '<div class="banner" style="margin-top:10px;">Add a category first.</div>'}
+    </div>
+    <div class="card">
+      <div class="name">Existing categories</div>
+      ${categories.length ? categories.map(c => `
+        <div class="cat-row" style="padding:8px 0; border-bottom:1px solid var(--border);">
+          <div>${esc(c.name)} <span class="count">(${quizzes.filter(q=>q.category===c.id).length})</span></div>
+          <button class="btn danger" data-delcat="${c.id}">Remove</button>
+        </div>`).join('') : '<div class="empty">None yet.</div>'}
+    </div>
+    <div class="card">
+      <div class="name">Existing quizzes</div>
+      ${quizzes.length ? quizzes.map(q => `
+        <div class="cat-row" style="padding:8px 0; border-bottom:1px solid var(--border);">
+          <div style="max-width:75%;">${esc(q.question)} <span class="count">— ${esc(categories.find(c=>c.id===q.category)?.name||'?')} · ${esc(q.language||'English')}</span></div>
+          <button class="btn danger" data-delquiz="${q.id}">Remove</button>
+        </div>`).join('') : '<div class="empty">None yet.</div>'}
+    </div>
+  `;
+
+  const $optWrap = document.getElementById('optWrap');
+  function buildOptRows(n){
+    $optWrap.innerHTML = '';
+    for (let i=0;i<n;i++){
+      const row = document.createElement('div');
+      row.className = 'opt-row';
+      row.innerHTML = `<input type="radio" name="correctOpt" value="${i}" ${i===0?'checked':''}><input type="text" class="optInput" placeholder="Option ${i+1}">`;
+      $optWrap.appendChild(row);
     }
+  }
+  buildOptRows(4);
 
-    function getProgress() {
-      try {
-        const raw = localStorage.getItem(PROGRESS_KEY);
-        return raw ? JSON.parse(raw) : { name: currentUserName, history: [] };
-      } catch (e) {
-        return { name: currentUserName, history: [] };
-      }
-    }
+  document.getElementById('addCatBtn').onclick = async () => {
+    const v = document.getElementById('newCatName').value.trim();
+    if (!v) return;
+    await db.collection('categories').add({ name: v, createdAt: Date.now() });
+  };
 
-    function saveProgressRecord(finalScore, maxScore) {
-      const progress = getProgress();
-      progress.name = currentUserName;
-      progress.history = progress.history || [];
-      progress.history.push({
-        date: new Date().toISOString(),
-        score: finalScore,
-        maxScore: maxScore
-      });
-      try {
-        localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
-      } catch (e) {
-        console.error("Could not save progress:", e);
-      }
+  document.getElementById('addQuizBtn').onclick = async () => {
+    const cat = document.getElementById('quizCat').value;
+    const question = document.getElementById('quizQ').value.trim();
+    const language = (document.getElementById('quizLang').value || 'English').trim();
+    const opts = [...document.querySelectorAll('.optInput')].map(i => i.value.trim());
+    const correctIndex = Number(document.querySelector('input[name=correctOpt]:checked').value);
+    if (!question || opts.some(o => !o)) { alert('Fill in the question and all options.'); return; }
+    await db.collection('quizzes').add({ category: cat, question, options: opts, correctIndex, language, createdAt: Date.now() });
+    document.getElementById('quizQ').value = '';
+    document.querySelectorAll('.optInput').forEach(i => i.value = '');
+  };
 
-      // Also send this result to Firebase so the admin can see everyone's scores.
-      try {
-        const email = localStorage.getItem(EMAIL_KEY) || "";
-        const newRef = push(ref(db, "submissions"));
-        set(newRef, {
-          name: currentUserName,
-          email: email,
-          score: finalScore,
-          maxScore: maxScore,
-          date: new Date().toISOString()
-        });
-      } catch (e) {
-        console.error("Could not send result to Firebase:", e);
-      }
-    }
+  $main.querySelectorAll('[data-delcat]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.delcat;
+    if (!confirm('Remove this category and all its quizzes?')) return;
+    const toDelete = quizzes.filter(q => q.category === id);
+    for (const q of toDelete) await db.collection('quizzes').doc(q.id).delete();
+    await db.collection('categories').doc(id).delete();
+  });
+  $main.querySelectorAll('[data-delquiz]').forEach(b => b.onclick = async () => {
+    if (!confirm('Remove this quiz?')) return;
+    await db.collection('quizzes').doc(b.dataset.delquiz).delete();
+  });
+}
 
-    function getTotalCredits() {
-      const progress = getProgress();
-      const history = progress.history || [];
-      return history.reduce((sum, h) => sum + (h.score || 0), 0);
-    }
+// ---------- SEED ----------
+async function seedIfEmpty(){
+  const catsSnap = await db.collection('categories').get();
+  if (!catsSnap.empty) return;
+  const gk = await db.collection('categories').add({ name: 'General Knowledge', createdAt: Date.now() });
+  const sci = await db.collection('categories').add({ name: 'Science', createdAt: Date.now() });
+  const seedQuizzes = [
+    { category: gk.id, question: 'What is the capital of France?', options: ['Paris','Rome','Berlin','Madrid'], correctIndex: 0, language: 'English' },
+    { category: gk.id, question: 'Which ocean is the largest?', options: ['Atlantic','Indian','Pacific','Arctic'], correctIndex: 2, language: 'English' },
+    { category: sci.id, question: 'What gas do plants absorb from the air?', options: ['Oxygen','Carbon dioxide','Nitrogen','Hydrogen'], correctIndex: 1, language: 'English' },
+    { category: sci.id, question: 'How many legs does a spider have?', options: ['6','8','10','12'], correctIndex: 1, language: 'English' },
+  ];
+  for (const q of seedQuizzes) await db.collection('quizzes').add({ ...q, createdAt: Date.now() });
+}
 
-    function updateUserBar() {
-      if (currentUserName) {
-        userBarEl.style.display = "flex";
-        userNameLabelEl.textContent = `${currentUserRole}: ${currentUserName}`;
-        totalCreditsLabelEl.textContent = `Total Credits: ${getTotalCredits()}`;
-        adminDashboardBtnEl.style.display = currentUserRole === "Admin" ? "inline-block" : "none";
-      } else {
-        userBarEl.style.display = "none";
-      }
-    }
+// ---------- INIT ----------
+async function init(){
+  user = await claude.use('user');
+  db = await claude.use('db');
+  if (!db){ $main.innerHTML = '<div class="empty">Storage is unavailable in this view.</div>'; return; }
+  uid = user ? await user.id() : null;
+  isOwner = user ? await user.isOwner() : false;
+  $whoami.textContent = isOwner ? 'Manager view' : 'Player';
 
-    exportBtnEl.addEventListener("click", () => {
-      const progress = getProgress();
-      const blob = new Blob([JSON.stringify(progress, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `quiz-progress-${(currentUserName || "user").replace(/\s+/g, "_")}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    });
+  db.collection('categories').orderBy('createdAt','asc').onSnapshot(snap => {
+    categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    render();
+  }, () => {});
 
-    adminDashboardBtnEl.addEventListener("click", async () => {
-      clearInterval(timerInterval);
-      contentEl.className = "status";
-      contentEl.innerHTML = "Loading all users' results from Firebase...";
-      try {
-        const snap = await get(ref(db, "submissions"));
-        if (!snap.exists()) {
-          contentEl.innerHTML = `
-            <p>No submissions found yet.</p>
-            <button class="btn btn-primary" id="backToQuizBtn">Back to Quiz</button>
-          `;
-        } else {
-          const rawData = snap.val();
-          const rows = Object.values(rawData).sort((a, b) =>
-            new Date(b.date) - new Date(a.date)
-          );
-          const rowsHtml = rows.map(r => {
-            const d = new Date(r.date);
-            const dateStr = isNaN(d) ? r.date : d.toLocaleString();
-            return `<div><b>${r.name}</b> (${r.email || "no email"}) — ${r.score} / ${r.maxScore} — ${dateStr}</div>`;
-          }).join("");
-          contentEl.innerHTML = `
-            <h2>Admin Dashboard — All Submissions</h2>
-            <div class="history-list">${rowsHtml}</div>
-            <button class="btn btn-primary" id="backToQuizBtn">Back to Quiz</button>
-          `;
-        }
-        document.getElementById("backToQuizBtn").addEventListener("click", () => {
-          renderQuestion();
-        });
-      } catch (err) {
-        console.error(err);
-        contentEl.innerHTML =
-          "Could not load submissions. Please check your Realtime Database <b>Rules</b> allow reading the <b>submissions</b> node.<br><small>" +
-          err.message +
-          "</small>";
-      }
-    });
+  db.collection('quizzes').orderBy('createdAt','asc').onSnapshot(snap => {
+    quizzes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    render();
+  }, () => {});
 
-    historyBtnEl.addEventListener("click", () => {
-      const progress = getProgress();
-      const history = (progress.history || []).slice().reverse();
-      if (history.length === 0) {
-        alert("No completed quiz attempts saved yet for this user in this browser.");
-        return;
-      }
-      const lines = history.map((h, i) => {
-        const d = new Date(h.date);
-        const dateStr = isNaN(d) ? h.date : d.toLocaleString();
-        return `${i + 1}. ${dateStr} — ${h.score} / ${h.maxScore}`;
-      });
-      alert(
-        `Completed attempts for ${currentUserName} (saved in this browser):\n\n` +
-        lines.join("\n") +
-        `\n\nTotal Credits: ${getTotalCredits()}`
-      );
-    });
+  db.collection('leaderboard').onSnapshot(snap => {
+    leaderboard = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    myLb = uid ? leaderboard.find(p => p.id === uid) || null : null;
+    if (myLb && myLb.name) myName = myLb.name;
+    render();
+  }, () => {});
 
-    importBtnEl.addEventListener("click", () => importFileInputEl.click());
+  if (isOwner) seedIfEmpty().catch(()=>{});
+}
 
-    importFileInputEl.addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const imported = JSON.parse(reader.result);
-          if (!imported || !Array.isArray(imported.history)) {
-            alert("This file doesn't look like a valid progress file.");
-            return;
-          }
-          localStorage.setItem(PROGRESS_KEY, JSON.stringify(imported));
-          if (imported.name) {
-            currentUserName = imported.name;
-            localStorage.setItem(NAME_KEY, currentUserName);
-          }
-          updateUserBar();
-          alert("Progress imported successfully.");
-        } catch (err) {
-          alert("Could not read this file. Please choose a valid progress JSON file.");
-        }
-      };
-      reader.readAsText(file);
-      importFileInputEl.value = "";
-    });
-
-    function showNameScreen() {
-      contentEl.className = "name-screen";
-      contentEl.innerHTML = `
-        <h2>Welcome</h2>
-        <p>Please enter your name and email to start the quiz.</p>
-        <input type="text" id="nameInput" placeholder="Your name" />
-        <input type="email" id="emailInput" placeholder="Your email (optional)" />
-        <input type="password" id="passwordInput" placeholder="Password" style="display:none;" />
-        <div>
-          <button class="btn btn-primary" id="startBtn">Start Quiz</button>
-        </div>
-      `;
-
-      const emailInputEl = document.getElementById("emailInput");
-      const passwordInputEl = document.getElementById("passwordInput");
-      emailInputEl.addEventListener("input", () => {
-        const typed = emailInputEl.value.trim().toLowerCase();
-        passwordInputEl.style.display = typed === ADMIN_EMAIL ? "block" : "none";
-        if (typed !== ADMIN_EMAIL) passwordInputEl.value = "";
-      });
-
-      document.getElementById("startBtn").addEventListener("click", async () => {
-        const nameVal = document.getElementById("nameInput").value.trim();
-        const emailVal = document.getElementById("emailInput").value.trim();
-        const passwordVal = document.getElementById("passwordInput").value;
-
-        if (!nameVal) {
-          alert("Please enter your name.");
-          return;
-        }
-
-        const isAdminEmail = emailVal.toLowerCase() === ADMIN_EMAIL;
-        const startBtnEl = document.getElementById("startBtn");
-        startBtnEl.disabled = true;
-
-        const withTimeout = (promise, ms) =>
-          Promise.race([
-            promise,
-            new Promise((_, reject) =>
-              setTimeout(() => reject(new Error("timed-out")), ms)
-            )
-          ]);
-
-        try {
-          if (auth.currentUser) {
-            await signOut(auth);
-          }
-          if (isAdminEmail) {
-            if (!passwordVal) {
-              alert("Please enter the admin password to log in as Admin.");
-              startBtnEl.disabled = false;
-              return;
-            }
-            await withTimeout(signInWithEmailAndPassword(auth, emailVal, passwordVal), 10000);
-            currentUserRole = "Admin";
-          } else {
-            await withTimeout(signInAnonymously(auth), 10000);
-            currentUserRole = "User";
-          }
-        } catch (err) {
-          console.error(err);
-          if (err.message === "timed-out") {
-            alert(
-              "Sign-in is taking too long. If you opened this file directly from storage, " +
-              "please open it through a hosted link instead (see note below the quiz)."
-            );
-          } else {
-            alert("Sign-in failed: " + err.message);
-          }
-          startBtnEl.disabled = false;
-          return;
-        }
-
-        currentUserName = nameVal;
-        localStorage.setItem(NAME_KEY, currentUserName);
-        localStorage.setItem(EMAIL_KEY, emailVal);
-        localStorage.setItem(ROLE_KEY, currentUserRole);
-        updateUserBar();
-        loadQuestions();
-      });
-    }
-
-    function initUser() {
-      let decided = false;
-
-      const decide = (user) => {
-        if (decided) return;
-        decided = true;
-        const savedName = localStorage.getItem(NAME_KEY);
-        if (user && savedName) {
-          currentUserName = savedName;
-          currentUserRole = localStorage.getItem(ROLE_KEY) || "User";
-          updateUserBar();
-          loadQuestions();
-        } else {
-          showNameScreen();
-        }
-      };
-
-      // Safety timeout: if Firebase Auth doesn't respond quickly (can happen when
-      // this file is opened directly from storage instead of a hosted URL),
-      // don't hang forever — just show the name screen.
-      setTimeout(() => decide(null), 6000);
-
-      try {
-        const unsubscribe = onAuthStateChanged(
-          auth,
-          (user) => {
-            unsubscribe();
-            decide(user);
-          },
-          (err) => {
-            console.error("Auth state error:", err);
-            decide(null);
-          }
-        );
-      } catch (err) {
-        console.error("Could not initialize auth state check:", err);
-        decide(null);
-      }
-    }
-
-     async function loadQuestions() {
-      try {
-        contentEl.className = "status";
-        contentEl.innerHTML = "Loading questions from the database...";
-        const snap = await get(ref(db, "questions"));
-        if (!snap.exists()) {
-          contentEl.innerHTML = "The <b>questions</b> node in the database is empty or was not found.";
-          return;
-        }
-
-        const rawData = snap.val();
-        const allQuestions = Object.entries(rawData)
-          .map(([id, item]) => ({ id, ...item }))
-          .filter(q => q && q.isActive !== false && q.question && q.options);
-
-        if (allQuestions.length === 0) {
-          contentEl.innerHTML = "No active questions were found.";
-          return;
-        }
-
-        questions = shuffleArray(allQuestions).slice(0, SESSION_QUESTION_LIMIT);
-
-        currentIndex = 0;
-        score = 0;
-        updateScoreBadge();
-        renderQuestion();
-      } catch (err) {
-        console.error(err);
-        contentEl.innerHTML =
-          "There was a problem loading the questions. Please check your Realtime Database <b>Rules</b>.<br><small>" +
-          err.message +
-          "</small>";
-      }
-    }
-
-    function updateScoreBadge() {
-      scoreBadgeEl.textContent = `Score: ${score} / ${questions.length * 10}`;
-    }
-
-    function formatCategory(catId) {
-      const raw = String(catId || "").trim();
-      if (!raw) return "General";
-      return categoryMap[raw.toLowerCase()] || raw;
-    }
-
-    function renderQuestion() {
-      answered = false;
-      const q = questions[currentIndex];
-      const optionKeys = ["a", "b", "c", "d"].filter(k => k in q.options);
-      const catText = formatCategory(q.categoryId);
-
-      contentEl.className = "";
-      contentEl.innerHTML = `
-        <div class="question-box">
-          <div class="q-header-row">
-            <span>Question ${currentIndex + 1} / ${questions.length}</span>
-            <span>Category: ${catText}</span>
-            <span class="timer-badge" id="timerBadge">${QUESTION_TIME}s</span>
-          </div>
-          <p class="q-text">${q.question}</p>
-          <div class="options" id="optionsContainer"></div>
-        </div>
-        <div class="footer">
-          <span>${q.id}</span>
-          <button class="btn btn-primary" id="nextBtn" disabled>
-            ${currentIndex + 1 === questions.length ? "See Result" : "Next Question"}
-          </button>
-        </div>
-      `;
-
-      const optionsContainer = document.getElementById("optionsContainer");
-      const nextBtn = document.getElementById("nextBtn");
-
-      optionKeys.forEach(key => {
-        const btn = document.createElement("button");
-        btn.className = "opt-btn";
-        btn.textContent = `${key.toUpperCase()}: ${q.options[key]}`;
-        btn.addEventListener("click", () => handleSelect(key, btn, optionsContainer, q.correctOption, nextBtn));
-        optionsContainer.appendChild(btn);
-      });
-
-      nextBtn.addEventListener("click", () => {
-        currentIndex++;
-        if (currentIndex < questions.length) {
-          renderQuestion();
-        } else {
-          renderResult();
-        }
-      });
-
-      startTimer(q, optionsContainer, nextBtn);
-    }
-
-    function startTimer(q, optionsContainer, nextBtn) {
-      clearInterval(timerInterval);
-      timeLeft = QUESTION_TIME;
-      const timerBadge = document.getElementById("timerBadge");
-      if (timerBadge) timerBadge.textContent = `${timeLeft}s`;
-
-      timerInterval = setInterval(() => {
-        timeLeft--;
-        const badge = document.getElementById("timerBadge");
-        if (badge) {
-          badge.textContent = `${timeLeft}s`;
-          if (timeLeft <= 10) badge.classList.add("low");
-        }
-        if (timeLeft <= 0) {
-          clearInterval(timerInterval);
-          handleTimeout(optionsContainer);
-        }
-      }, 1000);
-    }
-
-    function handleTimeout(container) {
-      if (answered) return;
-      answered = true;
-
-      const allButtons = container.querySelectorAll(".opt-btn");
-      allButtons.forEach(b => (b.disabled = true));
-
-      currentIndex++;
-      if (currentIndex < questions.length) {
-        renderQuestion();
-      } else {
-        renderResult();
-      }
-    }
-
-    function handleSelect(selectedKey, clickedBtn, container, correctOption, nextBtn) {
-      if (answered) return;
-      answered = true;
-      clearInterval(timerInterval);
-
-      const allButtons = container.querySelectorAll(".opt-btn");
-      allButtons.forEach(b => (b.disabled = true));
-
-      const normalizedCorrect = String(correctOption || "").toLowerCase().trim();
-      if (selectedKey === normalizedCorrect) {
-        clickedBtn.classList.add("correct");
-        score += 10;
-        updateScoreBadge();
-      } else {
-        clickedBtn.classList.add("wrong");
-        const keys = ["a", "b", "c", "d"];
-        const correctIdx = keys.indexOf(normalizedCorrect);
-        if (correctIdx >= 0 && allButtons[correctIdx]) {
-          allButtons[correctIdx].classList.add("correct");
-        }
-      }
-
-      nextBtn.disabled = false;
-    }
-
-    function renderResult() {
-      clearInterval(timerInterval);
-      const maxScore = questions.length * 10;
-      saveProgressRecord(score, maxScore);
-      updateUserBar();
-
-      contentEl.className = "result-box";
-      contentEl.innerHTML = `
-        <h2>Quiz Complete!</h2>
-        <div class="score-big">${score} / ${maxScore}</div>
-        <p>Your questions were loaded directly from Firebase Realtime Database.</p>
-        <button class="btn btn-primary" id="restartBtn">Play Again</button>
-        <button class="btn btn-secondary" id="changeUserBtn">Change User</button>
-      `;
-
-       document.getElementById("restartBtn").addEventListener("click", loadQuestions);
-       document.getElementById("changeUserBtn").addEventListener("click", async () => {
-         try {
-           await signOut(auth);
-         } catch (e) {
-           console.error(e);
-         }
-         localStorage.removeItem(NAME_KEY);
-         localStorage.removeItem(EMAIL_KEY);
-         localStorage.removeItem(ROLE_KEY);
-         currentUserName = "";
-         currentUserRole = "User";
-         updateUserBar();
-         showNameScreen();
-       });
-    }
-
-    initUser();
-   </script>
+init();
+</script>
 </body>
 </html>
