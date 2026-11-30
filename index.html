@@ -75,7 +75,7 @@ let myCredited = {};   // { [qId]: true } -> explicit credited map
 let myPending = {};    // { [qId]: true } -> waiting for owner review
 
 let submissions = {};
-let answerKeys = {};
+let answerKeys =  {};
 
 // Player tabs: 'new' | 'unsolved' | 'credited'
 // Owner tab: 'admin'
@@ -208,7 +208,7 @@ function getUnsolvedQuestions(){
 
 function getCreditedQuestions(){
   return Object.entries(questions).filter(([id, q]) =>
-    q && isQuestionCredited(id)
+    q &&  isQuestionCredited(id)
   );
 }
 
@@ -335,7 +335,7 @@ function renderUnsolvedList(){
   });
 }
 
-function renderCreditedList(){
+function  renderCreditedList(){
   const qs = getCreditedQuestions();
   if (!qs.length){
     $main.innerHTML = '<div class="muted center">No credited questions yet.</div>';
@@ -443,7 +443,7 @@ async function grantCreditOnce(uid, qId, subId, amount = CREDIT_REWARD){
   }
 
   await db.ref(`userCredits/${uid}`).transaction(current => (Number(current) || 0) + amount);
-  await db.ref(`userData/${uid}/creditedQuestions/${qId}`).set(true);
+   await db.ref(`userData/${uid}/creditedQuestions/${qId}`).set(true);
   await db.ref(`userData/${uid}/solvedQuestions/${qId}`).set(true);
   await db.ref(`userData/${uid}/unresolvedQuestions/${qId}`).remove();
   await db.ref(`userData/${uid}/pendingQuestions/${qId}`).remove();
@@ -527,7 +527,7 @@ function renderAdmin(){
     };
   });
 
-  const creditAllBtn = document.getElementById('creditAllBtn');
+  const creditAllBtn =  document.getElementById('creditAllBtn');
   if (creditAllBtn) {
     creditAllBtn.onclick = async () => {
       creditAllBtn.disabled = true;
@@ -550,8 +550,9 @@ function renderAdmin(){
       }
       render();
     };
-  }
+   }
 }
 </script>
 </body>
 </html>
+ Window Notepad Free
