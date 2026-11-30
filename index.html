@@ -16,7 +16,7 @@
   nav button.active{background:var(--accent);border-color:var(--accent);color:#fff;}
   main{padding:16px;max-width:640px;margin:0 auto;}
   .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;}
-  .row{display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:12px;}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:12px;}
   .btn{background:var(--accent);color:#fff;border:none;padding:10px 16px;border-radius:9px;cursor:pointer;font-size:14px;}
   .btn:disabled{opacity:.5;cursor:not-allowed;}
   .btn.secondary{background:transparent;border:1px solid var(--accent);color:var(--accent);}
@@ -45,7 +45,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
-// ---------- CONFIG ----------
 const firebaseConfig = {
   apiKey: "AIzaSyCEdc2Tq1k-degwmsPJySot5Vs6GpPceLk",
   authDomain: "mobile-with-child-hand.firebaseapp.com",
@@ -57,6 +56,7 @@ const firebaseConfig = {
 };
 const OWNER_UID = "GMbbDWXjw1PoXq8nYSCNhG2O9Wu1";
 const CREDIT_REWARD = 10;
+const SESSION_LIMIT = 15;
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
@@ -64,23 +64,28 @@ const db = firebase.database();
 
 let user = null;
 let isOwner = false;
-let categories = {};
 let questions = {};
 let myCredits = 0;
 
-// Per-user progress stored under userData/{uid}/...
-let mySolved = {};     // { [qId]: true } -> answered & credited (no repeat credit)
-let myUnresolved = {}; // { [qId]: true } -> wrong / pending retry
-let myCredited = {};   // { [qId]: true } -> explicit credited map
-let myPending = {};    // { [qId]: true } -> waiting for owner review
+let mySolved = {};
+let myUnresolved = {};
+let myCredited = {};
+let myPending = {};
 
 let submissions = {};
-let answerKeys =  {};
+let answerKeys = {};
 
-// Player tabs: 'new' | 'unsolved' | 'credited'
-// Owner tab: 'admin'
 let activeTab = 'new';
-let view = { catId: null, qId: null, source: 'new', submitting: false };
+
+let session = {
+  active: false,
+  finished: false,
+  mode: 'new',
+  queue: [],
+  index: 0,
+  answeredCount: 0,
+  submitting: false
+};
 
 const $main = document.getElementById('main');
 const $userBox = document.getElementById('userBox');
@@ -92,8 +97,28 @@ function esc(s){
   return d.innerHTML;
 }
 
+function shuffleArray(arr){
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function resetSession(){
+  session = {
+    active: false,
+    finished: false,
+    mode: 'new',
+    queue: [],
+    index: 0,
+    answeredCount: 0,
+    submitting: false
+  };
+}
+
 function resetState(){
-  categories = {};
   questions = {};
   myCredits = 0;
   mySolved = {};
@@ -103,10 +128,9 @@ function resetState(){
   submissions = {};
   answerKeys = {};
   activeTab = 'new';
-  view = { catId: null, qId: null, source: 'new', submitting: false };
+  resetSession();
 }
 
-// ---------- AUTH ----------
 auth.onAuthStateChanged(u => {
   user = u;
   isOwner = !!(u && u.uid === OWNER_UID);
@@ -140,42 +164,52 @@ function renderSignIn(){
   };
 }
 
-// ---------- DATA ----------
 function attachData(){
-  db.ref('categories').on('value', snap => { categories = snap.val() || {}; render(); });
-  db.ref('questions').on('value', snap => { questions = snap.val() || {}; render(); });
-  db.ref('userCredits/' + user.uid).on('value', snap => { myCredits = Number(snap.val() || 0); renderHeader(); });
+  db.ref('questions').on('value', snap => {
+    questions = snap.val() || {};
+    if (!session.active && !session.finished) render();
+  });
+  db.ref('userCredits/' + user.uid).on('value', snap => {
+    myCredits = Number(snap.val() || 0);
+    renderHeader();
+  });
 
-  // Backward-compatible with older 'answered' if present, plus new explicit maps
   db.ref('userData/' + user.uid + '/answered').on('value', snap => {
     const legacy = snap.val() || {};
     Object.keys(legacy).forEach(qId => {
-      if (legacy[qId] && !myCredited[qId] && !mySolved[qId]) {
+      if (legacy[qId] && !myCredited[qId] && !mySolved[qId] && !myUnresolved[qId]) {
         myPending[qId] = true;
       }
     });
-    render();
+    if (!session.active && !session.finished) render();
   });
   db.ref('userData/' + user.uid + '/solvedQuestions').on('value', snap => {
     mySolved = snap.val() || {};
-    render();
+    if (!session.active && !session.finished) render();
   });
   db.ref('userData/' + user.uid + '/unresolvedQuestions').on('value', snap => {
     myUnresolved = snap.val() || {};
-    render();
+    if (!session.active && !session.finished) render();
   });
   db.ref('userData/' + user.uid + '/creditedQuestions').on('value', snap => {
     myCredited = snap.val() || {};
-    render();
+    if (!session.active && !session.finished) render();
   });
   db.ref('userData/' + user.uid + '/pendingQuestions').on('value', snap => {
     myPending = snap.val() || {};
-    render();
+    if (!session.active && !session.finished) render();
   });
 
   if (isOwner) {
-    db.ref('submissions').on('value', snap => { submissions = snap.val() || {}; render(); });
-    db.ref('answerKeys').on('value', snap => { answerKeys = snap.val() || {}; render(); }, () => {});
+    db.ref('submissions').on('value', snap => {
+      submissions = snap.val() || {};
+      if (activeTab === 'admin') render();
+      else setTabs();
+    });
+    db.ref('answerKeys').on('value', snap => {
+      answerKeys = snap.val() || {};
+      if (activeTab === 'admin') render();
+    }, () => {});
   }
 
   setTabs();
@@ -194,9 +228,9 @@ function isQuestionSeenOrHandled(qId){
   return !!(isQuestionCredited(qId) || myUnresolved[qId] || myPending[qId]);
 }
 
-function getNewQuestionsForCat(catId){
+function getAvailableNewQuestions(){
   return Object.entries(questions).filter(([id, q]) =>
-    q && q.categoryId === catId && q.isActive !== false && !isQuestionSeenOrHandled(id)
+    q && q.isActive !== false && !isQuestionSeenOrHandled(id)
   );
 }
 
@@ -208,8 +242,24 @@ function getUnsolvedQuestions(){
 
 function getCreditedQuestions(){
   return Object.entries(questions).filter(([id, q]) =>
-    q &&  isQuestionCredited(id)
+    q && isQuestionCredited(id)
   );
+}
+
+function startNewSession(mode = 'new'){
+  const pool = mode === 'unsolved' ? getUnsolvedQuestions() : getAvailableNewQuestions();
+  const ids = shuffleArray(pool.map(([id]) => id)).slice(0, SESSION_LIMIT);
+
+  session = {
+    active: ids.length > 0,
+    finished: false,
+    mode,
+    queue: ids,
+    index: 0,
+    answeredCount: 0,
+    submitting: false
+  };
+  render();
 }
 
 function setTabs(){
@@ -219,11 +269,7 @@ function setTabs(){
   const tabs = [
     { id: 'new', label: 'New' },
     { id: 'unsolved', label: `Unsolved (${unsolvedCount})` },
-    { id: 'credited', label: `Credited (${creditedCount})` }
-  ];
-  if (isOwner) {
-    const pendingRev = Object.values(submissions).filter(s => s && !s.reviewed).length;
-    tabs.push({ id: 'admin', label: `Review (${pendingRev})` });
+    { id: 'credited', label: `Credited (${creditedCount})` } ]; if (isOwner) { const pendingRev = Object.values(submissions).filter(s => s && !s.reviewed).length; tabs.push({ id: 'admin', label: `Review (${pendingRev})` });
   }
 
   $tabs.style.display = 'flex';
@@ -234,108 +280,75 @@ function setTabs(){
   $tabs.querySelectorAll('button').forEach(b => {
     b.onclick = () => {
       activeTab = b.dataset.tab;
-      view = { catId: null, qId: null, source: activeTab, submitting: false };
+      resetSession();
       render();
     };
   });
 }
 
-// ---------- RENDER ----------
 function render(){
   if (!user) return;
   renderHeader();
   setTabs();
 
   if (activeTab === 'admin' && isOwner) return renderAdmin();
-  if (view.qId) return renderQuestion();
-  if (activeTab === 'new') {
-    if (view.catId) return renderNewQuestionList();
-    return renderCategories();
-  }
-  if (activeTab === 'unsolved') return renderUnsolvedList();
+  if (session.finished) return renderSessionEnd();
+  if (session.active) return renderSessionQuestion();
+
+  if (activeTab === 'new') return renderNewLobby();
+  if (activeTab === 'unsolved') return renderUnsolvedLobby();
   if (activeTab === 'credited') return renderCreditedList();
-  renderCategories();
+  renderNewLobby();
 }
 
-function renderCategories(){
-  const keys = Object.keys(categories);
-  if (!keys.length){
-    $main.innerHTML = '<div class="muted center">No categories yet.</div>';
-    return;
-  }
-  $main.innerHTML = keys.map(k => {
-    const count = getNewQuestionsForCat(k).length;
-    return `<div class="card row" data-cat="${esc(k)}">
-      <div>
-        <strong>${esc(categories[k])}</strong>
-        <div class="muted">${count} new question${count === 1 ? '' : 's'}</div>
-      </div>
-      <div>›</div>
-    </div>`;
-  }).join('');
+function renderNewLobby(){
+  const availableCount = getAvailableNewQuestions().length;
+  const upcomingCount = Math.min(SESSION_LIMIT, availableCount);
 
-  document.querySelectorAll('[data-cat]').forEach(el => {
-    el.onclick = () => {
-      view.catId = el.dataset.cat;
-      view.qId = null;
-      view.source = 'new';
-      render();
-    };
-  });
-}
-
-function renderNewQuestionList(){
-  const qs = getNewQuestionsForCat(view.catId);
   $main.innerHTML = `
-    <button class="btn secondary" id="back">← Categories</button>
-    <div class="card" style="margin-top:10px;"><strong>${esc(categories[view.catId] || '')}</strong></div>
-    ${qs.length
-      ? qs.map(([id, q]) => `
-          <div class="card row" data-q="${esc(id)}" data-src="new">
-            <div>${esc(q.question)}</div>
-            <div class="muted">New ›</div>
-          </div>`).join('')
-      : '<div class="muted center">No new questions left in this category. Check Unsolved tab for earlier attempts.</div>'}`;
+    <div class="card center">
+      <h2 style="margin-top:0;">New Quiz Session</h2>
+      <p class="muted">Each session shows up to ${SESSION_LIMIT} random questions and ends after${SESSION_LIMIT}.</p>
+      <div style="margin:14px 0;">
+        <span class="pill">${availableCount} available</span>
+        <span class="pill" style="margin-left:6px;">${upcomingCount} in next session</span>
+      </div>
+      <button class="btn" id="startNewBtn" ${upcomingCount ? '' : 'disabled'}>
+        ${upcomingCount ? `Start Session (${upcomingCount} Questions)` : 'No New Questions Available'}
+      </button>
+    </div>`;
 
-  document.getElementById('back').onclick = () => { view.catId = null; render(); };
-  document.querySelectorAll('[data-q]').forEach(el => {
-    el.onclick = () => {
-      view.qId = el.dataset.q;
-      view.source = el.dataset.src || 'new';
-      view.submitting = false;
-      render();
-    };
-  });
+  const btn = document.getElementById('startNewBtn');
+  if (btn) btn.onclick = () => startNewSession('new');
 }
 
-function renderUnsolvedList(){
+function renderUnsolvedLobby(){
   const qs = getUnsolvedQuestions();
+  const upcomingCount = Math.min(SESSION_LIMIT, qs.length);
+
   if (!qs.length){
     $main.innerHTML = '<div class="muted center">No unsolved questions right now.</div>';
     return;
   }
+
   $main.innerHTML = `
-    <div class="card"><div class="muted">Retry earlier unsolved questions. Once credited, they move to Credited and won’t earn credit again.</div></div>
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div>
+        <strong>Unsolved Session</strong>
+        <div class="muted">${qs.length} unresolved question${qs.length === 1 ? '' : 's'} — up to${SESSION_LIMIT} per session</div>
+      </div>
+      <button class="btn small" id="startUnsolvedBtn">Start Unsolved (${upcomingCount})</button>
+    </div>
     ${qs.map(([id, q]) => `
-      <div class="card row" data-q="${esc(id)}" data-src="unsolved">
-        <div>
-          <span class="pill">${esc(categories[q.categoryId] || 'General')}</span>
-          <div style="margin-top:6px;">${esc(q.question)}</div>
-        </div>
+      <div class="card row">
+        <div>${esc(q.question)}</div>
         <div class="status-pill no">Unsolved</div>
       </div>`).join('')}`;
 
-  document.querySelectorAll('[data-q]').forEach(el => {
-    el.onclick = () => {
-      view.qId = el.dataset.q;
-      view.source = 'unsolved';
-      view.submitting = false;
-      render();
-    };
-  });
+  document.getElementById('startUnsolvedBtn').onclick = () => startNewSession('unsolved');
 }
 
-function  renderCreditedList(){
+function renderCreditedList(){
   const qs = getCreditedQuestions();
   if (!qs.length){
     $main.innerHTML = '<div class="muted center">No credited questions yet.</div>';
@@ -344,88 +357,134 @@ function  renderCreditedList(){
   $main.innerHTML = qs.map(([id, q]) => `
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <span class="pill">${esc(categories[q.categoryId] || 'General')}</span>
+        <span class="pill">Credited</span>
         <span class="status-pill ok">✓ Credited</span>
       </div>
       <div style="margin-top:8px;">${esc(q.question)}</div>
     </div>`).join('');
 }
 
-function renderQuestion(){
-  const q = questions[view.qId];
-  if (!q) { view.qId = null; return render(); }
-
-  const alreadyCredited = isQuestionCredited(view.qId);
-  const isPending = !!myPending[view.qId];
-  const locked = alreadyCredited || isPending || view.submitting;
-
-  let statusNotice = '';
-  if (alreadyCredited) {
-    statusNotice = '<div class="notice ok">✓ This question is already credited. Repeat credit is disabled.</div>';
-  } else if (isPending) {
-    statusNotice = '<div class="notice">Submitted — waiting for review. It will not repeat in New until handled.</div>';
-  } else if (view.source === 'unsolved') {
-    statusNotice = '<div class="notice">Unsolved retry — submit your answer for review.</div>';
+function renderSessionQuestion(){
+  if (!session.active || session.index >= session.queue.length) {
+    session.active = false;
+    session.finished = true;
+    return renderSessionEnd();
   }
 
+  const qId = session.queue[session.index];
+  const q = questions[qId];
+
+  if (!q) {
+    session.index++;
+    if (session.index >= session.queue.length || session.answeredCount >= SESSION_LIMIT) {
+      session.active = false;
+      session.finished = true;
+      return renderSessionEnd();
+    }
+    return renderSessionQuestion();
+  }
+
+  const totalInSession = Math.min(SESSION_LIMIT, session.queue.length);
+  const currentNum = session.index + 1;
+
   $main.innerHTML = `
-    <button class="btn secondary" id="back">← Back</button>
-    <div class="card" style="margin-top:10px;">
-      <span class="pill">${esc(categories[q.categoryId] || '')}</span>
-      <div style="font-weight:600;margin-top:10px;font-size:16px;">${esc(q.question)}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+      <button class="btn secondary small" id="quitSessionBtn">End Session</button>
+      <span class="pill">Question ${currentNum} of${totalInSession}</span>
+    </div>
+    <div class="card">
+      <div style="font-weight:600;font-size:16px;">${esc(q.question)}</div>
       <div id="opts"></div>
-      ${statusNotice}
+      <div class="notice" id="sessionNotice" style="display:none;"></div>
     </div>`;
 
-  document.getElementById('back').onclick = () => { view.qId = null; render(); };
+  document.getElementById('quitSessionBtn').onclick = () => {
+    session.active = false;
+    session.finished = true;
+    renderSessionEnd();
+  };
 
   const $opts = document.getElementById('opts');
   Object.entries(q.options || {}).forEach(([key, text]) => {
     const b = document.createElement('button');
     b.className = 'opt';
     b.textContent = text;
-    b.disabled = locked;
-    b.onclick = () => submitAnswer(view.qId, q, key, $opts);
+    b.disabled = session.submitting;
+    b.onclick = () => submitSessionAnswer(qId, q, key, $opts);
     $opts.appendChild(b);
   });
 }
 
-async function submitAnswer(qId, q, chosenKey, $opts){
-  if (view.submitting || isQuestionCredited(qId) || myPending[qId]) return;
-  view.submitting = true;
+async function submitSessionAnswer(qId, q, chosenKey, $opts){
+  if (session.submitting || isQuestionCredited(qId)) return;
+  session.submitting = true;
   [...$opts.children].forEach(el => { el.disabled = true; });
+
+  const $notice = document.getElementById('sessionNotice');
 
   try {
     await db.ref('submissions').push({
       uid: user.uid,
       name: user.displayName || '',
       questionId: qId,
-      categoryId: q.categoryId,
       chosenOption: chosenKey,
-      fromUnsolved: view.source === 'unsolved',
+      fromUnsolved: session.mode === 'unsolved',
       createdAt: firebase.database.ServerValue.TIMESTAMP,
       reviewed: false
     });
 
-    // Mark seen/pending so it won't keep repeating in New
     await db.ref(`userData/${user.uid}/pendingQuestions/${qId}`).set(true);
     await db.ref(`userData/${user.uid}/answered/${qId}`).set(true);
 
-    // Keep track in unresolved until reviewed/credited
     if (!myUnresolved[qId]) {
       await db.ref(`userData/${user.uid}/unresolvedQuestions/${qId}`).set(true);
     }
 
-    view.submitting = false;
-    render();
+    session.answeredCount++;
+    session.index++;
+    session.submitting = false;
+
+    if (session.answeredCount >= SESSION_LIMIT || session.index >= session.queue.length) {
+      session.active = false;
+      session.finished = true;
+      renderSessionEnd();
+    } else {
+      renderSessionQuestion();
+    }
   } catch (e) {
     console.error(e);
-    view.submitting = false;
-    render();
+    session.submitting = false;
+    [...$opts.children].forEach(el => { el.disabled = false; });
+    if ($notice) {
+      $notice.style.display = 'block';
+      $notice.className = 'notice no';
+      $notice.textContent = 'Could not submit answer. Please try again.';
+    }
   }
 }
 
-// ---------- ADMIN / REVIEW (owner only) ----------
+function renderSessionEnd(){
+  $main.innerHTML = `
+    <div class="card center">
+      <h2 style="margin-top:0;">Session Ended</h2>
+      <p class="muted">You completed ${session.answeredCount} question${session.answeredCount === 1 ? '' : 's'} in this session.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
+        <button class="btn" id="newSessionAgainBtn">Start New Session</button>
+        <button class="btn secondary" id="goUnsolvedBtn">View Unsolved</button>
+      </div>
+    </div>`;
+
+  document.getElementById('newSessionAgainBtn').onclick = () => {
+    activeTab = 'new';
+    startNewSession('new');
+  };
+  document.getElementById('goUnsolvedBtn').onclick = () => {
+    activeTab = 'unsolved';
+    resetSession();
+    render();
+  };
+}
+
 function isSubmissionCorrect(s){
   if (!s) return false;
   const key = answerKeys[s.questionId];
@@ -433,22 +492,11 @@ function isSubmissionCorrect(s){
 }
 
 async function grantCreditOnce(uid, qId, subId, amount = CREDIT_REWARD){
-  const alreadySnap = await db.ref(`userData/${uid}/creditedQuestions/${qId}`).get();
-  if (alreadySnap.exists() && alreadySnap.val() === true) {
-    await db.ref(`userData/${uid}/solvedQuestions/${qId}`).set(true);
-    await db.ref(`userData/${uid}/unresolvedQuestions/${qId}`).remove();
-    await db.ref(`userData/${uid}/pendingQuestions/${qId}`).remove();
-    if (subId) await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: true });
+  const alreadySnap = await db.ref(`userData/${uid}/creditedQuestions/${qId}`).get(); if (alreadySnap.exists() && alreadySnap.val() === true) { await db.ref(`userData/${uid}/solvedQuestions/${qId}`).set(true); await db.ref(`userData/${uid}/unresolvedQuestions/${qId}`).remove(); await db.ref(`userData/${uid}/pendingQuestions/${qId}`).remove(); if (subId) await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: true });
     return false;
   }
 
-  await db.ref(`userCredits/${uid}`).transaction(current => (Number(current) || 0) + amount);
-   await db.ref(`userData/${uid}/creditedQuestions/${qId}`).set(true);
-  await db.ref(`userData/${uid}/solvedQuestions/${qId}`).set(true);
-  await db.ref(`userData/${uid}/unresolvedQuestions/${qId}`).remove();
-  await db.ref(`userData/${uid}/pendingQuestions/${qId}`).remove();
-  if (subId) {
-    await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: true });
+  await db.ref(`userCredits/${uid}`).transaction(current => (Number(current) \vert{}\vert{} 0) + amount); await db.ref(`userData/${uid}/creditedQuestions/${qId}`).set(true); await db.ref(`userData/${uid}/solvedQuestions/${qId}`).set(true); await db.ref(`userData/${uid}/unresolvedQuestions/${qId}`).remove(); await db.ref(`userData/${uid}/pendingQuestions/${qId}`).remove(); if (subId) { await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: true });
   }
   return true;
 }
@@ -458,14 +506,7 @@ async function markUnresolvedOnly(uid, qId, subId){
   if (alreadySnap.exists() && alreadySnap.val() === true) {
     await db.ref(`userData/${uid}/unresolvedQuestions/${qId}`).remove();
     await db.ref(`userData/${uid}/pendingQuestions/${qId}`).remove();
-    if (subId) await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: true });
-    return;
-  }
-
-  await db.ref(`userData/${uid}/unresolvedQuestions/${qId}`).set(true);
-  await db.ref(`userData/${uid}/pendingQuestions/${qId}`).remove();
-  if (subId) {
-    await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: false });
+    if (subId) await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: true }); return; }  await db.ref(`userData/${uid}/unresolvedQuestions/${qId}`).set(true); await db.ref(`userData/${uid}/pendingQuestions/${qId}`).remove(); if (subId) { await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: false });
   }
 }
 
@@ -476,13 +517,11 @@ function renderAdmin(){
     return;
   }
 
-  const pendingCorrectCount = entries.filter(([id, s]) => isSubmissionCorrect(s)).length;
-
   const bulkBar = `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-    <div class="muted">${entries.length} pending (${pendingCorrectCount} correct)</div>
+    <div class="muted">${entries.length} pending submission${entries.length === 1 ? '' : 's'}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn small" id="creditAllBtn" ${pendingCorrectCount ? '' : 'disabled'}>Credit all correct</button>
-      <button class="btn small secondary" id="unsolvedAllBtn">Unsolved for all</button>
+      <button class="btn small" id="creditAllBtn">Credit for all</button>
+      <button class="btn small secondary" id="unsolvedAllBtn">Unresolved for all</button>
     </div>
   </div>`;
 
@@ -492,7 +531,6 @@ function renderAdmin(){
     const known = key !== undefined && key !== null;
     const correct = known ? (s.chosenOption === key) : null;
     const chosenText = (q.options && q.options[s.chosenOption]) || s.chosenOption;
-    const correctText = known ? ((q.options && q.options[key]) || key) : '—';
 
     return `<div class="card">
       <div>
@@ -500,59 +538,8 @@ function renderAdmin(){
         ${s.fromUnsolved ? '<span class="pill" style="margin-left:6px;">From Unsolved</span>' : ''}
       </div>
       <div style="margin-top:6px;">${esc(q.question || s.questionId)}</div>
-      <div class="muted" style="margin-top:6px;">Chose: ${esc(chosenText)}</div>
-      ${known
-        ? `<div class="${correct ? 'ok' : 'no'}" style="margin-top:4px;">Correct answer: ${esc(correctText)} — ${correct ? '✓ correct' : '✗ wrong'}</div>`
+      <div class="muted" style="margin-top:6px;">Chose: ${esc(chosenText)}</div>${known
+        ? `<div class="${correct ? 'ok' : 'no'}" style="margin-top:4px;">Result: ${correct ? '✓ Correct' : '✗ Wrong'}</div>`
         : '<div class="muted" style="margin-top:4px;">Answer key not set for this question yet.</div>'}
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn small" data-credit="${esc(id)}" data-uid="${esc(s.uid)}" data-qid="${esc(s.questionId)}" ${known && correct ? '' : 'disabled'}>Credit +${CREDIT_REWARD}</button>
-        <button class="btn small secondary" data-skip="${esc(id)}" data-uid="${esc(s.uid)}" data-qid="${esc(s.questionId)}">Keep Unresolved (no credit)</button>
-      </div>
-    </div>`;
-  }).join('');
-
-  $main.querySelectorAll('[data-credit]').forEach(b => {
-    b.onclick = async () => {
-      b.disabled = true;
-      await grantCreditOnce(b.dataset.uid, b.dataset.qid, b.dataset.credit, CREDIT_REWARD);
-      render();
-    };
-  });
-
-  $main.querySelectorAll('[data-skip]').forEach(b => {
-    b.onclick = async () => {
-      b.disabled = true;
-      await markUnresolvedOnly(b.dataset.uid, b.dataset.qid, b.dataset.skip);
-      render();
-    };
-  });
-
-  const creditAllBtn =  document.getElementById('creditAllBtn');
-  if (creditAllBtn) {
-    creditAllBtn.onclick = async () => {
-      creditAllBtn.disabled = true;
-      creditAllBtn.textContent = 'Crediting…';
-      const toCredit = entries.filter(([id, s]) => isSubmissionCorrect(s));
-      for (const [id, s] of toCredit) {
-        await grantCreditOnce(s.uid, s.questionId, id, CREDIT_REWARD);
-      }
-      render();
-    };
-  }
-
-  const unsolvedAllBtn = document.getElementById('unsolvedAllBtn');
-  if (unsolvedAllBtn) {
-    unsolvedAllBtn.onclick = async () => {
-      unsolvedAllBtn.disabled = true;
-      unsolvedAllBtn.textContent = 'Moving…';
-      for (const [id, s] of entries) {
-        await markUnresolvedOnly(s.uid, s.questionId, id);
-      }
-      render();
-    };
-   }
-}
-</script>
-</body>
-</html>
- Window Notepad Free
+        <button class="btn small" data
