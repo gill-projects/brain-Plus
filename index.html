@@ -86,6 +86,7 @@ let answerKeys = {};
 
 let activeTab = 'new';
 let timerInterval = null;
+let adminBusy = false;
 
 let session = {
   active: false,
@@ -146,6 +147,7 @@ function resetSession(){
 
 function resetState(){
   clearQuestionTimer();
+  adminBusy = false;
   questions = {};
   myCredits = 0;
   mySolved = {};
@@ -214,7 +216,7 @@ function attachData(){
   });
   db.ref('answerKeys').on('value', snap => {
     answerKeys = snap.val() || {};
-    if (isOwner && activeTab === 'admin') render();
+    if (isOwner && activeTab === 'admin' && !adminBusy) render();
   }, () => {});
 
   db.ref('userData/' + user.uid + '/answered').on('value', snap => {
@@ -246,7 +248,7 @@ function attachData(){
   if (isOwner) {
     db.ref('submissions').on('value', snap => {
       submissions = snap.val() || {};
-      if (activeTab === 'admin') render();
+      if (activeTab === 'admin' && !adminBusy) render();
       else setTabs();
     });
   }
@@ -316,7 +318,7 @@ function setTabs(){
     { id: 'credited', label: `Credited (${creditedCount})` }
   ];
   if (isOwner) {
-    const pendingRev = Object.values(submissions).filter(s => s && !s.reviewed).length;
+    const pendingRev = Object.values(submissions).filter(s => s && s.reviewed !== true).length;
     tabs.push({ id: 'admin', label: `Review (${pendingRev})` });
   }
 
@@ -455,7 +457,6 @@ function startQuestionTimer(qId, q, $opts){
       session.submitting = true;
       [...$opts.children].forEach(el => { el.disabled = true; });
       session.timedOutCount++;
-      // Timed-out questions stay in New (not added to unresolvedQuestions or pendingQuestions)
       advanceSessionOrFinish();
     }
   }, 1000);
@@ -560,7 +561,6 @@ async function submitSessionAnswer(qId, q, chosenKey, $opts){
     await db.ref(`userData/${user.uid}/answered/${qId}`).set(true);
 
     if (isQuestionCredited(qId)) {
-      // Already credited earlier — do not move back to unresolved or add repeat credit
       await db.ref(`userData/${user.uid}/pendingQuestions/${qId}`).remove();
     } else if (isWrong) {
       await db.ref(`userData/${user.uid}/unresolvedQuestions/${qId}`).set(true);
@@ -626,19 +626,16 @@ function renderSessionEnd(){
   };
 }
 
-function isSubmissionCorrect(s){
-  if (!s) return false;
-  const key = answerKeys[s.questionId];
-  return key !== undefined && key !== null && s.chosenOption === key;
-}
-
 async function grantCreditOnce(uid, qId, subId, amount = CREDIT_REWARD){
   const alreadySnap = await db.ref(`userData/${uid}/creditedQuestions/${qId}`).get();
   if (alreadySnap.exists() && alreadySnap.val() === true) {
     await db.ref(`userData/${uid}/solvedQuestions/${qId}`).set(true);
     await db.ref(`userData/${uid}/unresolvedQuestions/${qId}`).remove();
     await db.ref(`userData/${uid}/pendingQuestions/${qId}`).remove();
-    if (subId) await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: true });
+    if (subId) {
+      await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: true });
+      if (submissions[subId]) submissions[subId].reviewed = true;
+    }
     return false;
   }
 
@@ -649,6 +646,7 @@ async function grantCreditOnce(uid, qId, subId, amount = CREDIT_REWARD){
   await db.ref(`userData/${uid}/pendingQuestions/${qId}`).remove();
   if (subId) {
     await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: true });
+    if (submissions[subId]) submissions[subId].reviewed = true;
   }
   return true;
 }
@@ -658,7 +656,10 @@ async function markUnresolvedOnly(uid, qId, subId){
   if (alreadySnap.exists() && alreadySnap.val() === true) {
     await db.ref(`userData/${uid}/unresolvedQuestions/${qId}`).remove();
     await db.ref(`userData/${uid}/pendingQuestions/${qId}`).remove();
-    if (subId) await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: true });
+    if (subId) {
+      await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: true });
+      if (submissions[subId]) submissions[subId].reviewed = true;
+    }
     return;
   }
 
@@ -666,11 +667,12 @@ async function markUnresolvedOnly(uid, qId, subId){
   await db.ref(`userData/${uid}/pendingQuestions/${qId}`).remove();
   if (subId) {
     await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: false });
+    if (submissions[subId]) submissions[subId].reviewed = true;
   }
 }
 
 function renderAdmin(){
-  const entries = Object.entries(submissions).filter(([id, s]) => s && !s.reviewed);
+  const entries = Object.entries(submissions).filter(([id, s]) => s && s.reviewed !== true);
   if (!entries.length){
     $main.innerHTML = '<div class="muted center">No pending submissions to review.</div>';
     return;
@@ -710,39 +712,51 @@ function renderAdmin(){
 
   $main.querySelectorAll('[data-credit]').forEach(b => {
     b.onclick = async () => {
-      b.disabled = true;
+      adminBusy = true;
+      $main.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
       await grantCreditOnce(b.dataset.uid, b.dataset.qid, b.dataset.credit, CREDIT_REWARD);
-      render();
+      adminBusy = false;
+      setTabs();
+      renderAdmin();
     };
   });
 
   $main.querySelectorAll('[data-skip]').forEach(b => {
     b.onclick = async () => {
-      b.disabled = true;
+      adminBusy = true;
+      $main.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
       await markUnresolvedOnly(b.dataset.uid, b.dataset.qid, b.dataset.skip);
-      render();
+      adminBusy = false;
+      setTabs();
+      renderAdmin();
     };
   });
 
   const creditAllBtn = document.getElementById('creditAllBtn');
   if (creditAllBtn) {
     creditAllBtn.onclick = async () => {
-      creditAllBtn.disabled = true;
+      adminBusy = true;
+      $main.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
       for (const [id, s] of entries) {
         await grantCreditOnce(s.uid, s.questionId, id, CREDIT_REWARD);
       }
-      render();
+      adminBusy = false;
+      setTabs();
+      renderAdmin();
     };
   }
 
   const unsolvedAllBtn = document.getElementById('unsolvedAllBtn');
   if (unsolvedAllBtn) {
     unsolvedAllBtn.onclick = async () => {
-      unsolvedAllBtn.disabled = true;
+      adminBusy = true;
+      $main.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
       for (const [id, s] of entries) {
         await markUnresolvedOnly(s.uid, s.questionId, id);
       }
-      render();
+      adminBusy = false;
+      setTabs();
+      renderAdmin();
     };
   }
 }
