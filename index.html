@@ -1,799 +1,1111 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quiz Arena</title>
-<style>
-  :root{ --bg:#0b0c10; --card:#17181f; --text:#ffffff; --muted:#aab0bd;
-    --accent:#818cf8; --good:#4ade80; --bad:#f87171; --warn:#fbbf24; --border:#2a2d3a; --chip:#242637; }
-  *{box-sizing:border-box;}
-  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;}
-  header{padding:16px;background:linear-gradient(135deg,#4f46e5,#7c3aed);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
-  header h1{margin:0;font-size:18px;}
-  nav{display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
-  nav button{border:1px solid var(--border);background:var(--card);color:var(--text);padding:7px 14px;border-radius:999px;font-size:13px;cursor:pointer;}
-  nav button.active{background:var(--accent);border-color:var(--accent);color:#fff;}
-  main{padding:16px;max-width:640px;margin:0 auto;}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;}
-  .row{display:flex;justify-content:space-between;align-items:center;gap:12px;}
-  .btn{background:var(--accent);color:#fff;border:none;padding:10px 16px;border-radius:9px;cursor:pointer;font-size:14px;}
-  .btn:disabled{opacity:.5;cursor:not-allowed;}
-  .btn.secondary{background:transparent;border:1px solid var(--accent);color:var(--accent);}
-  .btn.small{padding:6px 12px;font-size:12px;}
-  .opt{display:block;width:100%;text-align:left;padding:12px;margin-top:8px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;font-size:14px;}
-  .opt:disabled{cursor:default;opacity:.7;}
-  .muted{color:var(--muted);font-size:13px;}
-  .pill{display:inline-block;background:var(--chip);color:var(--accent);font-size:11px;padding:3px 9px;border-radius:999px;}
-  .timer-pill{display:inline-block;background:var(--chip);color:var(--good);font-weight:600;font-size:12px;padding:4px 10px;border-radius:999px;}
-  .timer-pill.warn{color:var(--warn);}
-  .timer-pill.danger{color:var(--bad);}
-  .progress-wrap{width:100%;height:7px;background:var(--chip);border-radius:999px;overflow:hidden;margin-bottom:12px;}
-  .progress-bar{height:100%;background:var(--accent);transition:width .25s ease;}
-  .status-pill{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;background:var(--chip);color:var(--warn);}
-  .status-pill.ok{color:var(--good);}
-  .status-pill.no{color:var(--bad);}
-  .center{text-align:center;padding:40px 10px;}
-  .ok{color:var(--good);} .no{color:var(--bad);}
-  .notice{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--chip);font-size:13px;}
-  .summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;text-align:left;}
-  .summary-box{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Firebase SDKs (Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-soft: #f8f9fa;
+      --surface-muted: #f1f3f5;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --accent: #111827;
+      --accent-hover: #1f2937;
+      --accent-text: #ffffff;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --success-text: #065f46;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+      --warning-text: #92400e;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #991b1b;
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
+      --info-text: #1e40af;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .credits-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .credits-pill span.label {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px 4px 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+    }
+
+    .user-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--surface-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      overflow: hidden;
+    }
+
+    .user-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .user-name {
+      max-width: 150px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+
+    .btn-ghost {
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .btn-primary {
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--accent);
+      color: var(--accent-text);
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      transition: background 0.15s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-soft);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 7px;
+    }
+
+    .btn-success {
+      background: var(--success-text);
+      color: #ffffff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .btn-danger-outline {
+      background: var(--surface);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--danger-bg);
+    }
+
+    .main-container {
+      flex: 1;
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    .login-view {
+      max-width: 440px;
+      margin: 64px auto;
+      padding: 36px 28px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+
+    .login-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .login-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 8px;
+    }
+
+    .login-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .google-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .google-btn:hover:not(:disabled) {
+      background: var(--surface-soft);
+      border-color: #9ca3af;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .nav-tab {
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      color: var(--text);
+      font-weight: 600;
+      border-bottom-color: var(--accent);
+    }
+
+    .tab-count {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+    }
+
+    .nav-tab.active .tab-count {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .quiz-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .quiz-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quiz-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .badge-neutral {
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      border-color: var(--border);
+    }
+
+    .badge-warning {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border-color: var(--warning-border);
+    }
+
+    .badge-success {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: var(--success-border);
+    }
+
+    .badge-info {
+      background: var(--info-bg);
+      color: var(--info-text);
+      border-color: var(--info-border);
+    }
+
+    .quiz-name {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+    }
+
+    .quiz-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .session-box {
+      max-width: 720px;
+      margin: 0 auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .session-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .session-progress {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-pill.urgent {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .question-text {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 20px;
+      color: var(--text);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--surface-soft);
+    }
+
+    .option-btn.selected {
+      border-color: var(--accent);
+      background: var(--surface-soft);
+      font-weight: 600;
+    }
+
+    .option-key {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .option-btn.selected .option-key {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .feedback-banner {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 18px;
+      border: 1px solid transparent;
+    }
+
+    .feedback-info {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+      color: var(--info-text);
+    }
+
+    .feedback-warning {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--warning-text);
+    }
+
+    .session-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .summary-stat {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background: var(--surface-soft);
+    }
+
+    .summary-stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .summary-stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .list-row {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .list-row-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .list-row-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .admin-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .admin-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .review-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .review-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .review-question {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .review-details {
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+    }
+
+    .toast {
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 12px 14px;
+      }
+
+      .main-container {
+        padding: 20px 14px 48px;
+      }
+
+      .session-box {
+        padding: 20px 16px;
+      }
+
+      .question-text {
+        font-size: 16px;
+      }
+    }
+  </style>
 </head>
 <body>
-<header>
-  <h1>Quiz Arena</h1>
-  <div id="userBox"></div>
-</header>
-<nav id="tabs" style="display:none;"></nav>
-<main id="main"><div class="center muted">Loading…</div></main>
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark">QA</div>
+          <div class="brand-title">Quiz Arena</div>
+        </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyCEdc2Tq1k-degwmsPJySot5Vs6GpPceLk",
-  authDomain: "mobile-with-child-hand.firebaseapp.com",
-  databaseURL: "https://mobile-with-child-hand-default-rtdb.firebaseio.com",
-  projectId: "mobile-with-child-hand",
-  storageBucket: "mobile-with-child-hand.firebasestorage.app",
-  messagingSenderId: "748075839928",
-  appId: "1:748075839928:web:cfda2f62fe4755c6e75f4d"
-};
-const OWNER_UID = "GMbbDWXjw1PoXq8nYSCNhG2O9Wu1";
-const CREDIT_REWARD = 10;
-const SESSION_LIMIT = 15;
-const QUESTION_SECONDS = 30;
+        <div id="topbarAuthArea" class="topbar-right hidden">
+          <div id="creditsBadge" class="credits-pill">
+            <span class="label">Credits</span>
+            <span id="creditsValue">0</span>
+          </div>
 
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.database();
+          <div class="user-chip">
+            <div id="userAvatar" class="user-avatar">U</div>
+            <span id="userName" class="user-name">Player</span>
+          </div>
 
-let user = null;
-let isOwner = false;
-let isConnected = true;
-let questions = {};
-let myCredits = 0;
+          <button id="signOutBtn" class="btn-ghost" type="button">Sign out</button>
+        </div>
+      </div>
+    </header>
 
-let mySolved = {};
-let myUnresolved = {};
-let myCredited = {};
-let myPending = {};
+    <!-- Main Content -->
+    <main class="main-container">
+      <!-- Login View -->
+      <section id="loginView" class="login-view">
+        <div class="login-badge">Live Quiz Arena</div>
+        <h1 class="login-title">Sign in to play</h1>
+        <p class="login-subtitle">
+          Answer timed questions, track unsolved items, and earn credits verified by review.
+        </p>
+        <button id="googleSignInBtn" class="google-btn" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.72z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+      </section>
 
-let submissions = {};
-let answerKeys = {};
+      <!-- Authenticated Workspace -->
+      <section id="appView" class="hidden">
+        <!-- Navigation Tabs -->
+        <nav id="navTabs" class="nav-tabs" aria-label="Workspace sections">
+          <button id="tabNewBtn" class="nav-tab active" data-tab="new" type="button">
+            <span>New</span>
+            <span id="newCountBadge" class="tab-count">0</span>
+          </button>
+          <button id="tabUnsolvedBtn" class="nav-tab" data-tab="unsolved" type="button">
+            <span>Unsolved</span>
+            <span id="unsolvedCountBadge" class="tab-count">0</span>
+          </button>
+          <button id="tabCreditedBtn" class="nav-tab" data-tab="credited" type="button">
+            <span>Credited</span>
+            <span id="creditedCountBadge" class="tab-count">0</span>
+          </button>
+          <button id="tabAdminBtn" class="nav-tab hidden" data-tab="admin" type="button">
+            <span>Review</span>
+            <span id="pendingCountBadge" class="tab-count">0</span>
+          </button>
+        </nav>
 
-let activeTab = 'new';
-let timerInterval = null;
-let adminBusy = false;
-let activeListeners = [];
+        <!-- TAB 1: NEW QUIZZES & SESSION -->
+        <div id="tabNewPanel">
+          <div id="quizLobbyView">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Available Quizzes</h2>
+                <p class="section-desc">Each quiz is a 10-question session with 15 seconds per question.</p>
+              </div>
+            </div>
+            <div id="quizCardsGrid" class="quiz-grid"></div>
+          </div>
 
-let session = {
-  active: false,
-  finished: false,
-  mode: 'new',
-  queue: [],
-  index: 0,
-  answeredCount: 0,
-  wrongCount: 0,
-  timedOutCount: 0,
-  pendingReviewCount: 0,
-  timeLeft: QUESTION_SECONDS,
-  submitting: false
-};
+          <div id="quizSessionView" class="hidden"></div>
+        </div>
 
-const $main = document.getElementById('main');
-const $userBox = document.getElementById('userBox');
-const $tabs = document.getElementById('tabs');
+        <!-- TAB 2: UNSOLVED QUESTIONS -->
+        <div id="tabUnsolvedPanel" class="hidden">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Unsolved Questions</h2>
+              <p class="section-desc">Questions marked unsolved or timed out. Retry them in a focused session.</p>
+            </div>
+            <button id="startUnsolvedSessionBtn" class="btn-primary" type="button">
+              Start Unsolved Session
+            </button>
+          </div>
+          <div id="unsolvedList" class="list-stack"></div>
+        </div>
 
-function esc(s){
-  const d = document.createElement('div');
-  d.textContent = s == null ? '' : String(s);
-  return d.innerHTML;
-}
+        <!-- TAB 3: CREDITED QUESTIONS -->
+        <div id="tabCreditedPanel" class="hidden">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Credited Questions</h2>
+              <p class="section-desc">Questions that earned credits after review.</p>
+            </div>
+          </div>
+          <div id="creditedList" class="list-stack"></div>
+        </div>
 
-function clearQuestionTimer(){
-  if (timerInterval) {
-    clearInterval(timerInterval);
-    timerInterval = null;
-  }
-}
+        <!-- TAB 4: ADMIN REVIEW PANEL -->
+        <div id="tabAdminPanel" class="hidden">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Pending Submissions Review</h2>
+              <p class="section-desc">Approve credits (+10 per question) or mark submissions as unresolved.</p>
+            </div>
+          </div>
 
-function detachDataListeners(){
-  activeListeners.forEach(({ ref, eventType, cb }) => {
-    try {
-      ref.off(eventType, cb);
-    } catch (e) {
-      console.error(e);
-    }
-  });
-  activeListeners = [];
-}
+          <div class="admin-toolbar">
+            <div class="list-row-meta" id="adminSummaryText">0 pending submissions</div>
+            <div class="admin-actions">
+              <button id="smartAutoReviewBtn" class="btn-primary btn-sm" type="button">
+                Smart Auto-Review
+              </button>
+              <button id="creditAllBtn" class="btn-success btn-sm" type="button">
+                Credit for all
+              </button>
+              <button id="unresolvedAllBtn" class="btn-danger-outline btn-sm" type="button">
+                Unresolved for all
+              </button>
+            </div>
+          </div>
 
-function attachListener(ref, eventType, cb, onCancel){
-  ref.on(eventType, cb, onCancel);
-  activeListeners.push({ ref, eventType, cb });
-}
+          <div id="adminSubmissionsList" class="list-stack"></div>
+        </div>
+      </section>
+    </main>
+  </div>
 
-function shuffleArray(arr){
-  const copy = arr.slice();
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-function resetSession(){
-  clearQuestionTimer();
-  session = {
-    active: false,
-    finished: false,
-    mode: 'new',
-    queue: [],
-    index: 0,
-    answeredCount: 0,
-    wrongCount: 0,
-    timedOutCount: 0,
-    pendingReviewCount: 0,
-    timeLeft: QUESTION_SECONDS,
-    submitting: false
-  };
-}
-
-function resetState(){
-  clearQuestionTimer();
-  detachDataListeners();
-  adminBusy = false;
-  questions = {};
-  myCredits = 0;
-  mySolved = {};
-  myUnresolved = {};
-  myCredited = {};
-  myPending = {};
-  submissions = {};
-  answerKeys = {};
-  activeTab = 'new';
-  resetSession();
-}
-
-db.ref('.info/connected').on('value', snap => {
-  isConnected = snap.val() !== false;
-  if (!isConnected && session.active) {
-    const $notice = document.getElementById('sessionNotice');
-    if ($notice) {
-      $notice.style.display = 'block';
-      $notice.className = 'notice';
-      $notice.textContent = 'Connection interrupted — check your internet connection.';
-    }
-  }
-});
-
-auth.onAuthStateChanged(u => {
-  user = u;
-  isOwner = !!(u && u.uid === OWNER_UID);
-  resetState();
-  renderHeader();
-  if (u) {
-    attachData();
-  } else {
-    $tabs.style.display = 'none';
-    renderSignIn();
-  }
-});
-
-function renderHeader(){
-  if (user) {
-    $userBox.innerHTML = `<span style="font-size:13px;">⭐ ${esc(myCredits)} &nbsp; ${esc(user.displayName || '')}</span> <button class="btn secondary" id="outBtn" style="margin-left:8px;">Sign out</button>`;
-    document.getElementById('outBtn').onclick = () => auth.signOut();
-  } else {
-    $userBox.innerHTML = '';
-  }
-}
-
-function renderSignIn(){
-  $main.innerHTML = `<div class="card center">
-    <p>Sign in with Google to play and earn credits.</p>
-    <button class="btn" id="inBtn">Sign in with Google</button>
-  </div>`;
-  document.getElementById('inBtn').onclick = () => {
-    const provider = new firebase.auth.GoogleAuthProvider();
-    auth.signInWithPopup(provider).catch(e => alert(e.message));
-  };
-}
-
-function attachData(){
-  attachListener(db.ref('questions'), 'value', snap => {
-    questions = snap.val() || {};
-    if (!session.active && !session.finished) render();
-  });
-  attachListener(db.ref('userCredits/' + user.uid), 'value', snap => {
-    myCredits = Number(snap.val() || 0);
-    renderHeader();
-  });
-  attachListener(db.ref('answerKeys'), 'value', snap => {
-    answerKeys = snap.val() || {};
-    if (isOwner && activeTab === 'admin' && !adminBusy) render();
-  }, () => {});
-
-  attachListener(db.ref('userData/' + user.uid + '/answered'), 'value', snap => {
-    const legacy = snap.val() || {};
-    Object.keys(legacy).forEach(qId => {
-      if (legacy[qId] && !myCredited[qId] && !mySolved[qId] && !myUnresolved[qId]) {
-        myPending[qId] = true;
-      }
-    });
-    if (!session.active && !session.finished) render();
-  });
-  attachListener(db.ref('userData/' + user.uid + '/solvedQuestions'), 'value', snap => {
-    mySolved = snap.val() || {};
-    if (!session.active && !session.finished) render();
-  });
-  attachListener(db.ref('userData/' + user.uid + '/unresolvedQuestions'), 'value', snap => {
-    myUnresolved = snap.val() || {};
-    if (!session.active && !session.finished) render();
-  });
-  attachListener(db.ref('userData/' + user.uid + '/creditedQuestions'), 'value', snap => {
-    myCredited = snap.val() || {};
-    if (!session.active && !session.finished) render();
-  });
-  attachListener(db.ref('userData/' + user.uid + '/pendingQuestions'), 'value', snap => {
-    myPending = snap.val() || {};
-    if (!session.active && !session.finished) render();
-  });
-
-  if (isOwner) {
-    attachListener(db.ref('submissions'), 'value', snap => {
-      submissions = snap.val() || {};
-      if (activeTab === 'admin' && !adminBusy) render();
-      else setTabs();
-    });
-  }
-
-  setTabs();
-  render();
-}
-
-function isQuestionCredited(qId){
-  return !!(myCredited[qId] || mySolved[qId]);
-}
-
-function isQuestionUnresolved(qId){
-  return !isQuestionCredited(qId) && !!myUnresolved[qId];
-}
-
-function isQuestionSeenOrHandled(qId){
-  return !!(isQuestionCredited(qId) || myUnresolved[qId] || myPending[qId]);
-}
-
-function getAvailableNewQuestions(){
-  return Object.entries(questions).filter(([id, q]) =>
-    q && q.isActive !== false && !isQuestionSeenOrHandled(id)
-  );
-}
-
-function getUnsolvedQuestions(){
-  return Object.entries(questions).filter(([id, q]) =>
-    q && q.isActive !== false && isQuestionUnresolved(id) && !myPending[id]
-  );
-}
-
-function getCreditedQuestions(){
-  return Object.entries(questions).filter(([id, q]) =>
-    q && isQuestionCredited(id)
-  );
-}
-
-function startNewSession(mode = 'new'){
-  clearQuestionTimer();
-  const pool = mode === 'unsolved' ? getUnsolvedQuestions() : getAvailableNewQuestions();
-  const ids = shuffleArray(pool.map(([id]) => id)).slice(0, SESSION_LIMIT);
-
-  session = {
-    active: ids.length > 0,
-    finished: false,
-    mode,
-    queue: ids,
-    index: 0,
-    answeredCount: 0,
-    wrongCount: 0,
-    timedOutCount: 0,
-    pendingReviewCount: 0,
-    timeLeft: QUESTION_SECONDS,
-    submitting: false
-  };
-  render();
-}
-
-function setTabs(){
-  const unsolvedCount = getUnsolvedQuestions().length;
-  const creditedCount = getCreditedQuestions().length;
-
-  const tabs = [
-    { id: 'new', label: 'New' },
-    { id: 'unsolved', label: `Unsolved (${unsolvedCount})` },
-    { id: 'credited', label: `Credited (${creditedCount})` }
-  ];
-  if (isOwner) {
-    const pendingRev = Object.values(submissions).filter(s => s && s.reviewed !== true).length;
-    tabs.push({ id: 'admin', label: `Review (${pendingRev})` });
-  }
-
-  $tabs.style.display = 'flex';
-  $tabs.innerHTML = tabs.map(t =>
-    `<button data-tab="${t.id}" class="${activeTab === t.id ? 'active' : ''}">${esc(t.label)}</button>`
-  ).join('');
-
-  $tabs.querySelectorAll('button').forEach(b => {
-    b.onclick = () => {
-      activeTab = b.dataset.tab;
-      resetSession();
-      render();
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDOCAbC123dEfGhIJKlmNoPQRsTUVwxyZ",
+      authDomain: "your-project-id.firebaseapp.com",
+      databaseURL: "https://your-project-id-default-rtdb.firebaseio.com",
+      projectId: "your-project-id",
+      storageBucket: "your-project-id.appspot.com",
+      messagingSenderId: "123456789012",
+      appId: "1:123456789012:web:abcdef123456"
     };
-  });
-}
 
-function render(){
-  if (!user) return;
-  renderHeader();
-  setTabs();
+    const OWNER_UID = "GMbbDWXjw1PoXq8nYSCNhG2O9Wu1";
+    const QUESTIONS_PER_SESSION = 10;
+    const SECONDS_PER_QUESTION = 15;
+    const CREDIT_REWARD = 10;
 
-  if (activeTab === 'admin' && isOwner) {
-    clearQuestionTimer();
-    return renderAdmin();
-  }
-  if (session.finished) {
-    clearQuestionTimer();
-    return renderSessionEnd();
-  }
-  if (session.active) return renderSessionQuestion();
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
 
-  clearQuestionTimer();
-  if (activeTab === 'new') return renderNewLobby();
-  if (activeTab === 'unsolved') return renderUnsolvedLobby();
-  if (activeTab === 'credited') return renderCreditedList();
-  renderNewLobby();
-}
-
-function renderNewLobby(){
-  const availableCount = getAvailableNewQuestions().length;
-  const upcomingCount = Math.min(SESSION_LIMIT, availableCount);
-
-  $main.innerHTML = `
-    <div class="card center">
-      <h2 style="margin-top:0;">New Quiz Session</h2>
-      <p class="muted">Up to ${SESSION_LIMIT} random questions per session · ${QUESTION_SECONDS}s per question.</p>
-      <div style="margin:14px 0;">
-        <span class="pill">${availableCount} available</span>
-        <span class="pill" style="margin-left:6px;">${upcomingCount} in next session</span>
-      </div>
-      <button class="btn" id="startNewBtn" ${upcomingCount ? '' : 'disabled'}>
-        ${upcomingCount ? `Start Session (${upcomingCount} Questions)` : 'No New Questions Available'}
-      </button>
-    </div>`;
-
-  const btn = document.getElementById('startNewBtn');
-  if (btn) btn.onclick = () => startNewSession('new');
-}
-
-function renderUnsolvedLobby(){
-  const qs = getUnsolvedQuestions();
-  const upcomingCount = Math.min(SESSION_LIMIT, qs.length);
-
-  if (!qs.length){
-    $main.innerHTML = '<div class="muted center">No unsolved questions right now.</div>';
-    return;
-  }
-
-  $main.innerHTML = `
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-      <div>
-        <strong>Unsolved Session</strong>
-        <div class="muted">${qs.length} unresolved question${qs.length === 1 ? '' : 's'} · ${QUESTION_SECONDS}s per question</div>
-      </div>
-      <button class="btn small" id="startUnsolvedBtn">Start Unsolved (${upcomingCount})</button>
-    </div>
-    ${qs.map(([id, q]) => `
-      <div class="card row">
-        <div>${esc(q.question)}</div>
-        <div class="status-pill no">Unsolved</div>
-      </div>`).join('')}`;
-
-  document.getElementById('startUnsolvedBtn').onclick = () => startNewSession('unsolved');
-}
-
-function renderCreditedList(){
-  const qs = getCreditedQuestions();
-  if (!qs.length){
-    $main.innerHTML = '<div class="muted center">No credited questions yet.</div>';
-    return;
-  }
-  $main.innerHTML = qs.map(([id, q]) => `
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <span class="pill">Credited</span>
-        <span class="status-pill ok">✓ Credited</span>
-      </div>
-      <div style="margin-top:8px;">${esc(q.question)}</div>
-    </div>`).join('');
-}
-
-function advanceSessionOrFinish(){
-  session.submitting = false;
-  session.index++;
-  if (session.answeredCount >= SESSION_LIMIT || session.index >= session.queue.length) {
-    clearQuestionTimer();
-    session.active = false;
-    session.finished = true;
-    renderSessionEnd();
-  } else {
-    renderSessionQuestion();
-  }
-}
-
-function startQuestionTimer(qId, q, $opts){
-  clearQuestionTimer();
-  session.timeLeft = QUESTION_SECONDS;
-
-  const updateTimerBadge = () => {
-    const $t = document.getElementById('qTimer');
-    if (!$t) return;
-    $t.textContent = `${session.timeLeft}s`;
-    $t.className = 'timer-pill' + (session.timeLeft <= 5 ? ' danger' : session.timeLeft <= 10 ? ' warn' : '');
-  };
-
-  updateTimerBadge();
-
-  timerInterval = setInterval(() => {
-    if (!session.active || session.submitting) return;
-    session.timeLeft--;
-    updateTimerBadge();
-
-    if (session.timeLeft <= 0) {
-      clearQuestionTimer();
-      session.submitting = true;
-      [...$opts.children].forEach(el => { el.disabled = true; });
-      session.timedOutCount++;
-      advanceSessionOrFinish();
-    }
-  }, 1000);
-}
-
-function renderSessionQuestion(){
-  if (!session.active || session.index >= session.queue.length) {
-    clearQuestionTimer();
-    session.active = false;
-    session.finished = true;
-    return renderSessionEnd();
-  }
-
-  const qId = session.queue[session.index];
-  const q = questions[qId];
-
-  if (!q) {
-    session.index++;
-    if (session.index >= session.queue.length || session.answeredCount >= SESSION_LIMIT) {
-      clearQuestionTimer();
-      session.active = false;
-      session.finished = true;
-      return renderSessionEnd();
-    }
-    return renderSessionQuestion();
-  }
-
-  const totalInSession = Math.min(SESSION_LIMIT, session.queue.length);
-  const currentNum = session.index + 1;
-  const pct = Math.round((currentNum / totalInSession) * 100);
-
-  $main.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-      <button class="btn secondary small" id="quitSessionBtn">End Session</button>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span class="pill">Question ${currentNum} of ${totalInSession}</span>
-        <span class="timer-pill" id="qTimer">${QUESTION_SECONDS}s</span>
-      </div>
-    </div>
-    <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%;"></div></div>
-    <div class="card">
-      <div style="font-weight:600;font-size:16px;">${esc(q.question)}</div>
-      <div id="opts"></div>
-      <div class="notice" id="sessionNotice" style="display:none;"></div>
-    </div>`;
-
-  document.getElementById('quitSessionBtn').onclick = () => {
-    clearQuestionTimer();
-    session.active = false;
-    session.finished = true;
-    renderSessionEnd();
-  };
-
-  const $opts = document.getElementById('opts');
-  Object.entries(q.options || {}).forEach(([key, text]) => {
-    const b = document.createElement('button');
-    b.className = 'opt';
-    b.textContent = text;
-    b.disabled = session.submitting;
-    b.onclick = () => submitSessionAnswer(qId, q, key, $opts);
-    $opts.appendChild(b);
-  });
-
-  startQuestionTimer(qId, q, $opts);
-}
-
-async function submitSessionAnswer(qId, q, chosenKey, $opts){
-  if (session.submitting || session.timeLeft <= 0) return;
-  clearQuestionTimer();
-  session.submitting = true;
-  [...$opts.children].forEach(el => { el.disabled = true; });
-
-  const $notice = document.getElementById('sessionNotice');
-  if (!isConnected) {
-    session.submitting = false;
-    [...$opts.children].forEach(el => { el.disabled = false; });
-    if ($notice) {
-      $notice.style.display = 'block';
-      $notice.className = 'notice no';
-      $notice.textContent = 'No internet connection. Please reconnect and tap an option again.';
-    }
-    startQuestionTimer(qId, q, $opts);
-    return;
-  }
-
-  try {
-    await db.ref('submissions').push({
-      uid: user.uid,
-      name: user.displayName || '',
-      questionId: qId,
-      chosenOption: chosenKey,
-      isWrong: null,
-      fromUnsolved: session.mode === 'unsolved',
-      createdAt: firebase.database.ServerValue.TIMESTAMP,
-      reviewed: false
-    });
-
-    await db.ref(`userData/${user.uid}/answered/${qId}`).set(true);
-
-    if (isQuestionCredited(qId)) {
-      await db.ref(`userData/${user.uid}/pendingQuestions/${qId}`).remove();
-    } else {
-      await db.ref(`userData/${user.uid}/pendingQuestions/${qId}`).set(true);
-      session.pendingReviewCount++;
-    }
-
-    session.answeredCount++;
-    advanceSessionOrFinish();
-  } catch (e) {
-    console.error(e);
-    session.submitting = false;
-    [...$opts.children].forEach(el => { el.disabled = false; });
-    if ($notice) {
-      $notice.style.display = 'block';
-      $notice.className = 'notice no';
-      $notice.textContent = 'Could not submit answer. Check your connection and try again.';
-    }
-    startQuestionTimer(qId, q, $opts);
-  }
-}
-
-function renderSessionEnd(){
-  $main.innerHTML = `
-    <div class="card center">
-      <h2 style="margin-top:0;">Session Summary</h2>
-      <p class="muted">Review of your current quiz session.</p>
-      <div class="summary-grid">
-        <div class="summary-box">
-          <div class="muted">Answered</div>
-          <div style="font-size:18px;font-weight:700;margin-top:4px;">${session.answeredCount}</div>
-        </div>
-        <div class="summary-box">
-          <div class="muted">Timed Out (Kept in New)</div>
-          <div style="font-size:18px;font-weight:700;margin-top:4px;">${session.timedOutCount}</div>
-        </div>
-        <div class="summary-box">
-          <div class="muted">Wrong → Unsolved</div>
-          <div style="font-size:18px;font-weight:700;margin-top:4px;" class="no">${session.wrongCount}</div>
-        </div>
-        <div class="summary-box">
-          <div class="muted">Sent for Review</div>
-          <div style="font-size:18px;font-weight:700;margin-top:4px;" class="ok">${session.pendingReviewCount}</div>
-        </div>
-      </div>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px;">
-        <button class="btn" id="newSessionAgainBtn">Start New Session</button>
-        <button class="btn secondary" id="goUnsolvedBtn">View Unsolved</button>
-      </div>
-    </div>`;
-
-  document.getElementById('newSessionAgainBtn').onclick = () => {
-    activeTab = 'new';
-    startNewSession('new');
-  };
-  document.getElementById('goUnsolvedBtn').onclick = () => {
-    activeTab = 'unsolved';
-    resetSession();
-    render();
-  };
-}
-
-async function grantCreditOnce(uid, qId, subId, amount = CREDIT_REWARD){
-  const alreadySnap = await db.ref(`userData/${uid}/creditedQuestions/${qId}`).get();
-  if (alreadySnap.exists() && alreadySnap.val() === true) {
-    await db.ref(`userData/${uid}/solvedQuestions/${qId}`).set(true);
-    await db.ref(`userData/${uid}/unresolvedQuestions/${qId}`).remove();
-    await db.ref(`userData/${uid}/pendingQuestions/${qId}`).remove();
-    if (subId) {
-      await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: true });
-      if (submissions[subId]) submissions[subId].reviewed = true;
-    }
-    return false;
-  }
-
-  await db.ref(`userCredits/${uid}`).transaction(current => (Number(current) || 0) + amount);
-  await db.ref(`userData/${uid}/creditedQuestions/${qId}`).set(true);
-  await db.ref(`userData/${uid}/solvedQuestions/${qId}`).set(true);
-  await db.ref(`userData/${uid}/unresolvedQuestions/${qId}`).remove();
-  await db.ref(`userData/${uid}/pendingQuestions/${qId}`).remove();
-  if (subId) {
-    await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: true });
-    if (submissions[subId]) submissions[subId].reviewed = true;
-  }
-  return true;
-}
-
-async function markUnresolvedOnly(uid, qId, subId){
-  const alreadySnap = await db.ref(`userData/${uid}/creditedQuestions/${qId}`).get();
-  if (alreadySnap.exists() && alreadySnap.val() === true) {
-    await db.ref(`userData/${uid}/unresolvedQuestions/${qId}`).remove();
-    await db.ref(`userData/${uid}/pendingQuestions/${qId}`).remove();
-    if (subId) {
-      await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: true });
-      if (submissions[subId]) submissions[subId].reviewed = true;
-    }
-    return;
-  }
-
-  await db.ref(`userData/${uid}/unresolvedQuestions/${qId}`).set(true);
-  await db.ref(`userData/${uid}/pendingQuestions/${qId}`).remove();
-  if (subId) {
-    await db.ref(`submissions/${subId}`).update({ reviewed: true, credited: false });
-    if (submissions[subId]) submissions[subId].reviewed = true;
-  }
-}
-
-function renderAdmin(){
-  const entries = Object.entries(submissions).filter(([id, s]) => s && s.reviewed !== true);
-  if (!entries.length){
-    $main.innerHTML = '<div class="muted center">No pending submissions to review.</div>';
-    return;
-  }
-
-  const bulkBar = `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-    <div class="muted">${entries.length} pending submission${entries.length === 1 ? '' : 's'}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn small" id="creditAllBtn">Credit for all</button>
-      <button class="btn small secondary" id="unsolvedAllBtn">Unresolved for all</button>
-    </div>
-  </div>`;
-
-  $main.innerHTML = bulkBar + entries.map(([id, s]) => {
-    const q = questions[s.questionId] || {};
-    const key = answerKeys[s.questionId];
-    const known = key !== undefined && key !== null;
-    const correct = known ? (s.chosenOption === key) : null;
-    const chosenText = (q.options && q.options[s.chosenOption]) || s.chosenOption;
-
-    return `<div class="card">
-      <div>
-        <strong>${esc(s.name || 'Player')}</strong> <span class="muted">answered</span>
-        ${s.fromUnsolved ? '<span class="pill" style="margin-left:6px;">From Unsolved</span>' : ''}
-      </div>
-      <div style="margin-top:6px;">${esc(q.question || s.questionId)}</div>
-      <div class="muted" style="margin-top:6px;">Chose: ${esc(chosenText)}</div>
-      ${known
-        ? `<div class="${correct ? 'ok' : 'no'}" style="margin-top:4px;">Result: ${correct ? '✓ Correct' : '✗ Wrong'}</div>`
-        : '<div class="muted" style="margin-top:4px;">Answer key not set for this question yet.</div>'}
-      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn small" data-credit="${esc(id)}" data-uid="${esc(s.uid)}" data-qid="${esc(s.questionId)}">Credit +${CREDIT_REWARD}</button>
-        <button class="btn small secondary" data-skip="${esc(id)}" data-uid="${esc(s.uid)}" data-qid="${esc(s.questionId)}">Unresolved</button>
-      </div>
-    </div>`;
-  }).join('');
-
-  $main.querySelectorAll('[data-credit]').forEach(b => {
-    b.onclick = async () => {
-      adminBusy = true;
-      $main.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
-      try {
-        await grantCreditOnce(b.dataset.uid, b.dataset.qid, b.dataset.credit, CREDIT_REWARD);
-      } catch (e) {
-        console.error(e);
-        alert('Could not grant credit. Please check your connection and try again.');
-      } finally {
-        adminBusy = false;
-        setTabs();
-        renderAdmin();
-      }
+    const state = {
+      user: null,
+      isOwner: false,
+      activeTab: "new",
+      questions: [],
+      answerKeys: {},
+      credits: 0,
+      userData: {
+        solvedQuestions: {},
+        creditedQuestions: {},
+        unresolvedQuestions: {},
+        pendingQuestions: {}
+      },
+      submissions: {},
+      session: null,
+      timerId: null,
+      dbListeners: []
     };
-  });
 
-  $main.querySelectorAll('[data-skip]').forEach(b => {
-    b.onclick = async () => {
-      adminBusy = true;
-      $main.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
-      try {
-        await markUnresolvedOnly(b.dataset.uid, b.dataset.qid, b.dataset.skip);
-      } catch (e) {
-        console.error(e);
-        alert('Could not update status. Please check your connection and try again.');
-      } finally {
-        adminBusy = false;
-        setTabs();
-        renderAdmin();
-      }
+    const el = {
+      topbarAuthArea: document.getElementById("topbarAuthArea"),
+      creditsBadge: document.getElementById("creditsBadge"),
+      creditsValue: document.getElementById("creditsValue"),
+      userAvatar: document.getElementById("userAvatar"),
+      userName: document.getElementById("userName"),
+      signOutBtn: document.getElementById("signOutBtn"),
+      loginView: document.getElementById("loginView"),
+      googleSignInBtn: document.getElementById("googleSignInBtn"),
+      appView: document.getElementById("appView"),
+      navTabs: document.getElementById("navTabs"),
+      tabNewBtn: document.getElementById("tabNewBtn"),
+      tabUnsolvedBtn: document.getElementById("tabUnsolvedBtn"),
+      tabCreditedBtn: document.getElementById("tabCreditedBtn"),
+      tabAdminBtn: document.getElementById("tabAdminBtn"),
+      newCountBadge: document.getElementById("newCountBadge"),
+      unsolvedCountBadge: document.getElementById("unsolvedCountBadge"),
+      creditedCountBadge: document.getElementById("creditedCountBadge"),
+      pendingCountBadge: document.getElementById("pendingCountBadge"),
+      tabNewPanel: document.getElementById("tabNewPanel"),
+      tabUnsolvedPanel: document.getElementById("tabUnsolvedPanel"),
+      tabCreditedPanel: document.getElementById("tabCreditedPanel"),
+      tabAdminPanel: document.getElementById("tabAdminPanel"),
+      quizLobbyView: document.getElementById("quizLobbyView"),
+      quizCardsGrid: document.getElementById("quizCardsGrid"),
+      quizSessionView: document.getElementById("quizSessionView"),
+      unsolvedList: document.getElementById("unsolvedList"),
+      startUnsolvedSessionBtn: document.getElementById("startUnsolvedSessionBtn"),
+      creditedList: document.getElementById("creditedList"),
+      adminSummaryText: document.getElementById("adminSummaryText"),
+      smartAutoReviewBtn: document.getElementById("smartAutoReviewBtn"),
+      creditAllBtn: document.getElementById("creditAllBtn"),
+      unresolvedAllBtn: document.getElementById("unresolvedAllBtn"),
+      adminSubmissionsList: document.getElementById("adminSubmissionsList"),
+      toastContainer: document.getElementById("toastContainer")
     };
-  });
 
-  const creditAllBtn = document.getElementById('creditAllBtn');
-  if (creditAllBtn) {
-    creditAllBtn.onclick = async () => {
-      adminBusy = true;
-      $main.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
-      try {
-        for (const [id, s] of entries) {
-          await grantCreditOnce(s.uid, s.questionId, id, CREDIT_REWARD);
+    function showToast(message) {
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.textContent = message;
+      el.toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.2s ease";
+        setTimeout(() => toast.remove(), 220);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      if (typeof str !== "string") return "";
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function clearTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function detachListeners() {
+      state.dbListeners.forEach(({ ref, eventType, callback }) => {
+        ref.off(eventType, callback);
+      });
+      state.dbListeners = [];
+    }
+
+    function attachListener(ref, eventType, callback) {
+      ref.on(eventType, callback);
+      state.dbListeners.push({ ref, eventType, callback });
+    }
+
+    function getQuestionById(qid) {
+      return state.questions.find((q) => q.id === qid) || null;
+    }
+
+    function isQuestionSeenOrHandled(qid) {
+      const ud = state.userData || {};
+      return Boolean(
+        (ud.solvedQuestions && ud.solvedQuestions[qid]) ||
+        (ud.creditedQuestions && ud.creditedQuestions[qid]) ||
+        (ud.unresolvedQuestions && ud.unresolvedQuestions[qid]) ||
+        (ud.pendingQuestions && ud.pendingQuestions[qid])
+      );
+    }
+
+    function getAvailableNewQuestions() {
+      return state.questions.filter((q) => !isQuestionSeenOrHandled(q.id));
+    }
+
+    function getQuizCategories() {
+      const available = getAvailableNewQuestions();
+      const map = new Map();
+
+      available.forEach((q) => {
+        const cat = (q.category || q.quizTitle || "General Quiz").trim();
+        if (!map.has(cat)) {
+          map.set(cat, []);
         }
-      } catch (e) {
-        console.error(e);
-        alert('Some items could not be credited. Please check your connection and try again.');
-      } finally {
-        adminBusy = false;
-        setTabs();
-        renderAdmin();
-      }
-    };
-  }
+        map.get(cat).push(q);
+      });
 
-  const unsolvedAllBtn = document.getElementById('unsolvedAllBtn');
-  if (unsolvedAllBtn) {
-    unsolvedAllBtn.onclick = async () => {
-      adminBusy = true;
-      $main.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
-      try {
-        for (const [id, s] of entries) {
-          await markUnresolvedOnly(s.uid, s.questionId, id);
-        }
-      } catch (e) {
-        console.error(e);
-        alert('Some items could not be updated. Please check your connection and try again.');
-      } finally {
-        adminBusy = false;
-        setTabs();
-        renderAdmin();
+      if (map.size === 0) {
+        return [
+          {
+            id: "general",
+            title: "General Knowledge",
+            questions: []
+          }
+        ];
       }
-    };
-  }
-}
-</script>
-</body>
-</html>
+
+      return Array.from(map.entries()).map(([title, qs], idx) => ({
+        id: `quiz-${idx}-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+        title,
+        questions: qs
+      }));
+    }
+
+    function getUnsolvedQuestionIds() {
+      const uq = state.userData.unresolvedQuestions || {};
+      return Object.keys(uq).filter((qid) => Boolean(uq[qid]));
+    }
+
+    function getCreditedQuestionIds() {
+      const cq = state.userData.creditedQuestions || {};
+      return Object.keys(cq).filter((qid) => Boolean(cq[qid]));
+    }
+
+    function getPendingSubmissions() {
+      const subs = state.submissions || {};
+      return Object.entries(subs)
+        .map(([subId, data]) => ({ subId, ...(data || {}) }))
+        .filter((item) => item && item.reviewed !== true)
+        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+    }
+
+    function syncOwnerInterface() {
+      const isOwner = state.isOwner;
+      el.creditsBadge.classList.toggle("hidden", isOwner);
+      el.tabNewBtn.classList.toggle("hidden", isOwner);
+      el.tabUnsolvedBtn.classList.toggle("hidden", isOwner);
+      el.tabCreditedBtn.classList.toggle("hidden", isOwner);
+      el.tabAdminBtn.classList.toggle("hidden",
