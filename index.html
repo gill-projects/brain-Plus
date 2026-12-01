@@ -87,6 +87,7 @@ let answerKeys = {};
 let activeTab = 'new';
 let timerInterval = null;
 let adminBusy = false;
+let activeListeners = [];
 
 let session = {
   active: false,
@@ -119,6 +120,22 @@ function clearQuestionTimer(){
   }
 }
 
+function detachDataListeners(){
+  activeListeners.forEach(({ ref, eventType, cb }) => {
+    try {
+      ref.off(eventType, cb);
+    } catch (e) {
+      console.error(e);
+    }
+  });
+  activeListeners = [];
+}
+
+function attachListener(ref, eventType, cb, onCancel){
+  ref.on(eventType, cb, onCancel);
+  activeListeners.push({ ref, eventType, cb });
+}
+
 function shuffleArray(arr){
   const copy = arr.slice();
   for (let i = copy.length - 1; i > 0; i--) {
@@ -147,6 +164,7 @@ function resetSession(){
 
 function resetState(){
   clearQuestionTimer();
+  detachDataListeners();
   adminBusy = false;
   questions = {};
   myCredits = 0;
@@ -206,20 +224,20 @@ function renderSignIn(){
 }
 
 function attachData(){
-  db.ref('questions').on('value', snap => {
+  attachListener(db.ref('questions'), 'value', snap => {
     questions = snap.val() || {};
     if (!session.active && !session.finished) render();
   });
-  db.ref('userCredits/' + user.uid).on('value', snap => {
+  attachListener(db.ref('userCredits/' + user.uid), 'value', snap => {
     myCredits = Number(snap.val() || 0);
     renderHeader();
   });
-  db.ref('answerKeys').on('value', snap => {
+  attachListener(db.ref('answerKeys'), 'value', snap => {
     answerKeys = snap.val() || {};
     if (isOwner && activeTab === 'admin' && !adminBusy) render();
   }, () => {});
 
-  db.ref('userData/' + user.uid + '/answered').on('value', snap => {
+  attachListener(db.ref('userData/' + user.uid + '/answered'), 'value', snap => {
     const legacy = snap.val() || {};
     Object.keys(legacy).forEach(qId => {
       if (legacy[qId] && !myCredited[qId] && !mySolved[qId] && !myUnresolved[qId]) {
@@ -228,25 +246,25 @@ function attachData(){
     });
     if (!session.active && !session.finished) render();
   });
-  db.ref('userData/' + user.uid + '/solvedQuestions').on('value', snap => {
+  attachListener(db.ref('userData/' + user.uid + '/solvedQuestions'), 'value', snap => {
     mySolved = snap.val() || {};
     if (!session.active && !session.finished) render();
   });
-  db.ref('userData/' + user.uid + '/unresolvedQuestions').on('value', snap => {
+  attachListener(db.ref('userData/' + user.uid + '/unresolvedQuestions'), 'value', snap => {
     myUnresolved = snap.val() || {};
     if (!session.active && !session.finished) render();
   });
-  db.ref('userData/' + user.uid + '/creditedQuestions').on('value', snap => {
+  attachListener(db.ref('userData/' + user.uid + '/creditedQuestions'), 'value', snap => {
     myCredited = snap.val() || {};
     if (!session.active && !session.finished) render();
   });
-  db.ref('userData/' + user.uid + '/pendingQuestions').on('value', snap => {
+  attachListener(db.ref('userData/' + user.uid + '/pendingQuestions'), 'value', snap => {
     myPending = snap.val() || {};
     if (!session.active && !session.finished) render();
   });
 
   if (isOwner) {
-    db.ref('submissions').on('value', snap => {
+    attachListener(db.ref('submissions'), 'value', snap => {
       submissions = snap.val() || {};
       if (activeTab === 'admin' && !adminBusy) render();
       else setTabs();
@@ -447,7 +465,7 @@ function startQuestionTimer(qId, q, $opts){
 
   updateTimerBadge();
 
-  timerInterval = setInterval(async () => {
+  timerInterval = setInterval(() => {
     if (!session.active || session.submitting) return;
     session.timeLeft--;
     updateTimerBadge();
@@ -542,17 +560,13 @@ async function submitSessionAnswer(qId, q, chosenKey, $opts){
     return;
   }
 
-  const key = answerKeys[qId];
-  const knownAnswer = key !== undefined && key !== null;
-  const isWrong = knownAnswer ? (chosenKey !== key) : false;
-
   try {
     await db.ref('submissions').push({
       uid: user.uid,
       name: user.displayName || '',
       questionId: qId,
       chosenOption: chosenKey,
-      isWrong: knownAnswer ? isWrong : null,
+      isWrong: null,
       fromUnsolved: session.mode === 'unsolved',
       createdAt: firebase.database.ServerValue.TIMESTAMP,
       reviewed: false
@@ -562,10 +576,6 @@ async function submitSessionAnswer(qId, q, chosenKey, $opts){
 
     if (isQuestionCredited(qId)) {
       await db.ref(`userData/${user.uid}/pendingQuestions/${qId}`).remove();
-    } else if (isWrong) {
-      await db.ref(`userData/${user.uid}/unresolvedQuestions/${qId}`).set(true);
-      await db.ref(`userData/${user.uid}/pendingQuestions/${qId}`).remove();
-      session.wrongCount++;
     } else {
       await db.ref(`userData/${user.uid}/pendingQuestions/${qId}`).set(true);
       session.pendingReviewCount++;
@@ -714,10 +724,16 @@ function renderAdmin(){
     b.onclick = async () => {
       adminBusy = true;
       $main.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
-      await grantCreditOnce(b.dataset.uid, b.dataset.qid, b.dataset.credit, CREDIT_REWARD);
-      adminBusy = false;
-      setTabs();
-      renderAdmin();
+      try {
+        await grantCreditOnce(b.dataset.uid, b.dataset.qid, b.dataset.credit, CREDIT_REWARD);
+      } catch (e) {
+        console.error(e);
+        alert('Could not grant credit. Please check your connection and try again.');
+      } finally {
+        adminBusy = false;
+        setTabs();
+        renderAdmin();
+      }
     };
   });
 
@@ -725,10 +741,16 @@ function renderAdmin(){
     b.onclick = async () => {
       adminBusy = true;
       $main.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
-      await markUnresolvedOnly(b.dataset.uid, b.dataset.qid, b.dataset.skip);
-      adminBusy = false;
-      setTabs();
-      renderAdmin();
+      try {
+        await markUnresolvedOnly(b.dataset.uid, b.dataset.qid, b.dataset.skip);
+      } catch (e) {
+        console.error(e);
+        alert('Could not update status. Please check your connection and try again.');
+      } finally {
+        adminBusy = false;
+        setTabs();
+        renderAdmin();
+      }
     };
   });
 
@@ -737,12 +759,18 @@ function renderAdmin(){
     creditAllBtn.onclick = async () => {
       adminBusy = true;
       $main.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
-      for (const [id, s] of entries) {
-        await grantCreditOnce(s.uid, s.questionId, id, CREDIT_REWARD);
+      try {
+        for (const [id, s] of entries) {
+          await grantCreditOnce(s.uid, s.questionId, id, CREDIT_REWARD);
+        }
+      } catch (e) {
+        console.error(e);
+        alert('Some items could not be credited. Please check your connection and try again.');
+      } finally {
+        adminBusy = false;
+        setTabs();
+        renderAdmin();
       }
-      adminBusy = false;
-      setTabs();
-      renderAdmin();
     };
   }
 
@@ -751,12 +779,18 @@ function renderAdmin(){
     unsolvedAllBtn.onclick = async () => {
       adminBusy = true;
       $main.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
-      for (const [id, s] of entries) {
-        await markUnresolvedOnly(s.uid, s.questionId, id);
+      try {
+        for (const [id, s] of entries) {
+          await markUnresolvedOnly(s.uid, s.questionId, id);
+        }
+      } catch (e) {
+        console.error(e);
+        alert('Some items could not be updated. Please check your connection and try again.');
+      } finally {
+        adminBusy = false;
+        setTabs();
+        renderAdmin();
       }
-      adminBusy = false;
-      setTabs();
-      renderAdmin();
     };
   }
 }
