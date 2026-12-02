@@ -913,13 +913,13 @@
 
   <script>
     const firebaseConfig = {
-      apiKey: "AIzaSyDOCAbC123dEfGhIJKlmNoPQRsTUVwxyZ",
-      authDomain: "your-project-id.firebaseapp.com",
-      databaseURL: "https://your-project-id-default-rtdb.firebaseio.com",
-      projectId: "your-project-id",
-      storageBucket: "your-project-id.appspot.com",
-      messagingSenderId: "123456789012",
-      appId: "1:123456789012:web:abcdef123456"
+      apiKey: "AIzaSyCEdc2Tq1k-degwmsPJySot5Vs6GpPceLk",
+      authDomain: "mobile-with-child-hand.firebaseapp.com",
+      databaseURL: "https://mobile-with-child-hand-default-rtdb.firebaseio.com",
+      projectId: "mobile-with-child-hand",
+      storageBucket: "mobile-with-child-hand.firebasestorage.app",
+      messagingSenderId: "748075839928",
+      appId: "1:748075839928:web:cfda2f62fe4755c6e75f4d"
     };
 
     const OWNER_UID = "GMbbDWXjw1PoXq8nYSCNhG2O9Wu1";
@@ -1108,4 +1108,855 @@
       el.tabNewBtn.classList.toggle("hidden", isOwner);
       el.tabUnsolvedBtn.classList.toggle("hidden", isOwner);
       el.tabCreditedBtn.classList.toggle("hidden", isOwner);
-      el.tabAdminBtn.classList.toggle("hidden",
+      el.tabAdminBtn.classList.toggle("hidden", !isOwner);
+
+      if (isOwner && state.activeTab !== "admin") {
+        state.activeTab = "admin";
+      } else if (!isOwner && state.activeTab === "admin") {
+        state.activeTab = "new";
+      }
+    }
+
+    function switchTab(tabName) {
+      if (state.isOwner && tabName !== "admin") {
+        tabName = "admin";
+      } else if (!state.isOwner && tabName === "admin") {
+        tabName = "new";
+      }
+
+      state.activeTab = tabName;
+
+      el.tabNewBtn.classList.toggle("active", tabName === "new");
+      el.tabUnsolvedBtn.classList.toggle("active", tabName === "unsolved");
+      el.tabCreditedBtn.classList.toggle("active", tabName === "credited");
+      el.tabAdminBtn.classList.toggle("active", tabName === "admin");
+
+      el.tabNewPanel.classList.toggle("hidden", tabName !== "new");
+      el.tabUnsolvedPanel.classList.toggle("hidden", tabName !== "unsolved");
+      el.tabCreditedPanel.classList.toggle("hidden", tabName !== "credited");
+      el.tabAdminPanel.classList.toggle("hidden", tabName !== "admin");
+
+      if (tabName === "new" && !state.isOwner) {
+        renderNewTab();
+      } else if (tabName === "unsolved" && !state.isOwner) {
+        renderUnsolvedTab();
+      } else if (tabName === "credited" && !state.isOwner) {
+        renderCreditedTab();
+      } else if (tabName === "admin" && state.isOwner) {
+        renderAdminTab();
+      }
+    }
+
+    function updateBadges() {
+      const newCount = getAvailableNewQuestions().length;
+      const unsolvedCount = getUnsolvedQuestionIds().length;
+      const creditedCount = getCreditedQuestionIds().length;
+      const pendingCount = getPendingSubmissions().length;
+
+      el.creditsValue.textContent = String(state.credits || 0);
+      el.newCountBadge.textContent = String(newCount);
+      el.unsolvedCountBadge.textContent = String(unsolvedCount);
+      el.creditedCountBadge.textContent = String(creditedCount);
+      el.pendingCountBadge.textContent = String(pendingCount);
+    }
+
+    function renderNewTab() {
+      if (state.isOwner) return;
+
+      if (state.session) {
+        el.quizLobbyView.classList.add("hidden");
+        el.quizSessionView.classList.remove("hidden");
+        if (state.session.finished) {
+          renderSessionEnd();
+        } else {
+          renderSessionQuestion();
+        }
+        return;
+      }
+
+      el.quizSessionView.classList.add("hidden");
+      el.quizLobbyView.classList.remove("hidden");
+
+      const quizzes = getQuizCategories();
+      el.quizCardsGrid.innerHTML = quizzes
+        .map((quiz) => {
+          const count = quiz.questions.length;
+          const sessionCount = Math.min(QUESTIONS_PER_SESSION, count);
+          const disabledAttr = count === 0 ? "disabled" : "";
+          const statusBadge =
+            count > 0
+              ? `<span class="badge badge-success">${count} available</span>`
+              : `<span class="badge badge-neutral">Completed</span>`;
+
+          return `
+            <div class="quiz-card">
+              <div>
+                <div class="quiz-meta">
+                  <span class="badge badge-neutral">${QUESTIONS_PER_SESSION} Q max</span>
+                  ${statusBadge}
+                </div>
+                <div class="quiz-name">${escapeHtml(quiz.title)}</div>
+                <div class="quiz-sub">
+                  ${
+                    count > 0
+                      ? `Start a session with ${sessionCount} question${sessionCount === 1 ? "" : "s"} (${SECONDS_PER_QUESTION}s each).`
+                      : "No new questions left in this category."
+                  }
+                </div>
+              </div>
+              <div>
+                <button
+                  class="btn-primary start-quiz-btn"
+                  data-quiz-id="${escapeHtml(quiz.id)}"
+                  type="button"
+                  ${disabledAttr}
+                >
+                  Start Quiz
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      el.quizCardsGrid.querySelectorAll(".start-quiz-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const qid = btn.getAttribute("data-quiz-id");
+          const chosen = quizzes.find((item) => item.id === qid);
+          if (chosen && chosen.questions.length > 0) {
+            startSession({
+              mode: "new",
+              title: chosen.title,
+              questions: shuffleArray(chosen.questions).slice(0, QUESTIONS_PER_SESSION)
+            });
+          }
+        });
+      });
+    }
+
+    function startSession({ mode, title, questions }) {
+      clearTimer();
+      state.session = {
+        mode,
+        title,
+        questions,
+        index: 0,
+        selectedOption: null,
+        submittedCurrent: false,
+        answeredCount: 0,
+        sentForReviewCount: 0,
+        fromUnsolvedCount: 0,
+        timedOutCount: 0,
+        timeLeft: SECONDS_PER_QUESTION,
+        finished: false
+      };
+
+      switchTab("new");
+      renderNewTab();
+      startQuestionTimer();
+    }
+
+    function startQuestionTimer() {
+      clearTimer();
+      if (!state.session || state.session.finished) return;
+
+      state.session.timeLeft = SECONDS_PER_QUESTION;
+      updateTimerUI();
+
+      state.timerId = setInterval(() => {
+        if (!state.session || state.session.finished) {
+          clearTimer();
+          return;
+        }
+        if (state.session.submittedCurrent) {
+          return;
+        }
+
+        state.session.timeLeft -= 1;
+        updateTimerUI();
+
+        if (state.session.timeLeft <= 0) {
+          clearTimer();
+          handleQuestionTimeout();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const timerEl = document.getElementById("sessionTimerPill");
+      if (!timerEl || !state.session) return;
+      const t = Math.max(0, state.session.timeLeft);
+      timerEl.textContent = `${t}s`;
+      timerEl.classList.toggle("urgent", t <= 5);
+    }
+
+    function renderSessionQuestion() {
+      const s = state.session;
+      if (!s) return;
+
+      const q = s.questions[s.index];
+      if (!q) {
+        finishSession();
+        return;
+      }
+
+      const options = Array.isArray(q.options)
+        ? q.options
+        : q.options && typeof q.options === "object"
+        ? Object.values(q.options)
+        : [];
+
+      const letters = ["A", "B", "C", "D", "E", "F"];
+      const modeLabel = s.mode === "unsolved" ? "Unsolved Retry" : s.title;
+
+      el.quizSessionView.innerHTML = `
+        <div class="session-box">
+          <div class="session-top">
+            <div>
+              <span class="badge badge-info">${escapeHtml(modeLabel)}</span>
+              <span class="session-progress" style="margin-left: 10px;">
+                Question ${s.index + 1} of ${s.questions.length}
+              </span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div id="sessionTimerPill" class="timer-pill ${s.timeLeft <= 5 ? "urgent" : ""}">
+                ${s.timeLeft}s
+              </div>
+              <button id="endSessionEarlyBtn" class="btn-ghost btn-sm" type="button">
+                End Session
+              </button>
+            </div>
+          </div>
+
+          <div class="question-text">${escapeHtml(q.question || q.text || "Untitled Question")}</div>
+
+          <div class="options-list">
+            ${options
+              .map((opt, idx) => {
+                const optText = typeof opt === "string" ? opt : opt.text || opt.label || String(opt);
+                const isSelected = s.selectedOption === optText;
+                const disabled = s.submittedCurrent ? "disabled" : "";
+                return `
+                  <button
+                    class="option-btn ${isSelected ? "selected" : ""}"
+                    data-option="${escapeHtml(optText)}"
+                    type="button"
+                    ${disabled}
+                  >
+                    <span class="option-key">${letters[idx] || idx + 1}</span>
+                    <span>${escapeHtml(optText)}</span>
+                  </button>
+                `;
+              })
+              .join("")}
+          </div>
+
+          <div id="sessionFeedback" class="feedback-banner hidden"></div>
+
+          <div class="session-footer">
+            <div class="list-row-meta">
+              ${s.mode === "unsolved" ? "Re-attempting from Unsolved queue" : "Submitted answers go to review"}
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button
+                id="submitAnswerBtn"
+                class="btn-primary ${s.submittedCurrent ? "hidden" : ""}"
+                type="button"
+                ${s.selectedOption ? "" : "disabled"}
+              >
+                Submit Answer
+              </button>
+              <button
+                id="nextQuestionBtn"
+                class="btn-primary ${s.submittedCurrent ? "" : "hidden"}"
+                type="button"
+              >
+                ${s.index + 1 < s.questions.length ? "Next Question" : "Finish Session"}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("endSessionEarlyBtn").addEventListener("click", () => {
+        finishSession();
+      });
+
+      el.quizSessionView.querySelectorAll(".option-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (s.submittedCurrent) return;
+          s.selectedOption = btn.getAttribute("data-option");
+          renderSessionQuestion();
+        });
+      });
+
+      const submitBtn = document.getElementById("submitAnswerBtn");
+      if (submitBtn) {
+        submitBtn.addEventListener("click", () => {
+          handleSubmitAnswer(q);
+        });
+      }
+
+      const nextBtn = document.getElementById("nextQuestionBtn");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          advanceSession();
+        });
+      }
+    }
+
+    async function handleSubmitAnswer(question) {
+      const s = state.session;
+      if (!s || s.submittedCurrent || !s.selectedOption || !state.user) return;
+
+      clearTimer();
+      s.submittedCurrent = true;
+      s.answeredCount += 1;
+      s.sentForReviewCount += 1;
+      if (s.mode === "unsolved") {
+        s.fromUnsolvedCount += 1;
+      }
+
+      const uid = state.user.uid;
+      const userName = state.user.displayName || state.user.email || "Player";
+      const subRef = db.ref("submissions").push();
+
+      const submissionPayload = {
+        submissionId: subRef.key,
+        uid,
+        name: userName,
+        questionId: question.id,
+        questionText: question.question || question.text || "",
+        chosenOption: s.selectedOption,
+        sourceMode: s.mode,
+        reviewed: false,
+        status: "pending",
+        timestamp: firebase.database.ServerValue.TIMESTAMP
+      };
+
+      try {
+        await subRef.set(submissionPayload);
+        await db.ref(`userData/${uid}/pendingQuestions/${question.id}`).set(true);
+
+        if (s.mode === "unsolved") {
+          await db.ref(`userData/${uid}/unresolvedQuestions/${question.id}`).remove();
+        }
+
+        const fb = document.getElementById("sessionFeedback");
+        if (fb) {
+          fb.className = "feedback-banner feedback-info";
+          fb.textContent = "Answer submitted for review.";
+          fb.classList.remove("hidden");
+        }
+
+        const submitBtn = document.getElementById("submitAnswerBtn");
+        const nextBtn = document.getElementById("nextQuestionBtn");
+        if (submitBtn) submitBtn.classList.add("hidden");
+        if (nextBtn) nextBtn.classList.remove("hidden");
+
+        el.quizSessionView.querySelectorAll(".option-btn").forEach((b) => {
+          b.disabled = true;
+        });
+      } catch (err) {
+        console.error("Error submitting answer:", err);
+        showToast("Could not submit answer. Please try again.");
+        s.submittedCurrent = false;
+        renderSessionQuestion();
+        startQuestionTimer();
+      }
+    }
+
+    async function handleQuestionTimeout() {
+      const s = state.session;
+      if (!s || s.submittedCurrent || s.finished || !state.user) return;
+
+      s.submittedCurrent = true;
+      s.timedOutCount += 1;
+
+      const q = s.questions[s.index];
+      const uid = state.user.uid;
+
+      if (q && s.mode === "new") {
+        try {
+          await db.ref(`userData/${uid}/unresolvedQuestions/${q.id}`).set(true);
+        } catch (err) {
+          console.error("Error recording timed-out question:", err);
+        }
+      }
+
+      const fb = document.getElementById("sessionFeedback");
+      if (fb) {
+        fb.className = "feedback-banner feedback-warning";
+        fb.textContent =
+          s.mode === "new"
+            ? "Time is up. Moved to Unsolved."
+            : "Time is up for this question.";
+        fb.classList.remove("hidden");
+      }
+
+      const submitBtn = document.getElementById("submitAnswerBtn");
+      const nextBtn = document.getElementById("nextQuestionBtn");
+      if (submitBtn) submitBtn.classList.add("hidden");
+      if (nextBtn) nextBtn.classList.remove("hidden");
+
+      el.quizSessionView.querySelectorAll(".option-btn").forEach((b) => {
+        b.disabled = true;
+      });
+    }
+
+    function advanceSession() {
+      const s = state.session;
+      if (!s) return;
+
+      if (s.index + 1 < s.questions.length) {
+        s.index += 1;
+        s.selectedOption = null;
+        s.submittedCurrent = false;
+        s.timeLeft = SECONDS_PER_QUESTION;
+        renderSessionQuestion();
+        startQuestionTimer();
+      } else {
+        finishSession();
+      }
+    }
+
+    function finishSession() {
+      clearTimer();
+      if (!state.session) return;
+      state.session.finished = true;
+      renderSessionEnd();
+    }
+
+    function renderSessionEnd() {
+      const s = state.session;
+      if (!s) return;
+
+      el.quizLobbyView.classList.add("hidden");
+      el.quizSessionView.classList.remove("hidden");
+
+      el.quizSessionView.innerHTML = `
+        <div class="session-box">
+          <span class="badge badge-neutral">Session Summary</span>
+          <h2 class="section-title" style="margin-top: 10px;">Session Completed</h2>
+          <p class="section-desc">
+            Overview of your activity in ${escapeHtml(s.title)}. Final credit or unsolved status is confirmed after review.
+          </p>
+
+          <div class="summary-grid">
+            <div class="summary-stat">
+              <div class="summary-stat-value">${s.answeredCount}</div>
+              <div class="summary-stat-label">Answered</div>
+            </div>
+            <div class="summary-stat">
+              <div class="summary-stat-value">${s.sentForReviewCount}</div>
+              <div class="summary-stat-label">Sent for Review</div>
+            </div>
+            <div class="summary-stat">
+              <div class="summary-stat-value">${s.fromUnsolvedCount}</div>
+              <div class="summary-stat-label">From Unsolved</div>
+            </div>
+            <div class="summary-stat">
+              <div class="summary-stat-value">${s.timedOutCount}</div>
+              <div class="summary-stat-label">Timed Out</div>
+            </div>
+          </div>
+
+          <div class="feedback-banner feedback-info">
+            Answer keys are restricted to review only. Once reviewed, approved items move to Credited and missed ones appear in Unsolved.
+          </div>
+
+          <div class="session-footer">
+            <button id="backToQuizzesBtn" class="btn-primary" type="button">
+              Back to Quizzes
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("backToQuizzesBtn").addEventListener("click", () => {
+        state.session = null;
+        renderNewTab();
+      });
+    }
+
+    function renderUnsolvedTab() {
+      if (state.isOwner) return;
+      const ids = getUnsolvedQuestionIds();
+      el.startUnsolvedSessionBtn.disabled = ids.length === 0;
+
+      if (ids.length === 0) {
+        el.unsolvedList.innerHTML = `<div class="empty-state">No unsolved questions right now.</div>`;
+        return;
+      }
+
+      el.unsolvedList.innerHTML = ids
+        .map((qid) => {
+          const q = getQuestionById(qid);
+          const text = q ? q.question || q.text || qid : `Question (${qid})`;
+          return `
+            <div class="list-row">
+              <div>
+                <div class="list-row-title">${escapeHtml(text)}</div>
+                <div class="list-row-meta">ID: ${escapeHtml(qid)}</div>
+              </div>
+              <span class="badge badge-warning">Unsolved</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderCreditedTab() {
+      if (state.isOwner) return;
+      const ids = getCreditedQuestionIds();
+
+      if (ids.length === 0) {
+        el.creditedList.innerHTML = `<div class="empty-state">No credited questions yet.</div>`;
+        return;
+      }
+
+      el.creditedList.innerHTML = ids
+        .map((qid) => {
+          const q = getQuestionById(qid);
+          const text = q ? q.question || q.text || qid : `Question (${qid})`;
+          return `
+            <div class="list-row">
+              <div>
+                <div class="list-row-title">${escapeHtml(text)}</div>
+                <div class="list-row-meta">ID: ${escapeHtml(qid)}</div>
+              </div>
+              <span class="badge badge-success">+${CREDIT_REWARD} Credited</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderAdminTab() {
+      if (!state.isOwner) return;
+
+      const pending = getPendingSubmissions();
+      el.adminSummaryText.textContent = `${pending.length} pending submission${pending.length === 1 ? "" : "s"}`;
+
+      const hasPending = pending.length > 0;
+      el.smartAutoReviewBtn.disabled = !hasPending;
+      el.creditAllBtn.disabled = !hasPending;
+      el.unresolvedAllBtn.disabled = !hasPending;
+
+      if (!hasPending) {
+        el.adminSubmissionsList.innerHTML = `<div class="empty-state">All submissions have been reviewed.</div>`;
+        return;
+      }
+
+      el.adminSubmissionsList.innerHTML = pending
+        .map((item) => {
+          const q = getQuestionById(item.questionId);
+          const qText = item.questionText || (q ? q.question || q.text : "") || item.questionId;
+          const keyVal = state.answerKeys ? state.answerKeys[item.questionId] : undefined;
+          const keyHint =
+            keyVal !== undefined && keyVal !== null && String(keyVal).trim() !== ""
+              ? `<span><strong>Key:</strong> ${escapeHtml(String(keyVal))}</span>`
+              : `<span><strong>Key:</strong> Not set</span>`;
+
+          return `
+            <div class="review-card" data-sub-id="${escapeHtml(item.subId)}">
+              <div class="review-top">
+                <div>
+                  <div class="review-question">${escapeHtml(qText)}</div>
+                  <div class="review-details">
+                    <span><strong>Player:</strong> ${escapeHtml(item.name || item.uid || "Unknown")}</span>
+                    <span><strong>Chosen:</strong> ${escapeHtml(item.chosenOption || "—")}</span>
+                    ${keyHint}
+                  </div>
+                </div>
+                <div class="admin-actions">
+                  <button class="btn-success btn-sm approve-one-btn" data-sub-id="${escapeHtml(item.subId)}" type="button">
+                    Credit (+${CREDIT_REWARD})
+                  </button>
+                  <button class="btn-danger-outline btn-sm reject-one-btn" data-sub-id="${escapeHtml(item.subId)}" type="button">
+                    Unresolved
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      el.adminSubmissionsList.querySelectorAll(".approve-one-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const subId = btn.getAttribute("data-sub-id");
+          const item = pending.find((p) => p.subId === subId);
+          if (item) {
+            await creditSubmission(item);
+            showToast("Submission credited.");
+          }
+        });
+      });
+
+      el.adminSubmissionsList.querySelectorAll(".reject-one-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const subId = btn.getAttribute("data-sub-id");
+          const item = pending.find((p) => p.subId === subId);
+          if (item) {
+            await markSubmissionUnresolved(item);
+            showToast("Marked as unsolved.");
+          }
+        });
+      });
+    }
+
+    async function creditSubmission(item) {
+      if (!state.isOwner || !item || !item.uid || !item.questionId) return;
+
+      const { subId, uid, questionId } = item;
+      const creditSnap = await db.ref(`userCredits/${uid}`).once("value");
+      const currentCredits = Number(creditSnap.val() || 0);
+
+      const creditedFlagSnap = await db.ref(`userData/${uid}/creditedQuestions/${questionId}`).once("value");
+      const alreadyCredited = Boolean(creditedFlagSnap.val());
+
+      const updates = {};
+      updates[`submissions/${subId}/reviewed`] = true;
+      updates[`submissions/${subId}/status`] = "credited";
+      updates[`userData/${uid}/pendingQuestions/${questionId}`] = null;
+      updates[`userData/${uid}/unresolvedQuestions/${questionId}`] = null;
+      updates[`userData/${uid}/creditedQuestions/${questionId}`] = true;
+      updates[`userData/${uid}/solvedQuestions/${questionId}`] = true;
+
+      if (!alreadyCredited) {
+        updates[`userCredits/${uid}`] = currentCredits + CREDIT_REWARD;
+      }
+
+      await db.ref().update(updates);
+    }
+
+    async function markSubmissionUnresolved(item) {
+      if (!state.isOwner || !item || !item.uid || !item.questionId) return;
+
+      const { subId, uid, questionId } = item;
+      const updates = {};
+      updates[`submissions/${subId}/reviewed`] = true;
+      updates[`submissions/${subId}/status`] = "unresolved";
+      updates[`userData/${uid}/pendingQuestions/${questionId}`] = null;
+      updates[`userData/${uid}/unresolvedQuestions/${questionId}`] = true;
+
+      await db.ref().update(updates);
+    }
+
+    async function runSmartAutoReview() {
+      if (!state.isOwner) return;
+      const pending = getPendingSubmissions();
+      if (pending.length === 0) return;
+
+      let creditedCount = 0;
+      let unsolvedCount = 0;
+      let pendingCount = 0;
+
+      for (const item of pending) {
+        const rawKey = state.answerKeys ? state.answerKeys[item.questionId] : undefined;
+        if (rawKey === undefined || rawKey === null || String(rawKey).trim() === "") {
+          pendingCount += 1;
+          continue;
+        }
+
+        const normalizedChosen = String(item.chosenOption || "").trim().toLowerCase();
+        const normalizedKey = String(rawKey).trim().toLowerCase();
+
+        if (normalizedChosen && normalizedChosen === normalizedKey) {
+          await creditSubmission(item);
+          creditedCount += 1;
+        } else {
+          await markSubmissionUnresolved(item);
+          unsolvedCount += 1;
+        }
+      }
+
+      showToast(
+        `Auto-Review: ${creditedCount} credited, ${unsolvedCount} unsolved, ${pendingCount} pending.`
+      );
+    }
+
+    async function runBulkCreditAll() {
+      if (!state.isOwner) return;
+      const pending = getPendingSubmissions();
+      if (pending.length === 0) return;
+
+      for (const item of pending) {
+        await creditSubmission(item);
+      }
+      showToast(`Credited ${pending.length} submission(s).`);
+    }
+
+    async function runBulkUnresolvedAll() {
+      if (!state.isOwner) return;
+      const pending = getPendingSubmissions();
+      if (pending.length === 0) return;
+
+      for (const item of pending) {
+        await markSubmissionUnresolved(item);
+      }
+      showToast(`Marked ${pending.length} submission(s) as unsolved.`);
+    }
+
+    function attachUserListeners(uid) {
+      detachListeners();
+
+      const questionsRef = db.ref("questions");
+      attachListener(questionsRef, "value", (snap) => {
+        const val = snap.val();
+        if (!val) {
+          state.questions = [];
+        } else if (Array.isArray(val)) {
+          state.questions = val
+            .map((item, idx) => (item ? { id: item.id || String(idx), ...item } : null))
+            .filter(Boolean);
+        } else {
+          state.questions = Object.entries(val).map(([id, item]) => ({
+            id,
+            ...(item || {})
+          }));
+        }
+        updateBadges();
+        if (state.activeTab === "new") renderNewTab();
+        if (state.activeTab === "unsolved") renderUnsolvedTab();
+        if (state.activeTab === "credited") renderCreditedTab();
+        if (state.activeTab === "admin") renderAdminTab();
+      });
+
+      const creditsRef = db.ref(`userCredits/${uid}`);
+      attachListener(creditsRef, "value", (snap) => {
+        state.credits = Number(snap.val() || 0);
+        updateBadges();
+      });
+
+      const userDataRef = db.ref(`userData/${uid}`);
+      attachListener(userDataRef, "value", (snap) => {
+        const val = snap.val() || {};
+        state.userData = {
+          solvedQuestions: val.solvedQuestions || {},
+          creditedQuestions: val.creditedQuestions || {},
+          unresolvedQuestions: val.unresolvedQuestions || {},
+          pendingQuestions: val.pendingQuestions || {}
+        };
+        updateBadges();
+        if (state.activeTab === "new") renderNewTab();
+        if (state.activeTab === "unsolved") renderUnsolvedTab();
+        if (state.activeTab === "credited") renderCreditedTab();
+      });
+
+      if (state.isOwner) {
+        const keysRef = db.ref("answerKeys");
+        attachListener(keysRef, "value", (snap) => {
+          state.answerKeys = snap.val() || {};
+          if (state.activeTab === "admin") renderAdminTab();
+        });
+
+        const subsRef = db.ref("submissions");
+        attachListener(subsRef, "value", (snap) => {
+          state.submissions = snap.val() || {};
+          updateBadges();
+          if (state.activeTab === "admin") renderAdminTab();
+        });
+      }
+    }
+
+    el.googleSignInBtn.addEventListener("click", async () => {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      try {
+        await auth.signInWithPopup(provider);
+      } catch (err) {
+        console.error("Sign-in error:", err);
+        showToast(err.message || "Sign-in failed.");
+      }
+    });
+
+    el.signOutBtn.addEventListener("click", async () => {
+      clearTimer();
+      state.session = null;
+      try {
+        await auth.signOut();
+      } catch (err) {
+        console.error("Sign-out error:", err);
+      }
+    });
+
+    el.tabNewBtn.addEventListener("click", () => switchTab("new"));
+    el.tabUnsolvedBtn.addEventListener("click", () => switchTab("unsolved"));
+    el.tabCreditedBtn.addEventListener("click", () => switchTab("credited"));
+    el.tabAdminBtn.addEventListener("click", () => switchTab("admin"));
+
+    el.startUnsolvedSessionBtn.addEventListener("click", () => {
+      if (state.isOwner) return;
+      const ids = getUnsolvedQuestionIds();
+      const qs = ids
+        .map((qid) => getQuestionById(qid))
+        .filter(Boolean);
+
+      if (qs.length === 0) {
+        showToast("No unsolved questions available to start.");
+        return;
+      }
+
+      startSession({
+        mode: "unsolved",
+        title: "Unsolved Questions",
+        questions: shuffleArray(qs).slice(0, QUESTIONS_PER_SESSION)
+      });
+    });
+
+    el.smartAutoReviewBtn.addEventListener("click", runSmartAutoReview);
+    el.creditAllBtn.addEventListener("click", runBulkCreditAll);
+    el.unresolvedAllBtn.addEventListener("click", runBulkUnresolvedAll);
+
+    auth.onAuthStateChanged((user) => {
+      clearTimer();
+      state.session = null;
+
+      if (user) {
+        state.user = user;
+        state.isOwner = user.uid === OWNER_UID;
+        state.activeTab = state.isOwner ? "admin" : "new";
+
+        const displayName = user.displayName || user.email || "Player";
+        el.userName.textContent = displayName;
+
+        if (user.photoURL) {
+          el.userAvatar.innerHTML = `<img src="${escapeHtml(user.photoURL)}" alt="${escapeHtml(displayName)}" />`;
+        } else {
+          el.userAvatar.textContent = displayName.charAt(0).toUpperCase() || "U";
+        }
+
+        el.loginView.classList.add("hidden");
+        el.appView.classList.remove("hidden");
+        el.topbarAuthArea.classList.remove("hidden");
+
+        syncOwnerInterface();
+        attachUserListeners(user.uid);
+        switchTab(state.activeTab);
+      } else {
+        state.user = null;
+        state.isOwner = false;
+        state.activeTab = "new";
+        state.questions = [];
+        state.answerKeys = {};
+        state.credits = 0;
+        state.userData = {
+          solvedQuestions: {},
+          creditedQuestions: {},
+          unresolvedQuestions: {},
+          pendingQuestions: {}
+        };
+        state.submissions = {};
+
+        detachListeners();
+        updateBadges();
+
+        el.topbarAuthArea.classList.add("hidden");
+        el.appView.classList.add("hidden");
+        el.loginView.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
