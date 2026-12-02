@@ -1,789 +1,2772 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>InsightPlay — Quiz &amp; Learning</title>
+  <title>InsightPlay — Interactive Quiz &amp; Knowledge Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Firebase SDKs (Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
   <style>
     :root {
       --bg: #f0fdf4;
       --surface: #ffffff;
-      --surface-alt: #dcfce7;
+      --surface-soft: #ecfdf5;
+      --surface-muted: #d1fae5;
       --border: #bbf7d0;
-      --primary: #047857;
-      --primary-hover: #065f46;
+      --border-strong: #86efac;
       --text: #064e3b;
-      --muted: #374151;
-      --danger: #b91c1c;
-      --danger-bg: #fef2f2;
+      --text-secondary: #1f2937;
+      --text-muted: #374151;
+      --accent: #047857;
+      --accent-hover: #065f46;
+      --accent-text: #ffffff;
+      --success-bg: #dcfce7;
+      --success-border: #86efac;
+      --success-text: #14532d;
+      --warning-bg: #fef3c7;
+      --warning-border: #fcd34d;
+      --warning-text: #78350f;
+      --danger-bg: #fee2e2;
+      --danger-border: #fca5a5;
+      --danger-text: #7f1d1d;
+      --info-bg: #e0f2fe;
+      --info-border: #7dd3fc;
+      --info-text: #0c4a6e;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(6, 78, 59, 0.06);
+      --shadow-md: 0 6px 20px rgba(6, 78, 59, 0.08);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Nastaliq Urdu", Arial, sans-serif;
-      background: var(--bg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
       color: var(--text);
-      line-height: 1.65;
-      padding: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
     }
 
-    .app-container {
-      max-width: 820px;
-      margin: 0 auto;
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      touch-action: manipulation;
     }
 
-    header.topbar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 18px;
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--accent-hover);
+      outline-offset: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app-shell {
+      min-height: 100vh;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 16px;
+      flex-wrap: wrap;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 700;
-      font-size: 1.25rem;
     }
 
-    .brand-badge {
-      background: var(--primary);
-      color: #fff;
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .credits-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .credits-pill span.label {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px 4px 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .user-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--surface-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .user-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .user-name {
+      max-width: 150px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+    }
+
+    .btn-ghost {
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-soft);
+    }
+
+    .btn-primary {
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--accent);
+      color: var(--accent-text);
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      transition: background 0.15s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-soft);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 7px;
+    }
+
+    .btn-success {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-danger-outline {
+      background: var(--surface);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--danger-bg);
+    }
+
+    .btn-danger-solid {
+      background: #b91c1c;
+      color: #ffffff;
+      border: 1px solid #991b1b;
+    }
+
+    .btn-danger-solid:hover:not(:disabled) {
+      background: #991b1b;
+    }
+
+    .main-container {
+      flex: 1;
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .login-view {
+      max-width: 460px;
+      margin: 48px auto;
+      padding: 36px 28px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+
+    .login-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      margin-bottom: 14px;
     }
 
-    .nav-actions, .tab-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    .login-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.025em;
+      margin-bottom: 8px;
     }
 
-    button {
-      font-family: inherit;
-      font-size: 0.95rem;
-      font-weight: 600;
-      border-radius: 10px;
-      padding: 9px 14px;
-      cursor: pointer;
-      border: 1px solid var(--primary);
-      background: var(--primary);
-      color: #fff;
+    .login-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
     }
 
-    button:hover { background: var(--primary-hover); }
-
-    button.secondary {
-      background: var(--surface);
-      color: var(--primary);
-    }
-
-    button.secondary:hover { background: var(--surface-alt); }
-
-    button.danger {
-      background: var(--danger);
-      border-color: var(--danger);
-      color: #fff;
-    }
-
-    button:focus-visible, .option-btn:focus-visible, details summary:focus-visible {
-      outline: 3px solid #065f46;
-      outline-offset: 2px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-
-    .grid-cats {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    .google-btn {
+      width: 100%;
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       gap: 10px;
-      margin-top: 12px;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .google-btn:hover:not(:disabled) {
+      background: var(--surface-soft);
+      border-color: var(--accent);
+    }
+
+    .login-links {
+      margin-top: 18px;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      font-size: 13px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid var(--border-strong);
+      margin-bottom: 24px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .nav-tab {
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+
+    .tab-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    .nav-tab.active .tab-count {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .section-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .quiz-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .quiz-card:hover {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-md);
+    }
+
+    .quiz-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .badge-neutral {
+      background: var(--surface-soft);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .badge-warning {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border-color: var(--warning-border);
+    }
+
+    .badge-success {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: var(--success-border);
+    }
+
+    .badge-danger {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+
+    .badge-info {
+      background: var(--info-bg);
+      color: var(--info-text);
+      border-color: var(--info-border);
+    }
+
+    .quiz-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+    }
+
+    .quiz-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .session-box {
+      max-width: 720px;
+      margin: 0 auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      background: var(--surface);
+      box-shadow: var(--shadow-md);
+    }
+
+    .session-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .session-progress {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-pill.urgent {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .question-text {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 20px;
+      color: var(--text-secondary);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
     }
 
     .option-btn {
       width: 100%;
-      text-align: start;
+      min-height: 50px;
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
       background: var(--surface);
-      color: var(--text);
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--surface-soft);
     }
 
     .option-btn.selected {
-      background: var(--surface-alt);
-      border-color: var(--primary);
-      font-weight: 700;
-    }
-
-    .status-banner {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
+      border-color: var(--accent);
+      border-width: 2px;
+      background: var(--surface-soft);
+      color: var(--text);
       font-weight: 600;
     }
 
+    .option-key {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface-soft);
+      flex-shrink: 0;
+    }
+
+    .option-btn.selected .option-key {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .feedback-banner {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 18px;
+      border: 1px solid transparent;
+    }
+
+    .feedback-info {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+      color: var(--info-text);
+    }
+
+    .feedback-warning {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--warning-text);
+    }
+
+    .session-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .summary-stat {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background: var(--surface-soft);
+    }
+
+    .summary-stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .summary-stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .list-row {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .list-row-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .list-row-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .admin-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .admin-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .inactive-drawer {
+      border: 1px solid var(--danger-border);
+      background: var(--danger-bg);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .inactive-drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .inactive-drawer-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--danger-text);
+    }
+
+    .review-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .review-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .review-question {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .review-details {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .app-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 20px;
+    }
+
+    .footer-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: underline;
+    }
+
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.5);
+      z-index: 60;
+      background: rgba(6, 78, 59, 0.45);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
     }
 
-    .modal-backdrop.open { display: flex; }
-
-    .modal-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      max-width: 620px;
-      width: 100%;
-      max-height: 85vh;
-      overflow-y: auto;
-      padding: 20px;
-    }
-
-    .user-row {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
+    .modal-backdrop.open {
       display: flex;
-      flex-wrap: wrap;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-dialog.small {
+      max-width: 460px;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-soft);
+      display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-body {
+      padding: 20px 24px;
+      overflow-y: auto;
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .modal-body h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 16px;
+      margin-bottom: 6px;
+    }
+
+    .modal-body h3:first-child {
+      margin-top: 0;
+    }
+
+    .modal-body p {
+      margin-bottom: 10px;
+    }
+
+    .modal-body ul {
+      padding-inline-start: 20px;
+      margin-bottom: 12px;
+    }
+
+    .modal-body li {
+      margin-bottom: 6px;
+    }
+
+    .modal-body a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    .modal-body.urdu-text {
+      font-family: 'Noto Nastaliq Urdu', 'Inter', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 2.1;
+    }
+
+    .modal-body.urdu-text h3 {
+      font-size: 16px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .badge-active {
-      background: #dcfce7;
-      color: #065f46;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
     }
 
-    .badge-inactive {
-      background: var(--danger-bg);
-      color: var(--danger);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
+    .toast {
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
     }
 
-    .hidden { display: none !important; }
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 12px 14px;
+      }
+
+      .main-container {
+        padding: 20px 14px 40px;
+      }
+
+      .session-box {
+        padding: 20px 16px;
+      }
+
+      .question-text {
+        font-size: 16px;
+      }
+
+      .modal-body {
+        padding: 16px 18px;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="app-container" id="appRoot">
-    <header class="topbar" role="banner">
-      <div class="brand">
-        <span>InsightPlay</span>
-        <span class="brand-badge">Mint Edition</span>
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">IP</div>
+          <div class="brand-title">InsightPlay</div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="topAboutBtn" class="btn-ghost btn-sm" type="button">About</button>
+          <button id="topPrivacyBtn" class="btn-ghost btn-sm" type="button">Privacy Policy</button>
+
+          <div id="topbarAuthArea" class="topbar-right hidden">
+            <div id="creditsBadge" class="credits-pill">
+              <span class="label">Credits</span>
+              <span id="creditsValue">0</span>
+            </div>
+
+            <div class="user-chip">
+              <div id="userAvatar" class="user-avatar">U</div>
+              <span id="userName" class="user-name">Player</span>
+            </div>
+
+            <button id="deleteMyDataBtn" class="btn-danger-outline btn-sm" type="button">Delete My Data</button>
+            <button id="signOutBtn" class="btn-ghost btn-sm" type="button">Sign out</button>
+          </div>
+        </div>
       </div>
-      <nav class="nav-actions" aria-label="Main navigation">
-        <button type="button" class="secondary" id="openAboutBtn">About</button>
-        <button type="button" class="secondary" id="openPrivacyBtn">Privacy Policy</button>
-        <button type="button" id="authBtn">Google Sign-In</button>
-      </nav>
     </header>
 
-    <!-- User Account & Data Bar -->
-    <section class="card" aria-label="Account and Data Controls">
-      <div id="userSummary" role="status" aria-live="polite">Please sign in to start a quiz session.</div>
-      <div class="nav-actions" style="margin-top: 12px;">
-        <button type="button" class="secondary" id="showQuizTabBtn">Quiz</button>
-        <button type="button" class="secondary" id="showListsTabBtn">Credits &amp; Unsolved</button>
-        <button type="button" class="danger hidden" id="deleteMyDataBtn">Delete My Data</button>
-        <button type="button" class="secondary hidden" id="adminPanelBtn">Admin Panel</button>
-      </div>
-    </section>
+    <!-- Main Content -->
+    <main class="main-container">
+      <!-- Login View -->
+      <section id="loginView" class="login-view">
+        <div class="login-badge">InsightPlay Arena</div>
+        <h1 class="login-title">Sign in to play</h1>
+        <p class="login-subtitle">
+          Practice timed 10-question quizzes, review unsolved items, and build verified knowledge credits.
+        </p>
+        <button id="googleSignInBtn" class="google-btn" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.72z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
 
-    <!-- Quiz View -->
-    <main id="quizView" class="card">
-      <div id="categorySelection">
-        <h2>Select Category (Max 10 Questions • 30s Each)</h2>
-        <div class="grid-cats" id="categoriesContainer"></div>
-      </div>
-
-      <div id="activeSession" class="hidden">
-        <div class="status-banner" id="timerBanner" role="status" aria-live="assertive">Time Left: 30s</div>
-        <div id="questionCounter" style="font-size: 0.9rem; color: var(--muted); margin-bottom: 6px;"></div>
-        <h3 id="questionText"></h3>
-        <div id="optionsContainer" role="group" aria-label="Answer options"></div>
-        <div id="submissionNotice" class="status-banner hidden" role="status" aria-live="polite"></div>
-        <div style="margin-top: 12px;">
-          <button type="button" id="nextQuestionBtn" class="hidden">Next Question</button>
+        <div class="login-links">
+          <button id="loginAboutBtn" class="footer-link" type="button">About InsightPlay</button>
+          <button id="loginPrivacyBtn" class="footer-link" type="button">Privacy Policy</button>
         </div>
-      </div>
+      </section>
+
+      <!-- Authenticated Workspace -->
+      <section id="appView" class="hidden">
+        <!-- Navigation Tabs -->
+        <nav id="navTabs" class="nav-tabs" aria-label="Workspace sections">
+          <button id="tabNewBtn" class="nav-tab active" data-tab="new" type="button">
+            <span>New</span>
+            <span id="newCountBadge" class="tab-count">0</span>
+          </button>
+          <button id="tabUnsolvedBtn" class="nav-tab" data-tab="unsolved" type="button">
+            <span>Unsolved</span>
+            <span id="unsolvedCountBadge" class="tab-count">0</span>
+          </button>
+          <button id="tabCreditedBtn" class="nav-tab" data-tab="credited" type="button">
+            <span>Credited</span>
+            <span id="creditedCountBadge" class="tab-count">0</span>
+          </button>
+          <button id="tabAdminBtn" class="nav-tab hidden" data-tab="admin" type="button">
+            <span>Review</span>
+            <span id="pendingCountBadge" class="tab-count">0</span>
+          </button>
+          <button id="tabUsersBtn" class="nav-tab hidden" data-tab="users" type="button">
+            <span>Users</span>
+            <span id="usersCountBadge" class="tab-count">0</span>
+          </button>
+        </nav>
+
+        <!-- TAB 1: NEW QUIZZES & SESSION -->
+        <div id="tabNewPanel">
+          <div id="quizLobbyView">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Available Quizzes</h2>
+                <p class="section-desc">Each quiz is a 10-question session with 30 seconds per question. Selecting an option submits automatically.</p>
+              </div>
+            </div>
+            <div id="quizCardsGrid" class="quiz-grid"></div>
+          </div>
+
+          <div id="quizSessionView" class="hidden"></div>
+        </div>
+
+        <!-- TAB 2: UNSOLVED QUESTIONS -->
+        <div id="tabUnsolvedPanel" class="hidden">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Unsolved Questions</h2>
+              <p class="section-desc">Questions marked unsolved or timed out. Retry them in a focused session.</p>
+            </div>
+            <button id="startUnsolvedSessionBtn" class="btn-primary" type="button">
+              Start Unsolved Session
+            </button>
+          </div>
+          <div id="unsolvedList" class="list-stack"></div>
+        </div>
+
+        <!-- TAB 3: CREDITED QUESTIONS -->
+        <div id="tabCreditedPanel" class="hidden">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Credited Questions</h2>
+              <p class="section-desc">Questions that earned credits after review.</p>
+            </div>
+          </div>
+          <div id="creditedList" class="list-stack"></div>
+        </div>
+
+        <!-- TAB 4: ADMIN REVIEW PANEL -->
+        <div id="tabAdminPanel" class="hidden">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Pending Submissions Review</h2>
+              <p class="section-desc">Approve credits (+10 per question) or mark submissions as unresolved.</p>
+            </div>
+            <button id="inactiveIndicatorBtn" class="btn-danger-outline btn-sm" type="button" aria-expanded="false">
+              Inactive (90d+): <span id="inactiveCountBadge">0</span>
+            </button>
+          </div>
+
+          <div id="inactiveUsersBox" class="inactive-drawer hidden" aria-label="Inactive users 90 days or older">
+            <div class="inactive-drawer-header">
+              <div class="inactive-drawer-title">Inactive Users (90+ Days Without Login/Activity)</div>
+              <button id="closeInactiveBoxBtn" class="btn-ghost btn-sm" type="button">Close Box</button>
+            </div>
+            <div id="inactiveUsersList" class="list-stack"></div>
+          </div>
+
+          <div class="admin-toolbar">
+            <div class="list-row-meta" id="adminSummaryText">0 pending submissions</div>
+            <div class="admin-actions">
+              <button id="smartAutoReviewBtn" class="btn-primary btn-sm" type="button">
+                Smart Auto-Review
+              </button>
+              <button id="creditAllBtn" class="btn-success btn-sm" type="button">
+                Credit for all
+              </button>
+              <button id="unresolvedAllBtn" class="btn-danger-outline btn-sm" type="button">
+                Unresolved for all
+              </button>
+            </div>
+          </div>
+
+          <div id="adminSubmissionsList" class="list-stack"></div>
+        </div>
+
+        <!-- TAB 5: ADMIN USERS MONITOR -->
+        <div id="tabUsersPanel" class="hidden">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Users &amp; Activity Monitor</h2>
+              <p class="section-desc">Live overview of active/playing users, credits, and 90-day inactivity status.</p>
+            </div>
+            <button id="usersTabInactiveBtn" class="btn-danger-outline btn-sm" type="button">
+              Inactive (90d+): <span id="usersTabInactiveCount">0</span>
+            </button>
+          </div>
+
+          <div id="adminUsersList" class="list-stack"></div>
+        </div>
+      </section>
     </main>
 
-    <!-- Credits & Unsolved View -->
-    <section id="listsView" class="card hidden" aria-label="Credits and Unsolved Questions">
-      <h2>Credits &amp; Unsolved</h2>
-      <p><strong>Credits:</strong> <span id="creditsCount">0</span></p>
-      <h3>Credited Questions</h3>
-      <ul id="creditedList"></ul>
-      <h3>Unsolved Questions</h3>
-      <ul id="unsolvedList"></ul>
-    </section>
-
-    <!-- Admin Panel View -->
-    <section id="adminView" class="card hidden" aria-label="Admin Panel">
-      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;">
-        <h2 style="margin: 0;">Admin Panel</h2>
-        <button type="button" class="secondary" id="inactiveIndicatorBtn" aria-expanded="false">
-          Inactive (90d+): <span id="inactiveCount">0</span>
-        </button>
-      </div>
-
-      <div class="tab-bar" role="tablist" aria-label="Admin sections">
-        <button type="button" class="secondary" id="adminUsersTabBtn" role="tab" aria-selected="true">Users</button>
-        <button type="button" class="secondary" id="adminInactiveTabBtn" role="tab" aria-selected="false">Inactive (90d+)</button>
-      </div>
-
-      <div id="inactiveBox" class="card hidden" style="background: var(--bg); margin-top: 14px;">
-        <h3>Inactive Users (90+ Days)</h3>
-        <div id="inactiveUsersList"></div>
-      </div>
-
-      <div id="adminUsersSection" style="margin-top: 14px;">
-        <h3>Active &amp; All Users</h3>
-        <div id="adminUsersList"></div>
-      </div>
-    </section>
-  </div>
-
-  <!-- Bilingual Info Modal (About / Privacy Policy) -->
-  <div class="modal-backdrop" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
-    <div class="modal-card">
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;">
-        <h2 id="infoModalTitle" style="margin: 0;">Info</h2>
-        <div style="display: flex; gap: 8px;">
-          <button type="button" class="secondary" id="langToggleBtn">اردو / English</button>
-          <button type="button" id="closeInfoModalBtn">Close</button>
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <span>&copy; 2026 InsightPlay • Contact: Urduadab666@gmail.com</span>
+        <div class="footer-links">
+          <button id="footerAboutBtn" class="footer-link" type="button">About</button>
+          <button id="footerPrivacyBtn" class="footer-link" type="button">Privacy Policy</button>
         </div>
       </div>
-      <div id="infoModalBody"></div>
+    </footer>
+  </div>
+
+  <!-- Bilingual Info Modal (About & Privacy Policy) -->
+  <div id="infoModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="infoModalTitle" class="modal-title">About InsightPlay</h2>
+        <div class="modal-controls">
+          <button id="switchModalDocBtn" class="btn-secondary btn-sm" type="button">Privacy Policy</button>
+          <button id="toggleModalLangBtn" class="btn-primary btn-sm" type="button">اردو میں پڑھیں</button>
+          <button id="closeInfoModalBtn" class="btn-ghost btn-sm" type="button">Close</button>
+        </div>
+      </div>
+      <div id="infoModalBody" class="modal-body"></div>
+      <div class="modal-footer">
+        <button id="closeInfoModalFooterBtn" class="btn-secondary btn-sm" type="button">Close</button>
+      </div>
     </div>
   </div>
 
   <!-- Delete My Data Confirmation Modal -->
-  <div class="modal-backdrop" id="deleteDataModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
-    <div class="modal-card">
-      <h2 id="deleteModalTitle">Confirm Delete My Data</h2>
-      <p>Are you sure you want to permanently remove your quiz data (<code>userData/$uid</code> and <code>userCredits/$uid</code>)?</p>
-      <div style="display: flex; gap: 10px; margin-top: 14px;">
-        <button type="button" class="danger" id="confirmDeleteMyDataBtn">Yes, Delete My Data</button>
-        <button type="button" class="secondary" id="cancelDeleteMyDataBtn">Cancel</button>
+  <div id="deleteMyDataModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-dialog small">
+      <div class="modal-header">
+        <h2 id="deleteModalTitle" class="modal-title">Delete My Data</h2>
+        <button id="closeDeleteModalXBtn" class="btn-ghost btn-sm" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <p>
+          Are you sure you want to permanently delete your InsightPlay quiz progress, credits, and unsolved items?
+        </p>
+        <p>
+          <strong>کیا آپ واقعی اپنا تمام کوئز ریکارڈ اور کریڈٹس مستقل طور پر حذف کرنا چاہتے ہیں؟</strong>
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelDeleteMyDataBtn" class="btn-secondary btn-sm" type="button">Cancel</button>
+        <button id="confirmDeleteMyDataBtn" class="btn-danger-solid btn-sm" type="button">Yes, Delete My Data</button>
       </div>
     </div>
   </div>
 
-  <!-- Firebase SDK (Compat for straightforward single-file usage) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script>
-    // Replace with your live Firebase project configuration
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_AUTH_DOMAIN",
-      databaseURL: "YOUR_DATABASE_URL",
-      projectId: "YOUR_PROJECT_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyCEdc2Tq1k-degwmsPJySot5Vs6GpPceLk",
+      authDomain: "mobile-with-child-hand.firebaseapp.com",
+      databaseURL: "https://mobile-with-child-hand-default-rtdb.firebaseio.com",
+      projectId: "mobile-with-child-hand",
+      storageBucket: "mobile-with-child-hand.firebasestorage.app",
+      messagingSenderId: "748075839928",
+      appId: "1:748075839928:web:cfda2f62fe4755c6e75f4d"
     };
 
-    const ADMIN_UID = "GMbbDWXjw1PoXq8nYSCNhG2O9Wu1";
-    const SUPPORT_EMAIL = "Urduadab666@gmail.com";
+    const OWNER_UID = "GMbbDWXjw1PoXq8nYSCNhG2O9Wu1";
+    const CONTACT_EMAIL = "Urduadab666@gmail.com";
+    const QUESTIONS_PER_SESSION = 10;
+    const SECONDS_PER_QUESTION = 30;
+    const CREDIT_REWARD = 10;
     const INACTIVE_DAYS = 90;
-    const INACTIVE_MS = INACTIVE_DAYS * 24 * 60 * 60 * 1000;
-    const ACTIVE_WINDOW_MS = 10 * 60 * 1000; // Active within last 10 minutes
-    const MAX_QUESTIONS_PER_SESSION = 10;
-    const QUESTION_SECONDS = 30;
-
-    // Sample starter questions across categories (replace/load from Firebase DB as needed)
-    const SAMPLE_QUESTIONS = [
-      { id: "S1", category: "Science", q: "Which planet is known as the Red Planet?", options: ["Mars", "Venus", "Jupiter", "Saturn"], answer: "Mars" },
-      { id: "I1", category: "Islamic", q: "How many Surahs are in the Quran?", options: ["112", "114", "115", "110"], answer: "114" },
-      { id: "GK1", category: "General Knowledge", q: "What is the currency of Japan?", options: ["Won", "Yen", "Yuan", "Ringgit"], answer: "Yen" },
-      { id: "G1", category: "Geography", q: "Which is the longest river in the world?", options: ["Amazon", "Nile", "Yangtze", "Indus"], answer: "Nile" },
-      { id: "H1", category: "History", q: "In which year did Pakistan come into being?", options: ["1945", "1946", "1947", "1948"], answer: "1947" },
-      { id: "C1", category: "Computer", q: "What does CPU stand for?", options: ["Central Processing Unit", "Computer Power Unit", "Core Program Utility", "Central Print Unit"], answer: "Central Processing Unit" },
-      { id: "M1", category: "Math & Logic", q: "What is 15% of 200?", options: ["20", "25", "30", "35"], answer: "30" },
-      { id: "L1", category: "Literature", q: "Who wrote 'Diwan-e-Ghalib'?", options: ["Mirza Ghalib", "Allama Iqbal", "Faiz Ahmed Faiz", "Mir Taqi Mir"], answer: "Mirza Ghalib" },
-      { id: "CA1", category: "Current Affairs", q: "Where is the headquarters of the United Nations located?", options: ["Geneva", "London", "New York", "Vienna"], answer: "New York" },
-      { id: "HE1", category: "Health", q: "Which vitamin is primarily produced when skin is exposed to sunlight?", options: ["Vitamin A", "Vitamin B12", "Vitamin C", "Vitamin D"], answer: "Vitamin D" },
-      { id: "SP1", category: "Sports", q: "How many players are on a standard football (soccer) team on the field?", options: ["9", "10", "11", "12"], answer: "11" }
-    ];
+    const INACTIVE_THRESHOLD_MS = INACTIVE_DAYS * 24 * 60 * 60 * 1000;
+    const ONLINE_WINDOW_MS = 10 * 60 * 1000; // 10 minutes active window
 
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.database();
 
-    let currentUser = null;
-    let currentLang = "ur"; // "ur" or "en"
-    let activeModalType = "about"; // "about" or "privacy"
+    const state = {
+      user: null,
+      isOwner: false,
+      activeTab: "new",
+      modalDoc: "about",   // "about" | "privacy"
+      modalLang: "en",     // "en" | "ur"
+      questions: [],
+      answerKeys: {},
+      credits: 0,
+      userData: {
+        solvedQuestions: {},
+        creditedQuestions: {},
+        unresolvedQuestions: {},
+        pendingQuestions: {}
+      },
+      submissions: {},
+      allUsersData: {},
+      allUsersCredits: {},
+      session: null,
+      timerId: null,
+      heartbeatId: null,
+      dbListeners: []
+    };
 
-    // Session state
-    let sessionQuestions = [];
-    let currentIndex = 0;
-    let timeLeft = QUESTION_SECONDS;
-    let timerInterval = null;
-    let answerLocked = false;
+    const el = {
+      topbarAuthArea: document.getElementById("topbarAuthArea"),
+      creditsBadge: document.getElementById("creditsBadge"),
+      creditsValue: document.getElementById("creditsValue"),
+      userAvatar: document.getElementById("userAvatar"),
+      userName: document.getElementById("userName"),
+      deleteMyDataBtn: document.getElementById("deleteMyDataBtn"),
+      signOutBtn: document.getElementById("signOutBtn"),
+      loginView: document.getElementById("loginView"),
+      googleSignInBtn: document.getElementById("googleSignInBtn"),
+      appView: document.getElementById("appView"),
+      navTabs: document.getElementById("navTabs"),
+      tabNewBtn: document.getElementById("tabNewBtn"),
+      tabUnsolvedBtn: document.getElementById("tabUnsolvedBtn"),
+      tabCreditedBtn: document.getElementById("tabCreditedBtn"),
+      tabAdminBtn: document.getElementById("tabAdminBtn"),
+      tabUsersBtn: document.getElementById("tabUsersBtn"),
+      newCountBadge: document.getElementById("newCountBadge"),
+      unsolvedCountBadge: document.getElementById("unsolvedCountBadge"),
+      creditedCountBadge: document.getElementById("creditedCountBadge"),
+      pendingCountBadge: document.getElementById("pendingCountBadge"),
+      usersCountBadge: document.getElementById("usersCountBadge"),
+      tabNewPanel: document.getElementById("tabNewPanel"),
+      tabUnsolvedPanel: document.getElementById("tabUnsolvedPanel"),
+      tabCreditedPanel: document.getElementById("tabCreditedPanel"),
+      tabAdminPanel: document.getElementById("tabAdminPanel"),
+      tabUsersPanel: document.getElementById("tabUsersPanel"),
+      quizLobbyView: document.getElementById("quizLobbyView"),
+      quizCardsGrid: document.getElementById("quizCardsGrid"),
+      quizSessionView: document.getElementById("quizSessionView"),
+      unsolvedList: document.getElementById("unsolvedList"),
+      startUnsolvedSessionBtn: document.getElementById("startUnsolvedSessionBtn"),
+      creditedList: document.getElementById("creditedList"),
+      adminSummaryText: document.getElementById("adminSummaryText"),
+      smartAutoReviewBtn: document.getElementById("smartAutoReviewBtn"),
+      creditAllBtn: document.getElementById("creditAllBtn"),
+      unresolvedAllBtn: document.getElementById("unresolvedAllBtn"),
+      adminSubmissionsList: document.getElementById("adminSubmissionsList"),
+      inactiveIndicatorBtn: document.getElementById("inactiveIndicatorBtn"),
+      inactiveCountBadge: document.getElementById("inactiveCountBadge"),
+      inactiveUsersBox: document.getElementById("inactiveUsersBox"),
+      closeInactiveBoxBtn: document.getElementById("closeInactiveBoxBtn"),
+      inactiveUsersList: document.getElementById("inactiveUsersList"),
+      adminUsersList: document.getElementById("adminUsersList"),
+      usersTabInactiveBtn: document.getElementById("usersTabInactiveBtn"),
+      usersTabInactiveCount: document.getElementById("usersTabInactiveCount"),
+      infoModalBackdrop: document.getElementById("infoModalBackdrop"),
+      infoModalTitle: document.getElementById("infoModalTitle"),
+      infoModalBody: document.getElementById("infoModalBody"),
+      switchModalDocBtn: document.getElementById("switchModalDocBtn"),
+      toggleModalLangBtn: document.getElementById("toggleModalLangBtn"),
+      closeInfoModalBtn: document.getElementById("closeInfoModalBtn"),
+      closeInfoModalFooterBtn: document.getElementById("closeInfoModalFooterBtn"),
+      deleteMyDataModal: document.getElementById("deleteMyDataModal"),
+      closeDeleteModalXBtn: document.getElementById("closeDeleteModalXBtn"),
+      cancelDeleteMyDataBtn: document.getElementById("cancelDeleteMyDataBtn"),
+      confirmDeleteMyDataBtn: document.getElementById("confirmDeleteMyDataBtn"),
+      toastContainer: document.getElementById("toastContainer")
+    };
 
-    const CONTENT = {
+    const POLICY_CONTENT = {
       about: {
-        ur: {
-          title: "InsightPlay کے بارے میں (About)",
-          html: `
-            <p><strong>InsightPlay</strong> ایک کوئز اور سیکھنے کا پلیٹ فارم ہے جہاں آپ مختلف کیٹیگریز کے سوالات حل کر کے اپنے علم اور سمجھ کو بہتر بنا سکتے ہیں۔</p>
-            <ul>
-              <li><strong>سیشن اور ٹائمر:</strong> ہر سیشن میں زیادہ سے زیادہ 10 سوالات اور فی سوال 30 سیکنڈ کا وقت ہوتا ہے۔ آپشن چنتے ہی ٹائمر رک جاتا ہے اور جواب خود بخود سبمٹ ہو جاتا ہے، جس کے بعد <em>Next Question</em> بٹن آتا ہے۔</li>
-              <li><strong>کریڈٹس اور Unsolved فلو:</strong> ریویو کے بعد درست/منظور شدہ سوالات کریڈٹس میں آتے ہیں، جبکہ غیر حل شدہ یا وقت ختم ہونے والے سوالات Unsolved میں جاتے ہیں تاکہ بعد میں دوبارہ پریکٹس ہو سکے۔</li>
-              <li><strong>آسان اور قابلِ رسائی ڈیزائن:</strong> صاف منٹ گرین انٹرفیس اور اسکرین ریڈر / ٹاک بیک (TalkBack) کے لیے موزوں ترتیب۔</li>
-              <li><strong>رابطہ:</strong> <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></li>
-            </ul>
-          `
-        },
         en: {
           title: "About InsightPlay",
+          switchDocLabel: "Privacy Policy",
+          toggleLangLabel: "اردو میں پڑھیں",
           html: `
-            <p><strong>InsightPlay</strong> is a quiz and learning platform where you can practice questions across categories and build practical understanding.</p>
+            <h3>Our Mission &amp; Educational Purpose</h3>
+            <p><strong>InsightPlay</strong> is an interactive, structured quiz and knowledge-building platform created to help learners test their understanding across diverse subjects—including Science, General Knowledge, Islamic Studies, History, Geography, Computer Basics, Mathematics, Literature, and Current Affairs.</p>
+
+            <h3>How Quiz Sessions Work</h3>
             <ul>
-              <li><strong>Sessions &amp; Timer:</strong> Each session includes up to 10 questions with a 30-second timer per question. Selecting an option stops the timer, auto-submits the answer, and reveals <em>Next Question</em>.</li>
-              <li><strong>Credits &amp; Unsolved Flow:</strong> Reviewed answers move into credits, while unanswered or timed-out questions go to Unsolved for later practice.</li>
-              <li><strong>Accessible Design:</strong> Clean Mint Green styling structured for clarity and screen readers / TalkBack.</li>
-              <li><strong>Contact:</strong> <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></li>
+              <li><strong>Focused 10-Question Sessions:</strong> Every category session delivers up to 10 curated questions so learners can practice in concise, distraction-free rounds.</li>
+              <li><strong>30-Second Timer &amp; Instant Auto-Submit:</strong> Each question provides a 30-second countdown. As soon as you select an option, the timer stops immediately and your response is automatically submitted for review, followed by a clear <em>Next Question</em> control.</li>
+              <li><strong>Verified Credits &amp; Unsolved Practice Queue:</strong> Approved answers earn verified knowledge credits (+10 per question), while missed or timed-out questions are automatically saved in your <em>Unsolved</em> queue so you can revisit and master them later.</li>
             </ul>
+
+            <h3>Accessibility &amp; Clean User Experience</h3>
+            <p>InsightPlay is engineered with a calm Mint Green interface, high-contrast typography, semantic landmarks, and screen-reader (TalkBack) friendly controls so every learner can navigate comfortably on mobile and desktop browsers.</p>
+
+            <h3>Contact &amp; Support</h3>
+            <p>Have feedback, question suggestions, or need support? Contact our team at <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>
+          `
+        },
+        ur: {
+          title: "InsightPlay کے بارے میں (About)",
+          switchDocLabel: "پرائیویسی پالیسی",
+          toggleLangLabel: "Read in English",
+          html: `
+            <h3>ہمارا مقصد اور تعلیمی افادیت</h3>
+            <p><strong>InsightPlay</strong> ایک منظم اور معلوماتی کوئز پلیٹ فارم ہے جس کا مقصد طلبہ اور سیکھنے والوں کو سائنس، جنرل نالج، اسلامیات، تاریخ، جغرافیہ، کمپیوٹر، ریاضی، ادب اور حالاتِ حاضرہ سمیت مختلف موضوعات میں اپنی معلومات جانچنے اور نکھارنے کا موقع فراہم کرنا ہے۔</p>
+
+            <h3>کوئز سیشن کیسے کام کرتا ہے؟</h3>
+            <ul>
+              <li><strong>10 سوالات کا مختصر سیشن:</strong> ہر کیٹیگری میں زیادہ سے زیادہ 10 منتخب سوالات دیے جاتے ہیں تاکہ آپ پوری توجہ کے ساتھ مشق کر سکیں۔</li>
+              <li><strong>30 سیکنڈ ٹائمر اور فوری آٹو سبمٹ:</strong> ہر سوال کے لیے 30 سیکنڈ کا وقت مقرر ہے۔ آپشن منتخب کرتے ہی ٹائمر فوراً رک جاتا ہے اور آپ کا جواب خود بخود ریویو کے لیے جمع ہو جاتا ہے، جس کے بعد <em>Next Question</em> بٹن ظاہر ہوتا ہے۔</li>
+              <li><strong>تصدیق شدہ کریڈٹس اور Unsolved مشق:</strong> ریویو کے بعد درست قرار پانے والے سوالات پر کریڈٹس (+10 فی سوال) ملتے ہیں، جبکہ غیر حل شدہ یا وقت ختم ہونے والے سوالات <em>Unsolved</em> فہرست میں محفوظ ہو جاتے ہیں تاکہ آپ بعد میں دوبارہ ان کی تیاری کر سکیں۔</li>
+            </ul>
+
+            <h3>آسان رسائی اور صاف انٹرفیس</h3>
+            <p>InsightPlay کو پرسکون منٹ گرین رنگ، واضح تحریر، اور اسکرین ریڈر / ٹاک بیک (TalkBack) کے موافق ترتیب کے ساتھ بنایا گیا ہے تاکہ موبائل اور کمپیوٹر دونوں پر پڑھنے اور استعمال کرنے میں آسانی رہے۔</p>
+
+            <h3>رابطہ اور معاونت</h3>
+            <p>کسی بھی مشورے، سوال یا رہنمائی کے لیے ہم سے <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> پر رابطہ کریں۔</p>
           `
         }
       },
       privacy: {
-        ur: {
-          title: "پرائیویسی پالیسی (Privacy Policy)",
+        en: {
+          title: "Privacy Policy — InsightPlay",
+          switchDocLabel: "About InsightPlay",
+          toggleLangLabel: "اردو میں پڑھیں",
           html: `
+            <p><strong>Effective Date:</strong> December 2026 • <strong>Contact:</strong> <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
+
+            <h3>1. Information We Collect</h3>
+            <p>When you sign in to InsightPlay using Google Authentication, we receive basic profile identifiers provided by Google—specifically your display name, email address, profile photo URL, and unique user ID (UID). During gameplay, we also store your submitted quiz responses, activity timestamps, earned credits, and unsolved question IDs.</p>
+
+            <h3>2. How We Use &amp; Protect Your Data</h3>
             <ul>
-              <li><strong>جمع ہونے والی معلومات:</strong> Google سائن ان کے ذریعے بنیادی اکاؤنٹ کی تفصیل (جیسے نام، ای میل اور UID)، سبمٹ کیے گئے جوابات، اور کریڈٹس / Unsolved / Credited سوالات کا ریکارڈ۔</li>
-              <li><strong>ڈیٹا کا استعمال اور تحفظ:</strong> یہ ڈیٹا Google Firebase کے ذریعے منظم رہتا ہے اور صرف کوئز سیشن، ریویو اور کریڈٹس کے عمل کے لیے استعمال ہوتا ہے؛ کسی تیسرے فریق کو فروخت نہیں کیا جاتا۔</li>
-              <li><strong>یوزر کا اختیار (Delete My Data):</strong> آپ کسی بھی وقت سائن آؤٹ کر سکتے ہیں یا <em>Delete My Data</em> بٹن کے ذریعے کنفرم کر کے اپنا کوئز ڈیٹا ہٹا سکتے ہیں۔</li>
-              <li><strong>غیر فعال (Inactive) ڈیٹا کی پالیسی:</strong> اگر کوئی اکاؤنٹ 3 ماہ (90 دن) تک غیر فعال رہے تو پرانا غیر فعال ریکارڈ صاف کیا جا سکتا ہے۔</li>
-              <li><strong>رابطہ:</strong> کسی بھی سوال یا ڈیٹا درخواست کے لیے <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a> پر رابطہ کریں۔</li>
+              <li><strong>Core Functionality Only:</strong> Your data is stored securely on Google Firebase Realtime Database strictly to authenticate your account, save quiz progress, process answer reviews, and display your credits.</li>
+              <li><strong>No Sale of Personal Information:</strong> We never sell, rent, or trade your personal information or quiz records to third parties.</li>
             </ul>
+
+            <h3>3. Advertising &amp; Third-Party Services</h3>
+            <p>InsightPlay uses Google Firebase for authentication and database hosting. In the future, this website may display advertisements served by Google AdSense, which uses cookies or device identifiers in accordance with Google's advertising policies to show relevant ads.</p>
+
+            <h3>4. User Control &amp; "Delete My Data"</h3>
+            <p>You remain in full control of your data. You may sign out at any time or click the <strong>Delete My Data</strong> button in the top bar (with confirmation) to permanently erase your stored quiz progress, credits, and unsolved records from our database.</p>
+
+            <h3>5. 90-Day (3-Month) Inactivity Retention Policy</h3>
+            <p>To keep user records clean and minimize data storage, accounts that remain inactive (no login or quiz session activity) for <strong>90 days (3 months)</strong> or longer are flagged as inactive and their stored quiz data may be permanently deleted by the administrator.</p>
+
+            <h3>6. Contact Us</h3>
+            <p>If you have any privacy questions or data deletion requests, please email us at <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>
           `
         },
-        en: {
-          title: "Privacy Policy",
+        ur: {
+          title: "پرائیویسی پالیسی — InsightPlay",
+          switchDocLabel: "InsightPlay کے بارے میں",
+          toggleLangLabel: "Read in English",
           html: `
+            <p><strong>تاریخِ نفاذ:</strong> دسمبر 2026 • <strong>رابطہ ای میل:</strong> <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
+
+            <h3>1. ہم کون سی معلومات حاصل کرتے ہیں؟</h3>
+            <p>جب آپ Google کے ذریعے InsightPlay میں سائن ان کرتے ہیں تو ہمیں آپ کی بنیادی پروفائل معلومات (نام، ای میل ایڈریس، پروفائل تصویر کا لنک، اور منفرد یوزر آئی ڈی UID) موصول ہوتی ہیں۔ کوئز کھیلنے کے دوران آپ کے سبمٹ کیے گئے جوابات، آخری سرگرمی کا وقت، کریڈٹس، اور غیر حل شدہ (Unsolved) سوالات کا ریکارڈ محفوظ کیا جاتا ہے۔</p>
+
+            <h3>2. ڈیٹا کا استعمال اور تحفظ</h3>
             <ul>
-              <li><strong>Information Collected:</strong> Basic Google Sign-In details (such as name, email, and UID), submitted quiz answers, and Credits / Unsolved / Credited records.</li>
-              <li><strong>Use &amp; Storage:</strong> Data is stored via Google Firebase solely to run quiz sessions, reviews, and credits, and is never sold to third parties.</li>
-              <li><strong>User Control (Delete My Data):</strong> You can sign out anytime or use <em>Delete My Data</em> with confirmation to remove your quiz data.</li>
-              <li><strong>Inactive Data Policy:</strong> Accounts inactive for 3 months (90 days) may have stale inactive quiz records cleaned up.</li>
-              <li><strong>Contact:</strong> For questions or data requests, reach out to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</li>
+              <li><strong>صرف ایپ کی سہولت کے لیے استعمال:</strong> آپ کا ڈیٹا Google Firebase Realtime Database میں محفوظ رہتا ہے اور صرف لاگ ان، کوئز پیش رفت، جوابات کے ریویو، اور کریڈٹس دکھانے کے لیے استعمال ہوتا ہے۔</li>
+              <li><strong>ڈیٹا کی فروخت نہیں:</strong> ہم آپ کی ذاتی معلومات یا کوئز ریکارڈ کسی تیسرے فریق کو فروخت یا فراہم نہیں کرتے۔</li>
             </ul>
+
+            <h3>3. اشتہارات اور تھرڈ پارٹی سروسز</h3>
+            <p>InsightPlay لاگ ان اور ڈیٹا بیس کے لیے Google Firebase استعمال کرتا ہے۔ مستقبل میں اس ویب سائٹ پر Google AdSense کے اشتہارات دکھائے جا سکتے ہیں جو گوگل کی پالیسیوں کے مطابق کوکیز استعمال کر سکتے ہیں۔</p>
+
+            <h3>4. یوزر کا اختیار اور Delete My Data</h3>
+            <p>آپ کو اپنے ڈیٹا پر مکمل اختیار حاصل ہے۔ آپ کسی بھی وقت سائن آؤٹ کر سکتے ہیں یا اوپر موجود <strong>Delete My Data</strong> بٹن پر کلک کر کے تصدیق کے بعد اپنا تمام کوئز ریکارڈ، کریڈٹس اور غیر حل شدہ سوالات مستقل طور پر حذف کر سکتے ہیں۔</p>
+
+            <h3>5. تین ماہ (90 دن) کی غیر فعال (Inactive) ڈیٹا پالیسی</h3>
+            <p>ڈیٹا بیس کو صاف اور محفوظ رکھنے کے لیے اگر کوئی صارف مسلسل <strong>3 ماہ (90 دن)</strong> تک لاگ ان یا کوئز میں سرگرم نہ رہے تو اس کا اکاؤنٹ غیر فعال شمار کیا جائے گا اور ایڈمن کی جانب سے اس کا پرانا کوئز ڈیٹا حذف کیا جا سکتا ہے۔</p>
+
+            <h3>6. رابطہ کریں</h3>
+            <p>پرائیویسی یا ڈیٹا حذف کرنے سے متعلق کسی بھی سوال کے لیے <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> پر ای میل کریں۔</p>
           `
         }
       }
     };
 
+    function openInfoModal(docType = "about", lang = state.modalLang) {
+      state.modalDoc = docType;
+      state.modalLang = lang;
+      renderInfoModal();
+      el.infoModalBackdrop.classList.add("open");
+      el.closeInfoModalBtn.focus();
+    }
+
+    function closeInfoModal() {
+      el.infoModalBackdrop.classList.remove("open");
+    }
+
     function renderInfoModal() {
-      const entry = CONTENT[activeModalType][currentLang];
-      const modalCard = document.querySelector("#infoModal .modal-card");
-      modalCard.setAttribute("dir", currentLang === "ur" ? "rtl" : "ltr");
-      document.getElementById("infoModalTitle").textContent = entry.title;
-      document.getElementById("infoModalBody").innerHTML = entry.html;
+      const data = POLICY_CONTENT[state.modalDoc][state.modalLang];
+      const isUrdu = state.modalLang === "ur";
+
+      el.infoModalTitle.textContent = data.title;
+      el.switchModalDocBtn.textContent = data.switchDocLabel;
+      el.toggleModalLangBtn.textContent = data.toggleLangLabel;
+
+      el.infoModalBody.innerHTML = data.html;
+      el.infoModalBody.setAttribute("dir", isUrdu ? "rtl" : "ltr");
+      el.infoModalBody.setAttribute("lang", isUrdu ? "ur" : "en");
+      el.infoModalBody.classList.toggle("urdu-text", isUrdu);
     }
 
-    function openInfoModal(type) {
-      activeModalType = type;
-      renderInfoModal();
-      document.getElementById("infoModal").classList.add("open");
+    function showToast(message) {
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.textContent = message;
+      el.toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.2s ease";
+        setTimeout(() => toast.remove(), 220);
+      }, 2800);
     }
 
-    document.getElementById("openAboutBtn").addEventListener("click", () => openInfoModal("about"));
-    document.getElementById("openPrivacyBtn").addEventListener("click", () => openInfoModal("privacy"));
-    document.getElementById("closeInfoModalBtn").addEventListener("click", () => {
-      document.getElementById("infoModal").classList.remove("open");
-    });
-    document.getElementById("langToggleBtn").addEventListener("click", () => {
-      currentLang = currentLang === "ur" ? "en" : "ur";
-      renderInfoModal();
-    });
+    function escapeHtml(str) {
+      if (typeof str !== "string") return "";
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
 
-    // Auth & Activity Tracking
-    document.getElementById("authBtn").addEventListener("click", () => {
-      if (currentUser) {
-        auth.signOut();
-      } else {
-        const provider = new firebase.auth.GoogleAuthProvider();
-        auth.signInWithPopup(provider).catch(err => alert("Sign-in error: " + err.message));
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
       }
-    });
+      return copy;
+    }
 
-    async function touchUserActivity(uid, profile = {}) {
+    function formatRelativeTime(ts) {
+      if (!ts || typeof ts !== "number") return "Unknown";
+      const diff = Date.now() - ts;
+      if (diff < 60 * 1000) return "Just now";
+      const mins = Math.floor(diff / (60 * 1000));
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      const days = Math.floor(hrs / 24);
+      return `${days}d ago`;
+    }
+
+    function clearTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function clearHeartbeat() {
+      if (state.heartbeatId) {
+        clearInterval(state.heartbeatId);
+        state.heartbeatId = null;
+      }
+    }
+
+    function detachListeners() {
+      state.dbListeners.forEach(({ ref, eventType, callback }) => {
+        ref.off(eventType, callback);
+      });
+      state.dbListeners = [];
+    }
+
+    function attachListener(ref, eventType, callback) {
+      ref.on(eventType, callback);
+      state.dbListeners.push({ ref, eventType, callback });
+    }
+
+    async function touchUserPresence(user, statusText = "online") {
+      if (!user) return;
+      try {
+        await db.ref(`userData/${user.uid}/profile`).update({
+          uid: user.uid,
+          name: user.displayName || user.email || "Player",
+          email: user.email || "",
+          lastActiveAt: Date.now(),
+          status: statusText
+        });
+      } catch (err) {
+        console.error("Presence update failed:", err);
+      }
+    }
+
+    function getQuestionById(qid) {
+      return state.questions.find((q) => q.id === qid) || null;
+    }
+
+    function isQuestionSeenOrHandled(qid) {
+      const ud = state.userData || {};
+      return Boolean(
+        (ud.solvedQuestions && ud.solvedQuestions[qid]) ||
+        (ud.creditedQuestions && ud.creditedQuestions[qid]) ||
+        (ud.unresolvedQuestions && ud.unresolvedQuestions[qid]) ||
+        (ud.pendingQuestions && ud.pendingQuestions[qid])
+      );
+    }
+
+    function getAvailableNewQuestions() {
+      return state.questions.filter((q) => !isQuestionSeenOrHandled(q.id));
+    }
+
+    function getQuizCategories() {
+      const available = getAvailableNewQuestions();
+      const map = new Map();
+
+      available.forEach((q) => {
+        const cat = (q.category || q.quizTitle || "General Quiz").trim();
+        if (!map.has(cat)) {
+          map.set(cat, []);
+        }
+        map.get(cat).push(q);
+      });
+
+      if (map.size === 0) {
+        return [
+          {
+            id: "general",
+            title: "General Knowledge",
+            questions: []
+          }
+        ];
+      }
+
+      return Array.from(map.entries()).map(([title, qs], idx) => ({
+        id: `quiz-${idx}-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+        title,
+        questions: qs
+      }));
+    }
+
+    function getUnsolvedQuestionIds() {
+      const uq = state.userData.unresolvedQuestions || {};
+      return Object.keys(uq).filter((qid) => Boolean(uq[qid]));
+    }
+
+    function getCreditedQuestionIds() {
+      const cq = state.userData.creditedQuestions || {};
+      return Object.keys(cq).filter((qid) => Boolean(cq[qid]));
+    }
+
+    function getPendingSubmissions() {
+      const subs = state.submissions || {};
+      return Object.entries(subs)
+        .map(([subId, data]) => ({ subId, ...(data || {}) }))
+        .filter((item) => item && item.reviewed !== true)
+        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+    }
+
+    function getAllUsersSummary() {
       const now = Date.now();
-      const updates = {
-        lastActiveAt: now,
-        lastSessionAt: now
-      };
-      if (profile.displayName) updates.displayName = profile.displayName;
-      if (profile.email) updates.email = profile.email;
-      await db.ref(`userData/${uid}`).update(updates);
+      const rawUsers = state.allUsersData || {};
+      const rawCredits = state.allUsersCredits || {};
+      const uids = new Set([...Object.keys(rawUsers), ...Object.keys(rawCredits)]);
+
+      const list = [];
+      uids.forEach((uid) => {
+        if (uid === OWNER_UID) return;
+        const uNode = rawUsers[uid] || {};
+        const profile = uNode.profile || {};
+        const lastActiveAt = Number(profile.lastActiveAt || uNode.lastActiveAt || 0);
+        const ageMs = lastActiveAt > 0 ? now - lastActiveAt : 0;
+        const isInactive90d = lastActiveAt > 0 && ageMs >= INACTIVE_THRESHOLD_MS;
+        const isOnlineNow = lastActiveAt > 0 && ageMs <= ONLINE_WINDOW_MS;
+
+        list.push({
+          uid,
+          name: profile.name || uNode.name || "Player",
+          email: profile.email || uNode.email || "",
+          lastActiveAt,
+          status: profile.status || "idle",
+          isOnlineNow,
+          isInactive90d,
+          credits: Number(rawCredits[uid] || 0),
+          creditedCount: Object.keys(uNode.creditedQuestions || {}).length,
+          unsolvedCount: Object.keys(uNode.unresolvedQuestions || {}).length,
+          pendingCount: Object.keys(uNode.pendingQuestions || {}).length
+        });
+      });
+
+      return list.sort((a, b) => b.lastActiveAt - a.lastActiveAt);
     }
 
-    auth.onAuthStateChanged(async (user) => {
-      currentUser = user;
-      const authBtn = document.getElementById("authBtn");
-      const summaryEl = document.getElementById("userSummary");
-      const deleteBtn = document.getElementById("deleteMyDataBtn");
-      const adminBtn = document.getElementById("adminPanelBtn");
+    function syncOwnerInterface() {
+      const isOwner = state.isOwner;
+      el.creditsBadge.classList.toggle("hidden", isOwner);
+      el.deleteMyDataBtn.classList.toggle("hidden", isOwner);
+      el.tabNewBtn.classList.toggle("hidden", isOwner);
+      el.tabUnsolvedBtn.classList.toggle("hidden", isOwner);
+      el.tabCreditedBtn.classList.toggle("hidden", isOwner);
+      el.tabAdminBtn.classList.toggle("hidden", !isOwner);
+      el.tabUsersBtn.classList.toggle("hidden", !isOwner);
 
-      if (user) {
-        authBtn.textContent = "Sign Out";
-        summaryEl.textContent = `Signed in as ${user.displayName || user.email || user.uid}`;
-        deleteBtn.classList.remove("hidden");
-
-        try {
-          await touchUserActivity(user.uid, { displayName: user.displayName, email: user.email });
-          loadUserLists(user.uid);
-        } catch (e) {
-          console.error(e);
-        }
-
-        if (user.uid === ADMIN_UID) {
-          adminBtn.classList.remove("hidden");
-          loadAdminUsers();
-        } else {
-          adminBtn.classList.add("hidden");
-        }
-      } else {
-        authBtn.textContent = "Google Sign-In";
-        summaryEl.textContent = "Please sign in to start a quiz session.";
-        deleteBtn.classList.add("hidden");
-        adminBtn.classList.add("hidden");
-        document.getElementById("adminView").classList.add("hidden");
+      if (isOwner && state.activeTab !== "admin" && state.activeTab !== "users") {
+        state.activeTab = "admin";
+      } else if (!isOwner && (state.activeTab === "admin" || state.activeTab === "users")) {
+        state.activeTab = "new";
       }
-    });
-
-    // View Navigation
-    function showMainSection(sectionId) {
-      ["quizView", "listsView", "adminView"].forEach(id => {
-        document.getElementById(id).classList.toggle("hidden", id !== sectionId);
-      });
     }
 
-    document.getElementById("showQuizTabBtn").addEventListener("click", () => showMainSection("quizView"));
-    document.getElementById("showListsTabBtn").addEventListener("click", () => showMainSection("listsView"));
-    document.getElementById("adminPanelBtn").addEventListener("click", () => {
-      showMainSection("adminView");
-      loadAdminUsers();
-    });
+    function switchTab(tabName) {
+      if (state.isOwner && tabName !== "admin" && tabName !== "users") {
+        tabName = "admin";
+      } else if (!state.isOwner && (tabName === "admin" || tabName === "users")) {
+        tabName = "new";
+      }
 
-    // Categories & Quiz Session with Auto-Submit
-    function renderCategories() {
-      const container = document.getElementById("categoriesContainer");
-      container.innerHTML = "";
-      const categories = [...new Set(SAMPLE_QUESTIONS.map(q => q.category))];
-      categories.forEach(cat => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = cat;
-        btn.addEventListener("click", () => startSession(cat));
-        container.appendChild(btn);
-      });
+      state.activeTab = tabName;
+
+      el.tabNewBtn.classList.toggle("active", tabName === "new");
+      el.tabUnsolvedBtn.classList.toggle("active", tabName === "unsolved");
+      el.tabCreditedBtn.classList.toggle("active", tabName === "credited");
+      el.tabAdminBtn.classList.toggle("active", tabName === "admin");
+      el.tabUsersBtn.classList.toggle("active", tabName === "users");
+
+      el.tabNewPanel.classList.toggle("hidden", tabName !== "new");
+      el.tabUnsolvedPanel.classList.toggle("hidden", tabName !== "unsolved");
+      el.tabCreditedPanel.classList.toggle("hidden", tabName !== "credited");
+      el.tabAdminPanel.classList.toggle("hidden", tabName !== "admin");
+      el.tabUsersPanel.classList.toggle("hidden", tabName !== "users");
+
+      if (tabName === "new" && !state.isOwner) {
+        renderNewTab();
+      } else if (tabName === "unsolved" && !state.isOwner) {
+        renderUnsolvedTab();
+      } else if (tabName === "credited" && !state.isOwner) {
+        renderCreditedTab();
+      } else if (tabName === "admin" && state.isOwner) {
+        renderAdminTab();
+      } else if (tabName === "users" && state.isOwner) {
+        renderUsersTab();
+      }
     }
 
-    function startSession(category) {
-      if (!currentUser) {
-        alert("Please sign in first.");
+    function updateBadges() {
+      const newCount = getAvailableNewQuestions().length;
+      const unsolvedCount = getUnsolvedQuestionIds().length;
+      const creditedCount = getCreditedQuestionIds().length;
+      const pendingCount = getPendingSubmissions().length;
+
+      el.creditsValue.textContent = String(state.credits || 0);
+      el.newCountBadge.textContent = String(newCount);
+      el.unsolvedCountBadge.textContent = String(unsolvedCount);
+      el.creditedCountBadge.textContent = String(creditedCount);
+      el.pendingCountBadge.textContent = String(pendingCount);
+
+      if (state.isOwner) {
+        const users = getAllUsersSummary();
+        const inactiveCount = users.filter((u) => u.isInactive90d).length;
+        el.usersCountBadge.textContent = String(users.length);
+        el.inactiveCountBadge.textContent = String(inactiveCount);
+        el.usersTabInactiveCount.textContent = String(inactiveCount);
+      }
+    }
+
+    function renderNewTab() {
+      if (state.isOwner) return;
+
+      if (state.session) {
+        el.quizLobbyView.classList.add("hidden");
+        el.quizSessionView.classList.remove("hidden");
+        if (state.session.finished) {
+          renderSessionEnd();
+        } else {
+          renderSessionQuestion();
+        }
         return;
       }
-      touchUserActivity(currentUser.uid);
-      sessionQuestions = SAMPLE_QUESTIONS
-        .filter(q => q.category === category)
-        .slice(0, MAX_QUESTIONS_PER_SESSION);
-      currentIndex = 0;
-      document.getElementById("categorySelection").classList.add("hidden");
-      document.getElementById("activeSession").classList.remove("hidden");
-      loadQuestion();
+
+      el.quizSessionView.classList.add("hidden");
+      el.quizLobbyView.classList.remove("hidden");
+
+      const quizzes = getQuizCategories();
+      el.quizCardsGrid.innerHTML = quizzes
+        .map((quiz) => {
+          const count = quiz.questions.length;
+          const sessionCount = Math.min(QUESTIONS_PER_SESSION, count);
+          const disabledAttr = count === 0 ? "disabled" : "";
+          const statusBadge =
+            count > 0
+              ? `<span class="badge badge-success">${count} available</span>`
+              : `<span class="badge badge-neutral">Completed</span>`;
+
+          return `
+            <div class="quiz-card">
+              <div>
+                <div class="quiz-meta">
+                  <span class="badge badge-neutral">${QUESTIONS_PER_SESSION} Q max</span>
+                  ${statusBadge}
+                </div>
+                <div class="quiz-name">${escapeHtml(quiz.title)}</div>
+                <div class="quiz-sub">
+                  ${
+                    count > 0
+                      ? `Start a session with ${sessionCount} question${sessionCount === 1 ? "" : "s"} (${SECONDS_PER_QUESTION}s each).`
+                      : "No new questions left in this category."
+                  }
+                </div>
+              </div>
+              <div>
+                <button
+                  class="btn-primary start-quiz-btn"
+                  data-quiz-id="${escapeHtml(quiz.id)}"
+                  type="button"
+                  ${disabledAttr}
+                >
+                  Start Quiz
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      el.quizCardsGrid.querySelectorAll(".start-quiz-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const qid = btn.getAttribute("data-quiz-id");
+          const chosen = quizzes.find((item) => item.id === qid);
+          if (chosen && chosen.questions.length > 0) {
+            startSession({
+              mode: "new",
+              title: chosen.title,
+              questions: shuffleArray(chosen.questions).slice(0, QUESTIONS_PER_SESSION)
+            });
+          }
+        });
+      });
     }
 
-    function stopTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
+    function startSession({ mode, title, questions }) {
+      clearTimer();
+      state.session = {
+        mode,
+        title,
+        questions,
+        index: 0,
+        selectedOption: null,
+        submittedCurrent: false,
+        answeredCount: 0,
+        sentForReviewCount: 0,
+        fromUnsolvedCount: 0,
+        timedOutCount: 0,
+        timeLeft: SECONDS_PER_QUESTION,
+        finished: false
+      };
+
+      if (state.user) {
+        touchUserPresence(state.user, `playing (${title})`);
       }
+
+      switchTab("new");
+      renderNewTab();
+      startQuestionTimer();
     }
 
-    function startTimer() {
-      stopTimer();
-      timeLeft = QUESTION_SECONDS;
-      const banner = document.getElementById("timerBanner");
-      banner.textContent = `Time Left: ${timeLeft}s`;
-      timerInterval = setInterval(() => {
-        timeLeft -= 1;
-        banner.textContent = `Time Left: ${Math.max(0, timeLeft)}s`;
-        if (timeLeft <= 0) {
-          stopTimer();
-          autoSubmitAnswer(null, true);
+    function startQuestionTimer() {
+      clearTimer();
+      if (!state.session || state.session.finished) return;
+
+      state.session.timeLeft = SECONDS_PER_QUESTION;
+      updateTimerUI();
+
+      state.timerId = setInterval(() => {
+        if (!state.session || state.session.finished) {
+          clearTimer();
+          return;
+        }
+        if (state.session.submittedCurrent) {
+          return;
+        }
+
+        state.session.timeLeft -= 1;
+        updateTimerUI();
+
+        if (state.session.timeLeft <= 0) {
+          clearTimer();
+          handleQuestionTimeout();
         }
       }, 1000);
     }
 
-    function loadQuestion() {
-      answerLocked = false;
-      document.getElementById("submissionNotice").classList.add("hidden");
-      document.getElementById("nextQuestionBtn").classList.add("hidden");
-
-      const q = sessionQuestions[currentIndex];
-      document.getElementById("questionCounter").textContent = `Question ${currentIndex + 1} of ${sessionQuestions.length} • ${q.category}`;
-      document.getElementById("questionText").textContent = q.q;
-
-      const optionsBox = document.getElementById("optionsContainer");
-      optionsBox.innerHTML = "";
-      q.options.forEach(opt => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "option-btn";
-        btn.textContent = opt;
-        btn.addEventListener("click", () => {
-          if (answerLocked) return;
-          stopTimer();
-          btn.classList.add("selected");
-          autoSubmitAnswer(opt, false);
-        });
-        optionsBox.appendChild(btn);
-      });
-
-      startTimer();
+    function updateTimerUI() {
+      const timerEl = document.getElementById("sessionTimerPill");
+      if (!timerEl || !state.session) return;
+      const t = Math.max(0, state.session.timeLeft);
+      timerEl.textContent = `${t}s`;
+      timerEl.classList.toggle("urgent", t <= 5);
     }
 
-    async function autoSubmitAnswer(selectedOption, timedOut) {
-      if (answerLocked) return;
-      answerLocked = true;
+    function renderSessionQuestion() {
+      const s = state.session;
+      if (!s) return;
 
-      const allOpts = document.querySelectorAll(".option-btn");
-      allOpts.forEach(b => (b.disabled = true));
+      const q = s.questions[s.index];
+      if (!q) {
+        finishSession();
+        return;
+      }
 
-      const q = sessionQuestions[currentIndex];
-      const notice = document.getElementById("submissionNotice");
-      notice.classList.remove("hidden");
+      const options = Array.isArray(q.options)
+        ? q.options
+        : q.options && typeof q.options === "object"
+        ? Object.values(q.options)
+        : [];
 
-      if (currentUser) {
-        const now = Date.now();
-        await touchUserActivity(currentUser.uid);
+      const optionTexts = options.map((opt) =>
+        typeof opt === "string" ? opt : opt.text || opt.label || String(opt)
+      );
 
-        const submissionPayload = {
-          questionId: q.id,
-          category: q.category,
-          selectedOption: selectedOption,
-          timedOut: timedOut,
-          submittedAt: now
-        };
+      const letters = ["A", "B", "C", "D", "E", "F"];
+      const modeLabel = s.mode === "unsolved" ? "Unsolved Retry" : s.title;
 
-        await db.ref(`submissions/${currentUser.uid}`).push(submissionPayload);
+      el.quizSessionView.innerHTML = `
+        <div class="session-box">
+          <div class="session-top">
+            <div>
+              <span class="badge badge-info">${escapeHtml(modeLabel)}</span>
+              <span class="session-progress" style="margin-left: 10px;">
+                Question ${s.index + 1} of ${s.questions.length}
+              </span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div id="sessionTimerPill" class="timer-pill ${s.timeLeft <= 5 ? "urgent" : ""}">
+                ${s.timeLeft}s
+              </div>
+              <button id="endSessionEarlyBtn" class="btn-ghost btn-sm" type="button">
+                End Session
+              </button>
+            </div>
+          </div>
 
-        if (timedOut || !selectedOption) {
-          await db.ref(`userData/${currentUser.uid}/unsolved/${q.id}`).set({
-            questionId: q.id,
-            category: q.category,
-            question: q.q,
-            updatedAt: now
+          <div class="question-text">${escapeHtml(q.question || q.text || "Untitled Question")}</div>
+
+          <div class="options-list" role="group" aria-label="Answer options">
+            ${optionTexts
+              .map((optText, idx) => {
+                const isSelected = s.selectedOption === optText;
+                const disabled = s.submittedCurrent ? "disabled" : "";
+                return `
+                  <button
+                    class="option-btn ${isSelected ? "selected" : ""}"
+                    data-opt-index="${idx}"
+                    aria-pressed="${isSelected ? "true" : "false"}"
+                    type="button"
+                    ${disabled}
+                  >
+                    <span class="option-key">${letters[idx] || idx + 1}</span>
+                    <span>${escapeHtml(optText)}</span>
+                  </button>
+                `;
+              })
+              .join("")}
+          </div>
+
+          <div id="sessionFeedback" class="feedback-banner hidden" role="status" aria-live="polite"></div>
+
+          <div class="session-footer">
+            <div class="list-row-meta">
+              ${s.mode === "unsolved" ? "Selecting an option auto-submits for review" : "Tap an option to stop timer and auto-submit"}
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button
+                id="nextQuestionBtn"
+                class="btn-primary ${s.submittedCurrent ? "" : "hidden"}"
+                type="button"
+              >
+                ${s.index + 1 < s.questions.length ? "Next Question" : "Finish Session"}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("endSessionEarlyBtn").addEventListener("click", () => {
+        finishSession();
+      });
+
+      const optionBtns = Array.from(el.quizSessionView.querySelectorAll(".option-btn"));
+
+      optionBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (s.submittedCurrent) return;
+          const idx = Number(btn.getAttribute("data-opt-index"));
+          const chosen = optionTexts[idx];
+          if (chosen === undefined) return;
+
+          clearTimer();
+          s.selectedOption = chosen;
+          optionBtns.forEach((otherBtn) => {
+            const isMatch = otherBtn === btn;
+            otherBtn.classList.toggle("selected", isMatch);
+            otherBtn.setAttribute("aria-pressed", isMatch ? "true" : "false");
+            otherBtn.disabled = true;
           });
-          notice.textContent = "Time up! Auto-submitted to Unsolved for later practice.";
-        } else {
-          await db.ref(`userData/${currentUser.uid}/pendingReview/${q.id}`).set(submissionPayload);
-          notice.textContent = `Selected "${selectedOption}". Timer stopped & answer auto-submitted for review.`;
+
+          handleSubmitAnswer(q);
+        });
+      });
+
+      const nextBtn = document.getElementById("nextQuestionBtn");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          advanceSession();
+        });
+      }
+    }
+
+    async function handleSubmitAnswer(question) {
+      const s = state.session;
+      if (!s || s.submittedCurrent || !s.selectedOption || !state.user) return;
+
+      clearTimer();
+      s.submittedCurrent = true;
+      s.answeredCount += 1;
+      s.sentForReviewCount += 1;
+      if (s.mode === "unsolved") {
+        s.fromUnsolvedCount += 1;
+      }
+
+      const uid = state.user.uid;
+      const userName = state.user.displayName || state.user.email || "Player";
+      const subRef = db.ref("submissions").push();
+
+      const submissionPayload = {
+        submissionId: subRef.key,
+        uid,
+        name: userName,
+        questionId: question.id,
+        questionText: question.question || question.text || "",
+        chosenOption: s.selectedOption,
+        sourceMode: s.mode,
+        reviewed: false,
+        status: "pending",
+        timestamp: firebase.database.ServerValue.TIMESTAMP
+      };
+
+      try {
+        await subRef.set(submissionPayload);
+        await db.ref(`userData/${uid}/pendingQuestions/${question.id}`).set(true);
+        await touchUserPresence(state.user, `playing (${s.title})`);
+
+        if (s.mode === "unsolved") {
+          await db.ref(`userData/${uid}/unresolvedQuestions/${question.id}`).remove();
         }
+
+        const fb = document.getElementById("sessionFeedback");
+        if (fb) {
+          fb.className = "feedback-banner feedback-info";
+          fb.textContent = "Timer stopped. Answer automatically submitted for review.";
+          fb.classList.remove("hidden");
+        }
+
+        const nextBtn = document.getElementById("nextQuestionBtn");
+        if (nextBtn) {
+          nextBtn.classList.remove("hidden");
+          nextBtn.focus();
+        }
+      } catch (err) {
+        console.error("Error submitting answer:", err);
+        showToast("Could not submit answer. Please try again.");
+        s.submittedCurrent = false;
+        renderSessionQuestion();
+        startQuestionTimer();
+      }
+    }
+
+    async function handleQuestionTimeout() {
+      const s = state.session;
+      if (!s || s.submittedCurrent || s.finished || !state.user) return;
+
+      s.submittedCurrent = true;
+      s.timedOutCount += 1;
+
+      const q = s.questions[s.index];
+      const uid = state.user.uid;
+
+      if (q && s.mode === "new") {
+        try {
+          await db.ref(`userData/${uid}/unresolvedQuestions/${q.id}`).set(true);
+          await touchUserPresence(state.user, `playing (${s.title})`);
+        } catch (err) {
+          console.error("Error recording timed-out question:", err);
+        }
+      }
+
+      const fb = document.getElementById("sessionFeedback");
+      if (fb) {
+        fb.className = "feedback-banner feedback-warning";
+        fb.textContent =
+          s.mode === "new"
+            ? "Time is up. Moved to Unsolved."
+            : "Time is up for this question.";
+        fb.classList.remove("hidden");
       }
 
       const nextBtn = document.getElementById("nextQuestionBtn");
-      nextBtn.textContent = currentIndex + 1 < sessionQuestions.length ? "Next Question" : "Finish Session";
-      nextBtn.classList.remove("hidden");
+      if (nextBtn) {
+        nextBtn.classList.remove("hidden");
+        nextBtn.focus();
+      }
+
+      el.quizSessionView.querySelectorAll(".option-btn").forEach((b) => {
+        b.disabled = true;
+      });
     }
 
-    document.getElementById("nextQuestionBtn").addEventListener("click", () => {
-      currentIndex += 1;
-      if (currentIndex < sessionQuestions.length) {
-        loadQuestion();
+    function advanceSession() {
+      const s = state.session;
+      if (!s) return;
+
+      if (s.index + 1 < s.questions.length) {
+        s.index += 1;
+        s.selectedOption = null;
+        s.submittedCurrent = false;
+        s.timeLeft = SECONDS_PER_QUESTION;
+        renderSessionQuestion();
+        startQuestionTimer();
       } else {
-        stopTimer();
-        document.getElementById("activeSession").classList.add("hidden");
-        document.getElementById("categorySelection").classList.remove("hidden");
-        if (currentUser) loadUserLists(currentUser.uid);
+        finishSession();
       }
-    });
-
-    // Credits & Unsolved Lists
-    async function loadUserLists(uid) {
-      const [dataSnap, creditsSnap] = await Promise.all([
-        db.ref(`userData/${uid}`).get(),
-        db.ref(`userCredits/${uid}`).get()
-      ]);
-
-      const userData = dataSnap.val() || {};
-      const creditsData = creditsSnap.val() || {};
-
-      const creditedIds = Object.keys(creditsData.items || creditsData || {}).filter(k => k !== "balance");
-      const balance = creditsData.balance ?? creditedIds.length;
-      document.getElementById("creditsCount").textContent = balance;
-
-      const creditedUl = document.getElementById("creditedList");
-      creditedUl.innerHTML = "";
-      creditedIds.forEach(id => {
-        const li = document.createElement("li");
-        li.textContent = id;
-        creditedUl.appendChild(li);
-      });
-
-      const unsolvedObj = userData.unsolved || {};
-      const unsolvedUl = document.getElementById("unsolvedList");
-      unsolvedUl.innerHTML = "";
-      Object.values(unsolvedObj).forEach(item => {
-        const li = document.createElement("li");
-        li.textContent = `${item.questionId}: ${item.question || ""}`;
-        unsolvedUl.appendChild(li);
-      });
     }
 
-    // Delete My Data (with Confirmation)
-    document.getElementById("deleteMyDataBtn").addEventListener("click", () => {
-      document.getElementById("deleteDataModal").classList.add("open");
-    });
-
-    document.getElementById("cancelDeleteMyDataBtn").addEventListener("click", () => {
-      document.getElementById("deleteDataModal").classList.remove("open");
-    });
-
-    document.getElementById("confirmDeleteMyDataBtn").addEventListener("click", async () => {
-      if (!currentUser) return;
-      const uid = currentUser.uid;
-      try {
-        await Promise.all([
-          db.ref(`userData/${uid}`).remove(),
-          db.ref(`userCredits/${uid}`).remove()
-        ]);
-        document.getElementById("deleteDataModal").classList.remove("open");
-        loadUserLists(uid);
-        alert("Your quiz data has been deleted.");
-      } catch (err) {
-        alert("Failed to delete data: " + err.message);
+    function finishSession() {
+      clearTimer();
+      if (!state.session) return;
+      state.session.finished = true;
+      if (state.user) {
+        touchUserPresence(state.user, "online");
       }
-    });
-
-    // Admin Users & 90-Day Inactive Indicator + Delete
-    async function deleteTargetUserData(targetUid) {
-      const ok = confirm(`Delete quiz data for user ${targetUid}?`);
-      if (!ok) return;
-      await Promise.all([
-        db.ref(`userData/${targetUid}`).remove(),
-        db.ref(`userCredits/${targetUid}`).remove()
-      ]);
-      loadAdminUsers();
+      renderSessionEnd();
     }
 
-    async function loadAdminUsers() {
-      if (!currentUser || currentUser.uid !== ADMIN_UID) return;
-      const snap = await db.ref("userData").get();
-      const allUsers = snap.val() || {};
-      const now = Date.now();
+    function renderSessionEnd() {
+      const s = state.session;
+      if (!s) return;
 
-      const usersListEl = document.getElementById("adminUsersList");
-      const inactiveListEl = document.getElementById("inactiveUsersList");
-      usersListEl.innerHTML = "";
-      inactiveListEl.innerHTML = "";
+      el.quizLobbyView.classList.add("hidden");
+      el.quizSessionView.classList.remove("hidden");
 
-      let inactiveCount = 0;
+      el.quizSessionView.innerHTML = `
+        <div class="session-box">
+          <span class="badge badge-neutral">Session Summary</span>
+          <h2 class="section-title" style="margin-top: 10px;">Session Completed</h2>
+          <p class="section-desc">
+            Overview of your activity in ${escapeHtml(s.title)}. Final credit or unsolved status is confirmed after review.
+          </p>
 
-      Object.entries(allUsers).forEach(([uid, info]) => {
-        const lastActive = info.lastActiveAt || info.lastSessionAt || 0;
-        const ageMs = now - lastActive;
-        const daysAgo = lastActive ? Math.floor(ageMs / (24 * 60 * 60 * 1000)) : null;
-        const isInactive90d = lastActive > 0 && ageMs >= INACTIVE_MS;
-        const isCurrentlyActive = lastActive > 0 && ageMs <= ACTIVE_WINDOW_MS;
-
-        if (isInactive90d) inactiveCount += 1;
-
-        const row = document.createElement("div");
-        row.className = "user-row";
-
-        const label = info.displayName || info.email || uid;
-        const statusBadge = isCurrentlyActive
-          ? `<span class="badge-active">Active / Playing</span>`
-          : isInactive90d
-          ? `<span class="badge-inactive">Inactive (${daysAgo}d)</span>`
-          : `<span>Last seen: ${daysAgo !== null ? daysAgo + "d ago" : "N/A"}</span>`;
-
-        row.innerHTML = `
-          <div>
-            <strong>${label}</strong><br />
-            <small>UID: ${uid}</small> • ${statusBadge}
+          <div class="summary-grid">
+            <div class="summary-stat">
+              <div class="summary-stat-value">${s.answeredCount}</div>
+              <div class="summary-stat-label">Answered</div>
+            </div>
+            <div class="summary-stat">
+              <div class="summary-stat-value">${s.sentForReviewCount}</div>
+              <div class="summary-stat-label">Sent for Review</div>
+            </div>
+            <div class="summary-stat">
+              <div class="summary-stat-value">${s.fromUnsolvedCount}</div>
+              <div class="summary-stat-label">From Unsolved</div>
+            </div>
+            <div class="summary-stat">
+              <div class="summary-stat-value">${s.timedOutCount}</div>
+              <div class="summary-stat-label">Timed Out</div>
+            </div>
           </div>
-          <button type="button" class="danger">Delete</button>
-        `;
 
-        row.querySelector("button").addEventListener("click", () => deleteTargetUserData(uid));
-        usersListEl.appendChild(row);
+          <div class="feedback-banner feedback-info">
+            Answer keys are restricted to review only. Once reviewed, approved items move to Credited and missed ones appear in Unsolved.
+          </div>
 
-        if (isInactive90d) {
-          const incRow = row.cloneNode(true);
-          incRow.querySelector("button").addEventListener("click", () => deleteTargetUserData(uid));
-          inactiveListEl.appendChild(incRow);
-        }
+          <div class="session-footer">
+            <button id="backToQuizzesBtn" class="btn-primary" type="button">
+              Back to Quizzes
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("backToQuizzesBtn").addEventListener("click", () => {
+        state.session = null;
+        renderNewTab();
+      });
+    }
+
+    function renderUnsolvedTab() {
+      if (state.isOwner) return;
+      const ids = getUnsolvedQuestionIds();
+      el.startUnsolvedSessionBtn.disabled = ids.length === 0;
+
+      if (ids.length === 0) {
+        el.unsolvedList.innerHTML = `<div class="empty-state">No unsolved questions right now.</div>`;
+        return;
+      }
+
+      el.unsolvedList.innerHTML = ids
+        .map((qid) => {
+          const q = getQuestionById(qid);
+          const text = q ? q.question || q.text || qid : `Question (${qid})`;
+          return `
+            <div class="list-row">
+              <div>
+                <div class="list-row-title">${escapeHtml(text)}</div>
+                <div class="list-row-meta">ID: ${escapeHtml(qid)}</div>
+              </div>
+              <span class="badge badge-warning">Unsolved</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderCreditedTab() {
+      if (state.isOwner) return;
+      const ids = getCreditedQuestionIds();
+
+      if (ids.length === 0) {
+        el.creditedList.innerHTML = `<div class="empty-state">No credited questions yet.</div>`;
+        return;
+      }
+
+      el.creditedList.innerHTML = ids
+        .map((qid) => {
+          const q = getQuestionById(qid);
+          const text = q ? q.question || q.text || qid : `Question (${qid})`;
+          return `
+            <div class="list-row">
+              <div>
+                <div class="list-row-title">${escapeHtml(text)}</div>
+                <div class="list-row-meta">ID: ${escapeHtml(qid)}</div>
+              </div>
+              <span class="badge badge-success">+${CREDIT_REWARD} Credited</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderInactiveUsersBox() {
+      if (!state.isOwner) return;
+      const users = getAllUsersSummary();
+      const inactiveUsers = users.filter((u) => u.isInactive90d);
+
+      el.inactiveCountBadge.textContent = String(inactiveUsers.length);
+      el.usersTabInactiveCount.textContent = String(inactiveUsers.length);
+
+      if (inactiveUsers.length === 0) {
+        el.inactiveUsersList.innerHTML = `<div class="empty-state">No users have been inactive for 90+ days.</div>`;
+        return;
+      }
+
+      el.inactiveUsersList.innerHTML = inactiveUsers
+        .map(
+          (u) => `
+          <div class="list-row">
+            <div>
+              <div class="list-row-title">${escapeHtml(u.name)} ${u.email ? `(${escapeHtml(u.email)})` : ""}</div>
+              <div class="list-row-meta">
+                UID: ${escapeHtml(u.uid)} • Last active: <strong>${escapeHtml(formatRelativeTime(u.lastActiveAt))}</strong> • Credits: ${u.credits}
+              </div>
+            </div>
+            <button class="btn-danger-solid btn-sm delete-user-record-btn" data-uid="${escapeHtml(u.uid)}" data-name="${escapeHtml(u.name)}" type="button">
+              Delete User Data
+            </button>
+          </div>
+        `
+        )
+        .join("");
+
+      el.inactiveUsersList.querySelectorAll(".delete-user-record-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const uid = btn.getAttribute("data-uid");
+          const name = btn.getAttribute("data-name") || uid;
+          deleteTargetUserRecord(uid, name);
+        });
+      });
+    }
+
+    function renderAdminTab() {
+      if (!state.isOwner) return;
+
+      renderInactiveUsersBox();
+
+      const pending = getPendingSubmissions();
+      el.adminSummaryText.textContent = `${pending.length} pending submission${pending.length === 1 ? "" : "s"}`;
+
+      const hasPending = pending.length > 0;
+      el.smartAutoReviewBtn.disabled = !hasPending;
+      el.creditAllBtn.disabled = !hasPending;
+      el.unresolvedAllBtn.disabled = !hasPending;
+
+      if (!hasPending) {
+        el.adminSubmissionsList.innerHTML = `<div class="empty-state">All submissions have been reviewed.</div>`;
+        return;
+      }
+
+      el.adminSubmissionsList.innerHTML = pending
+        .map((item) => {
+          const q = getQuestionById(item.questionId);
+          const qText = item.questionText || (q ? q.question || q.text : "") || item.questionId;
+          const keyVal = state.answerKeys ? state.answerKeys[item.questionId] : undefined;
+          const keyHint =
+            keyVal !== undefined && keyVal !== null && String(keyVal).trim() !== ""
+              ? `<span><strong>Key:</strong> ${escapeHtml(String(keyVal))}</span>`
+              : `<span><strong>Key:</strong> Not set</span>`;
+
+          return `
+            <div class="review-card" data-sub-id="${escapeHtml(item.subId)}">
+              <div class="review-top">
+                <div>
+                  <div class="review-question">${escapeHtml(qText)}</div>
+                  <div class="review-details">
+                    <span><strong>Player:</strong> ${escapeHtml(item.name || item.uid || "Unknown")}</span>
+                    <span><strong>Chosen:</strong> ${escapeHtml(item.chosenOption || "—")}</span>
+                    ${keyHint}
+                  </div>
+                </div>
+                <div class="admin-actions">
+                  <button class="btn-success btn-sm approve-one-btn" data-sub-id="${escapeHtml(item.subId)}" type="button">
+                    Credit (+${CREDIT_REWARD})
+                  </button>
+                  <button class="btn-danger-outline btn-sm reject-one-btn" data-sub-id="${escapeHtml(item.subId)}" type="button">
+                    Unresolved
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      el.adminSubmissionsList.querySelectorAll(".approve-one-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const subId = btn.getAttribute("data-sub-id");
+          const item = pending.find((p) => p.subId === subId);
+          if (item) {
+            await creditSubmission(item);
+            showToast("Submission credited.");
+          }
+        });
       });
 
-      document.getElementById("inactiveCount").textContent = inactiveCount;
-      if (inactiveCount === 0) {
-        inactiveListEl.innerHTML = "<p>No users inactive for 90+ days.</p>";
+      el.adminSubmissionsList.querySelectorAll(".reject-one-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const subId = btn.getAttribute("data-sub-id");
+          const item = pending.find((p) => p.subId === subId);
+          if (item) {
+            await markSubmissionUnresolved(item);
+            showToast("Marked as unsolved.");
+          }
+        });
+      });
+    }
+
+    function renderUsersTab() {
+      if (!state.isOwner) return;
+
+      const users = getAllUsersSummary();
+      if (users.length === 0) {
+        el.adminUsersList.innerHTML = `<div class="empty-state">No player activity recorded yet.</div>`;
+        return;
+      }
+
+      el.adminUsersList.innerHTML = users
+        .map((u) => {
+          let statusBadge = `<span class="badge badge-neutral">Last seen ${escapeHtml(formatRelativeTime(u.lastActiveAt))}</span>`;
+          if (u.isOnlineNow) {
+            statusBadge = `<span class="badge badge-success">Active • ${escapeHtml(u.status)}</span>`;
+          } else if (u.isInactive90d) {
+            statusBadge = `<span class="badge badge-danger">Inactive (90d+) • ${escapeHtml(formatRelativeTime(u.lastActiveAt))}</span>`;
+          }
+
+          return `
+            <div class="list-row">
+              <div>
+                <div class="list-row-title">
+                  ${escapeHtml(u.name)} ${u.email ? `• ${escapeHtml(u.email)}` : ""}
+                </div>
+                <div class="list-row-meta">
+                  Credits: <strong>${u.credits}</strong> • Credited Qs: ${u.creditedCount} • Unsolved Qs: ${u.unsolvedCount} • Pending: ${u.pendingCount}
+                </div>
+              </div>
+              <div class="admin-actions">
+                ${statusBadge}
+                <button class="btn-danger-outline btn-sm delete-user-from-tab-btn" data-uid="${escapeHtml(u.uid)}" data-name="${escapeHtml(u.name)}" type="button">
+                  Delete
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      el.adminUsersList.querySelectorAll(".delete-user-from-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const uid = btn.getAttribute("data-uid");
+          const name = btn.getAttribute("data-name") || uid;
+          deleteTargetUserRecord(uid, name);
+        });
+      });
+    }
+
+    async function deleteTargetUserRecord(targetUid, displayName) {
+      if (!state.isOwner || !targetUid) return;
+      const confirmed = window.confirm(
+        `Delete all quiz data and credits for "${displayName}" (${targetUid})? This cannot be undone.`
+      );
+      if (!confirmed) return;
+
+      try {
+        const updates = {};
+        updates[`userData/${targetUid}`] = null;
+        updates[`userCredits/${targetUid}`] = null;
+
+        Object.entries(state.submissions || {}).forEach(([subId, sub]) => {
+          if (sub && sub.uid === targetUid) {
+            updates[`submissions/${subId}`] = null;
+          }
+        });
+
+        await db.ref().update(updates);
+        showToast(`Deleted data for ${displayName}.`);
+      } catch (err) {
+        console.error("Failed to delete user record:", err);
+        showToast("Could not delete user data.");
       }
     }
 
-    const inactiveBox = document.getElementById("inactiveBox");
-    const inactiveIndicatorBtn = document.getElementById("inactiveIndicatorBtn");
+    async function creditSubmission(item) {
+      if (!state.isOwner || !item || !item.uid || !item.questionId) return;
 
-    function toggleInactiveBox() {
-      const willOpen = inactiveBox.classList.contains("hidden");
-      inactiveBox.classList.toggle("hidden", !willOpen);
-      inactiveIndicatorBtn.setAttribute("aria-expanded", String(willOpen));
+      const { subId, uid, questionId } = item;
+      const creditSnap = await db.ref(`userCredits/${uid}`).once("value");
+      const currentCredits = Number(creditSnap.val() || 0);
+
+      const creditedFlagSnap = await db.ref(`userData/${uid}/creditedQuestions/${questionId}`).once("value");
+      const alreadyCredited = Boolean(creditedFlagSnap.val());
+
+      const updates = {};
+      updates[`submissions/${subId}/reviewed`] = true;
+      updates[`submissions/${subId}/status`] = "credited";
+      updates[`userData/${uid}/pendingQuestions/${questionId}`] = null;
+      updates[`userData/${uid}/unresolvedQuestions/${questionId}`] = null;
+      updates[`userData/${uid}/creditedQuestions/${questionId}`] = true;
+      updates[`userData/${uid}/solvedQuestions/${questionId}`] = true;
+
+      if (!alreadyCredited) {
+        updates[`userCredits/${uid}`] = currentCredits + CREDIT_REWARD;
+      }
+
+      await db.ref().update(updates);
     }
 
-    inactiveIndicatorBtn.addEventListener("click", toggleInactiveBox);
-    document.getElementById("adminInactiveTabBtn").addEventListener("click", () => {
-      inactiveBox.classList.remove("hidden");
-      inactiveIndicatorBtn.setAttribute("aria-expanded", "true");
-    });
-    document.getElementById("adminUsersTabBtn").addEventListener("click", () => {
-      document.getElementById("adminUsersSection").scrollIntoView({ behavior: "smooth" });
+    async function markSubmissionUnresolved(item) {
+      if (!state.isOwner || !item || !item.uid || !item.questionId) return;
+
+      const { subId, uid, questionId } = item;
+      const updates = {};
+      updates[`submissions/${subId}/reviewed`] = true;
+      updates[`submissions/${subId}/status`] = "unresolved";
+      updates[`userData/${uid}/pendingQuestions/${questionId}`] = null;
+      updates[`userData/${uid}/unresolvedQuestions/${questionId}`] = true;
+
+      await db.ref().update(updates);
+    }
+
+    async function runSmartAutoReview() {
+      if (!state.isOwner) return;
+      const pending = getPendingSubmissions();
+      if (pending.length === 0) return;
+
+      let creditedCount = 0;
+      let unsolvedCount = 0;
+      let pendingCount = 0;
+
+      for (const item of pending) {
+        const rawKey = state.answerKeys ? state.answerKeys[item.questionId] : undefined;
+        if (rawKey === undefined || rawKey === null || String(rawKey).trim() === "") {
+          pendingCount += 1;
+          continue;
+        }
+
+        const normalizedChosen = String(item.chosenOption || "").trim().toLowerCase();
+        const normalizedKey = String(rawKey).trim().toLowerCase();
+
+        if (normalizedChosen && normalizedChosen === normalizedKey) {
+          await creditSubmission(item);
+          creditedCount += 1;
+        } else {
+          await markSubmissionUnresolved(item);
+          unsolvedCount += 1;
+        }
+      }
+
+      showToast(
+        `Auto-Review: ${creditedCount} credited, ${unsolvedCount} unsolved, ${pendingCount} pending.`
+      );
+    }
+
+    async function runBulkCreditAll() {
+      if (!state.isOwner) return;
+      const pending = getPendingSubmissions();
+      if (pending.length === 0) return;
+
+      for (const item of pending) {
+        await creditSubmission(item);
+      }
+      showToast(`Credited ${pending.length} submission(s).`);
+    }
+
+    async function runBulkUnresolvedAll() {
+      if (!state.isOwner) return;
+      const pending = getPendingSubmissions();
+      if (pending.length === 0) return;
+
+      for (const item of pending) {
+        await markSubmissionUnresolved(item);
+      }
+      showToast(`Marked ${pending.length} submission(s) as unsolved.`);
+    }
+
+    function attachUserListeners(uid) {
+      detachListeners();
+
+      const questionsRef = db.ref("questions");
+      attachListener(questionsRef, "value", (snap) => {
+        const val = snap.val();
+        if (!val) {
+          state.questions = [];
+        } else if (Array.isArray(val)) {
+          state.questions = val
+            .map((item, idx) => (item ? { id: item.id || String(idx), ...item } : null))
+            .filter(Boolean);
+        } else {
+          state.questions = Object.entries(val).map(([id, item]) => ({
+            id,
+            ...(item || {})
+          }));
+        }
+        updateBadges();
+        if (state.activeTab === "new") renderNewTab();
+        if (state.activeTab === "unsolved") renderUnsolvedTab();
+        if (state.activeTab === "credited") renderCreditedTab();
+        if (state.activeTab === "admin") renderAdminTab();
+      });
+
+      const creditsRef = db.ref(`userCredits/${uid}`);
+      attachListener(creditsRef, "value", (snap) => {
+        state.credits = Number(snap.val() || 0);
+        updateBadges();
+      });
+
+      const userDataRef = db.ref(`userData/${uid}`);
+      attachListener(userDataRef, "value", (snap) => {
+        const val = snap.val() || {};
+        state.userData = {
+          solvedQuestions: val.solvedQuestions || {},
+          creditedQuestions: val.creditedQuestions || {},
+          unresolvedQuestions: val.unresolvedQuestions || {},
+          pendingQuestions: val.pendingQuestions || {}
+        };
+        updateBadges();
+        if (state.activeTab === "new") renderNewTab();
+        if (state.activeTab === "unsolved") renderUnsolvedTab();
+        if (state.activeTab === "credited") renderCreditedTab();
+      });
+
+      if (state.isOwner) {
+        const keysRef = db.ref("answerKeys");
+        attachListener(keysRef, "value", (snap) => {
+          state.answerKeys = snap.val() || {};
+          if (state.activeTab === "admin") renderAdminTab();
+        });
+
+        const subsRef = db.ref("submissions");
+        attachListener(subsRef, "value", (snap) => {
+          state.submissions = snap.val() || {};
+          updateBadges();
+          if (state.activeTab === "admin") renderAdminTab();
+        });
+
+        const allUsersRef = db.ref("userData");
+        attachListener(allUsersRef, "value", (snap) => {
+          state.allUsersData = snap.val() || {};
+          updateBadges();
+          if (state.activeTab === "admin") renderInactiveUsersBox();
+          if (state.activeTab === "users") renderUsersTab();
+        });
+
+        const allCreditsRef = db.ref("userCredits");
+        attachListener(allCreditsRef, "value", (snap) => {
+          state.allUsersCredits = snap.val() || {};
+          updateBadges();
+          if (state.activeTab === "admin") renderInactiveUsersBox();
+          if (state.activeTab === "users") renderUsersTab();
+        });
+      }
+    }
+
+    // Modal & Policy Button Listeners
+    document.getElementById("topAboutBtn").addEventListener("click", () => openInfoModal("about"));
+    document.getElementById("topPrivacyBtn").addEventListener("click", () => openInfoModal("privacy"));
+    document.getElementById("loginAboutBtn").addEventListener("click", () => openInfoModal("about"));
+    document.getElementById("loginPrivacyBtn").addEventListener("click", () => openInfoModal("privacy"));
+    document.getElementById("footerAboutBtn").addEventListener("click", () => openInfoModal("about"));
+    document.getElementById("footerPrivacyBtn").addEventListener("click", () => openInfoModal("privacy"));
+
+    el.switchModalDocBtn.addEventListener("click", () => {
+      state.modalDoc = state.modalDoc === "about" ? "privacy" : "about";
+      renderInfoModal();
     });
 
-    renderCategories();
+    el.toggleModalLangBtn.addEventListener("click", () => {
+      state.modalLang = state.modalLang === "en" ? "ur" : "en";
+      renderInfoModal();
+    });
+
+    el.closeInfoModalBtn.addEventListener("click", closeInfoModal);
+    el.closeInfoModalFooterBtn.addEventListener("click", closeInfoModal);
+    el.infoModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === el.infoModalBackdrop) closeInfoModal();
+    });
+
+    // Delete My Data Modal Listeners
+    el.deleteMyDataBtn.addEventListener("click", () => {
+      el.deleteMyDataModal.classList.add("open");
+      el.cancelDeleteMyDataBtn.focus();
+    });
+
+    function closeDeleteMyDataModal() {
+      el.deleteMyDataModal.classList.remove("open");
+    }
+
+    el.closeDeleteModalXBtn.addEventListener("click", closeDeleteMyDataModal);
+    el.cancelDeleteMyDataBtn.addEventListener("click", closeDeleteMyDataModal);
+    el.deleteMyDataModal.addEventListener("click", (e) => {
+      if (e.target === el.deleteMyDataModal) closeDeleteMyDataModal();
+    });
+
+    el.confirmDeleteMyDataBtn.addEventListener("click", async () => {
+      if (!state.user || state.isOwner) return;
+      const uid = state.user.uid;
+      clearTimer();
+      state.session = null;
+
+      try {
+        await db.ref().update({
+          [`userData/${uid}`]: null,
+          [`userCredits/${uid}`]: null
+        });
+        await touchUserPresence(state.user, "online");
+        closeDeleteMyDataModal();
+        renderNewTab();
+        showToast("Your quiz data and credits have been deleted.");
+      } catch (err) {
+        console.error("Error deleting user data:", err);
+        showToast("Could not delete data. Please try again.");
+      }
+    });
+
+    // Admin Inactive Box Toggle
+    el.inactiveIndicatorBtn.addEventListener("click", () => {
+      const willOpen = el.inactiveUsersBox.classList.contains("hidden");
+      el.inactiveUsersBox.classList.toggle("hidden", !willOpen);
+      el.inactiveIndicatorBtn.setAttribute("aria-expanded", String(willOpen));
+    });
+
+    el.closeInactiveBoxBtn.addEventListener("click", () => {
+      el.inactiveUsersBox.classList.add("hidden");
+      el.inactiveIndicatorBtn.setAttribute("aria-expanded", "false");
+    });
+
+    el.usersTabInactiveBtn.addEventListener("click", () => {
+      switchTab("admin");
+      el.inactiveUsersBox.classList.remove("hidden");
+      el.inactiveIndicatorBtn.setAttribute("aria-expanded", "true");
+    });
+
+    // Auth Listeners
+    el.googleSignInBtn.addEventListener("click", async () => {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      try {
+        await auth.signInWithPopup(provider);
+      } catch (err) {
+        console.error("Sign-in error:", err);
+        showToast(err.message || "Sign-in failed.");
+      }
+    });
+
+    el.signOutBtn.addEventListener("click", async () => {
+      clearTimer();
+      clearHeartbeat();
+      state.session = null;
+      try {
+        if (state.user && !state.isOwner) {
+          await touchUserPresence(state.user, "signed out");
+        }
+        await auth.signOut();
+      } catch (err) {
+        console.error("Sign-out error:", err);
+      }
+    });
+
+    el.tabNewBtn.addEventListener("click", () => switchTab("new"));
+    el.tabUnsolvedBtn.addEventListener("click", () => switchTab("unsolved"));
+    el.tabCreditedBtn.addEventListener("click", () => switchTab("credited"));
+    el.tabAdminBtn.addEventListener("click", () => switchTab("admin"));
+    el.tabUsersBtn.addEventListener("click", () => switchTab("users"));
+
+    el.startUnsolvedSessionBtn.addEventListener("click", () => {
+      if (state.isOwner) return;
+      const ids = getUnsolvedQuestionIds();
+      const qs = ids
+        .map((qid) => getQuestionById(qid))
+        .filter(Boolean);
+
+      if (qs.length === 0) {
+        showToast("No unsolved questions available to start.");
+        return;
+      }
+
+      startSession({
+        mode: "unsolved",
+        title: "Unsolved Questions",
+        questions: shuffleArray(qs).slice(0, QUESTIONS_PER_SESSION)
+      });
+    });
+
+    el.smartAutoReviewBtn.addEventListener("click", runSmartAutoReview);
+    el.creditAllBtn.addEventListener("click", runBulkCreditAll);
+    el.unresolvedAllBtn.addEventListener("click", runBulkUnresolvedAll);
+
+    // Escape key closes open modals
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeInfoModal();
+        closeDeleteMyDataModal();
+      }
+    });
+
+    auth.onAuthStateChanged((user) => {
+      clearTimer();
+      clearHeartbeat();
+      state.session = null;
+
+      if (user) {
+        state.user = user;
+        state.isOwner = user.uid === OWNER_UID;
+        state.activeTab = state.isOwner ? "admin" : "new";
+
+        const displayName = user.displayName || user.email || "Player";
+        el.userName.textContent = displayName;
+
+        if (user.photoURL) {
+          el.userAvatar.innerHTML = `<img src="${escapeHtml(user.photoURL)}" alt="${escapeHtml(displayName)}" />`;
+        } else {
+          el.userAvatar.textContent = displayName.charAt(0).toUpperCase() || "U";
+        }
+
+        el.loginView.classList.add("hidden");
+        el.appView.classList.remove("hidden");
+        el.topbarAuthArea.classList.remove("hidden");
+
+        syncOwnerInterface();
+        attachUserListeners(user.uid);
+        switchTab(state.activeTab);
+
+        if (!state.isOwner) {
+          touchUserPresence(user, "online");
+          state.heartbeatId = setInterval(() => {
+            const currentStatus = state.session && !state.session.finished
+              ? `playing (${state.session.title})`
+              : "online";
+            touchUserPresence(user, currentStatus);
+          }, 2 * 60 * 1000);
+        }
+      } else {
+        state.user = null;
+        state.isOwner = false;
+        state.activeTab = "new";
+        state.questions = [];
+        state.answerKeys = {};
+        state.credits = 0;
+        state.userData = {
+          solvedQuestions: {},
+          creditedQuestions: {},
+          unresolvedQuestions: {},
+          pendingQuestions: {}
+        };
+        state.submissions = {};
+        state.allUsersData = {};
+        state.allUsersCredits = {};
+
+        detachListeners();
+        updateBadges();
+
+        el.topbarAuthArea.classList.add("hidden");
+        el.appView.classList.add("hidden");
+        el.loginView.classList.remove("hidden");
+      }
+    });
   </script>
 </body>
 </html>
