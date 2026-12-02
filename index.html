@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiz Arena</title>
+  <title>InsightPlay</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -15,35 +15,35 @@
 
   <style>
     :root {
-      --bg: #ffffff;
+      --bg: #f0fdf4;
       --surface: #ffffff;
-      --surface-soft: #f8f9fa;
-      --surface-muted: #f1f3f5;
-      --border: #e5e7eb;
-      --border-strong: #d1d5db;
-      --text: #111827;
-      --text-secondary: #4b5563;
-      --text-muted: #6b7280;
-      --accent: #111827;
-      --accent-hover: #1f2937;
+      --surface-soft: #ecfdf5;
+      --surface-muted: #d1fae5;
+      --border: #bbf7d0;
+      --border-strong: #86efac;
+      --text: #064e3b;
+      --text-secondary: #1f2937;
+      --text-muted: #374151;
+      --accent: #047857;
+      --accent-hover: #065f46;
       --accent-text: #ffffff;
-      --success-bg: #ecfdf5;
-      --success-border: #a7f3d0;
-      --success-text: #065f46;
-      --warning-bg: #fffbeb;
-      --warning-border: #fde68a;
-      --warning-text: #92400e;
-      --danger-bg: #fef2f2;
-      --danger-border: #fecaca;
-      --danger-text: #991b1b;
-      --info-bg: #eff6ff;
-      --info-border: #bfdbfe;
-      --info-text: #1e40af;
+      --success-bg: #dcfce7;
+      --success-border: #86efac;
+      --success-text: #14532d;
+      --warning-bg: #fef3c7;
+      --warning-border: #fcd34d;
+      --warning-text: #78350f;
+      --danger-bg: #fee2e2;
+      --danger-border: #fca5a5;
+      --danger-text: #7f1d1d;
+      --info-bg: #e0f2fe;
+      --info-border: #7dd3fc;
+      --info-text: #0c4a6e;
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.06);
+      --shadow-sm: 0 1px 3px rgba(6, 78, 59, 0.06);
+      --shadow-md: 0 6px 20px rgba(6, 78, 59, 0.08);
     }
 
     * {
@@ -67,6 +67,7 @@
       border: none;
       background: none;
       color: inherit;
+      touch-action: manipulation;
     }
 
     button:disabled {
@@ -88,7 +89,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
@@ -111,8 +112,8 @@
     }
 
     .brand-mark {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 9px;
       background: var(--accent);
       color: var(--accent-text);
@@ -125,8 +126,9 @@
     }
 
     .brand-title {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 700;
+      color: var(--text);
       letter-spacing: -0.02em;
     }
 
@@ -144,7 +146,7 @@
       padding: 6px 12px;
       border-radius: 999px;
       background: var(--surface-soft);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       font-size: 13px;
       font-weight: 600;
       color: var(--text);
@@ -164,6 +166,7 @@
       border: 1px solid var(--border);
       background: var(--surface);
       font-size: 13px;
+      color: var(--text-secondary);
     }
 
     .user-avatar {
@@ -176,8 +179,8 @@
       align-items: center;
       justify-content: center;
       font-size: 11px;
-      font-weight: 600;
-      color: var(--text-secondary);
+      font-weight: 700;
+      color: var(--text);
       overflow: hidden;
     }
 
@@ -192,23 +195,22 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .btn-ghost {
       padding: 7px 12px;
       border-radius: var(--radius-sm);
       font-size: 13px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      border: 1px solid var(--border);
+      font-weight: 600;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
       background: var(--surface);
       transition: background 0.15s ease, color 0.15s ease;
     }
 
     .btn-ghost:hover:not(:disabled) {
       background: var(--surface-soft);
-      color: var(--text);
     }
 
     .btn-primary {
@@ -248,12 +250,12 @@
     }
 
     .btn-success {
-      background: var(--success-text);
+      background: var(--accent);
       color: #ffffff;
     }
 
     .btn-success:hover:not(:disabled) {
-      background: #047857;
+      background: var(--accent-hover);
     }
 
     .btn-danger-outline {
@@ -271,12 +273,12 @@
       max-width: 1040px;
       width: 100%;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      padding: 28px 20px 48px;
     }
 
     .login-view {
       max-width: 440px;
-      margin: 64px auto;
+      margin: 56px auto;
       padding: 36px 28px;
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
@@ -289,9 +291,9 @@
       display: inline-block;
       font-size: 12px;
       font-weight: 600;
-      color: var(--text-secondary);
+      color: var(--text);
       background: var(--surface-soft);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       padding: 4px 10px;
       border-radius: 999px;
       margin-bottom: 14px;
@@ -300,6 +302,7 @@
     .login-title {
       font-size: 24px;
       font-weight: 700;
+      color: var(--text);
       letter-spacing: -0.025em;
       margin-bottom: 8px;
     }
@@ -312,6 +315,7 @@
 
     .google-btn {
       width: 100%;
+      min-height: 46px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -322,20 +326,20 @@
       background: var(--surface);
       font-size: 14px;
       font-weight: 600;
-      color: var(--text);
+      color: var(--text-secondary);
       transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     .google-btn:hover:not(:disabled) {
       background: var(--surface-soft);
-      border-color: #9ca3af;
+      border-color: var(--accent);
     }
 
     .nav-tabs {
       display: flex;
       align-items: center;
       gap: 6px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--border-strong);
       margin-bottom: 24px;
       overflow-x: auto;
       padding-bottom: 2px;
@@ -344,7 +348,7 @@
     .nav-tab {
       padding: 10px 14px;
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text-muted);
       border-bottom: 2px solid transparent;
       white-space: nowrap;
@@ -360,21 +364,22 @@
 
     .nav-tab.active {
       color: var(--text);
-      font-weight: 600;
       border-bottom-color: var(--accent);
     }
 
     .tab-count {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 1px 7px;
       border-radius: 999px;
-      background: var(--surface-muted);
-      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
     }
 
     .nav-tab.active .tab-count {
       background: var(--accent);
+      border-color: var(--accent);
       color: var(--accent-text);
     }
 
@@ -390,6 +395,7 @@
     .section-title {
       font-size: 19px;
       font-weight: 700;
+      color: var(--text);
       letter-spacing: -0.02em;
     }
 
@@ -410,6 +416,7 @@
       border-radius: var(--radius-md);
       padding: 20px;
       background: var(--surface);
+      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -418,8 +425,8 @@
     }
 
     .quiz-card:hover {
-      border-color: var(--border-strong);
-      box-shadow: var(--shadow-sm);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-md);
     }
 
     .quiz-meta {
@@ -442,8 +449,8 @@
 
     .badge-neutral {
       background: var(--surface-soft);
-      color: var(--text-secondary);
-      border-color: var(--border);
+      color: var(--text);
+      border-color: var(--border-strong);
     }
 
     .badge-warning {
@@ -466,7 +473,8 @@
 
     .quiz-name {
       font-size: 16px;
-      font-weight: 600;
+      font-weight: 700;
+      color: var(--text-secondary);
       letter-spacing: -0.01em;
       margin-bottom: 6px;
     }
@@ -483,7 +491,7 @@
       border-radius: var(--radius-lg);
       padding: 28px;
       background: var(--surface);
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--shadow-md);
     }
 
     .session-top {
@@ -500,19 +508,19 @@
     .session-progress {
       font-size: 13px;
       font-weight: 600;
-      color: var(--text-secondary);
+      color: var(--text);
     }
 
     .timer-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 11px;
+      padding: 5px 12px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
       background: var(--surface-soft);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       color: var(--text);
       font-variant-numeric: tabular-nums;
     }
@@ -525,10 +533,10 @@
 
     .question-text {
       font-size: 18px;
-      font-weight: 600;
+      font-weight: 700;
       line-height: 1.5;
       margin-bottom: 20px;
-      color: var(--text);
+      color: var(--text-secondary);
     }
 
     .options-list {
@@ -540,14 +548,15 @@
 
     .option-btn {
       width: 100%;
+      min-height: 50px;
       text-align: left;
       padding: 13px 16px;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       background: var(--surface);
       font-size: 14px;
       font-weight: 500;
-      color: var(--text);
+      color: var(--text-secondary);
       display: flex;
       align-items: center;
       gap: 12px;
@@ -555,27 +564,30 @@
     }
 
     .option-btn:hover:not(:disabled) {
-      border-color: var(--border-strong);
+      border-color: var(--accent);
       background: var(--surface-soft);
     }
 
     .option-btn.selected {
       border-color: var(--accent);
+      border-width: 2px;
       background: var(--surface-soft);
+      color: var(--text);
       font-weight: 600;
     }
 
     .option-key {
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 6px;
       border: 1px solid var(--border-strong);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface-soft);
       flex-shrink: 0;
     }
 
@@ -589,7 +601,7 @@
       padding: 12px 14px;
       border-radius: var(--radius-sm);
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       margin-bottom: 18px;
       border: 1px solid transparent;
     }
@@ -622,7 +634,7 @@
     }
 
     .summary-stat {
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-md);
       padding: 16px;
       background: var(--surface-soft);
@@ -631,13 +643,14 @@
     .summary-stat-value {
       font-size: 22px;
       font-weight: 700;
+      color: var(--text);
       margin-bottom: 2px;
     }
 
     .summary-stat-label {
       font-size: 12px;
       color: var(--text-muted);
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .list-stack {
@@ -651,6 +664,7 @@
       border-radius: var(--radius-md);
       padding: 15px 18px;
       background: var(--surface);
+      box-shadow: var(--shadow-sm);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -661,6 +675,7 @@
     .list-row-title {
       font-size: 14px;
       font-weight: 600;
+      color: var(--text-secondary);
       margin-bottom: 3px;
     }
 
@@ -675,9 +690,9 @@
       justify-content: space-between;
       gap: 12px;
       padding: 14px 16px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-md);
-      background: var(--surface-soft);
+      background: var(--surface);
       margin-bottom: 16px;
       flex-wrap: wrap;
     }
@@ -694,6 +709,7 @@
       border-radius: var(--radius-md);
       padding: 16px 18px;
       background: var(--surface);
+      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -710,13 +726,13 @@
     .review-question {
       font-size: 14px;
       font-weight: 600;
-      color: var(--text);
+      color: var(--text-secondary);
       margin-bottom: 4px;
     }
 
     .review-details {
       font-size: 13px;
-      color: var(--text-secondary);
+      color: var(--text-muted);
       display: flex;
       flex-wrap: wrap;
       gap: 14px;
@@ -727,8 +743,40 @@
       padding: 48px 20px;
       border: 1px dashed var(--border-strong);
       border-radius: var(--radius-md);
+      background: var(--surface);
       color: var(--text-muted);
       font-size: 14px;
+    }
+
+    .app-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 20px;
+    }
+
+    .footer-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: underline;
     }
 
     .toast-container {
@@ -748,7 +796,7 @@
       background: var(--accent);
       color: var(--accent-text);
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       box-shadow: var(--shadow-md);
     }
 
@@ -758,7 +806,7 @@
       }
 
       .main-container {
-        padding: 20px 14px 48px;
+        padding: 20px 14px 40px;
       }
 
       .session-box {
@@ -777,8 +825,8 @@
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
-          <div class="brand-mark">QA</div>
-          <div class="brand-title">Quiz Arena</div>
+          <div class="brand-mark" aria-hidden="true">IP</div>
+          <div class="brand-title">InsightPlay</div>
         </div>
 
         <div id="topbarAuthArea" class="topbar-right hidden">
@@ -801,7 +849,7 @@
     <main class="main-container">
       <!-- Login View -->
       <section id="loginView" class="login-view">
-        <div class="login-badge">Live Quiz Arena</div>
+        <div class="login-badge">InsightPlay Arena</div>
         <h1 class="login-title">Sign in to play</h1>
         <p class="login-subtitle">
           Answer timed questions, track unsolved items, and earn credits verified by review.
@@ -845,7 +893,7 @@
             <div class="section-header">
               <div>
                 <h2 class="section-title">Available Quizzes</h2>
-                <p class="section-desc">Each quiz is a 10-question session with 15 seconds per question.</p>
+                <p class="section-desc">Each quiz is a 10-question session with 30 seconds per question.</p>
               </div>
             </div>
             <div id="quizCardsGrid" class="quiz-grid"></div>
@@ -907,6 +955,17 @@
         </div>
       </section>
     </main>
+
+    <!-- Footer (Placeholder for About & Privacy Policy) -->
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <span>InsightPlay</span>
+        <div class="footer-links">
+          <button id="aboutPlaceholderBtn" class="footer-link" type="button">About</button>
+          <button id="privacyPlaceholderBtn" class="footer-link" type="button">Privacy Policy</button>
+        </div>
+      </div>
+    </footer>
   </div>
 
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
@@ -924,7 +983,7 @@
 
     const OWNER_UID = "GMbbDWXjw1PoXq8nYSCNhG2O9Wu1";
     const QUESTIONS_PER_SESSION = 10;
-    const SECONDS_PER_QUESTION = 15;
+    const SECONDS_PER_QUESTION = 30;
     const CREDIT_REWARD = 10;
 
     firebase.initializeApp(firebaseConfig);
@@ -984,6 +1043,8 @@
       creditAllBtn: document.getElementById("creditAllBtn"),
       unresolvedAllBtn: document.getElementById("unresolvedAllBtn"),
       adminSubmissionsList: document.getElementById("adminSubmissionsList"),
+      aboutPlaceholderBtn: document.getElementById("aboutPlaceholderBtn"),
+      privacyPlaceholderBtn: document.getElementById("privacyPlaceholderBtn"),
       toastContainer: document.getElementById("toastContainer")
     };
 
@@ -1306,6 +1367,10 @@
         ? Object.values(q.options)
         : [];
 
+      const optionTexts = options.map((opt) =>
+        typeof opt === "string" ? opt : opt.text || opt.label || String(opt)
+      );
+
       const letters = ["A", "B", "C", "D", "E", "F"];
       const modeLabel = s.mode === "unsolved" ? "Unsolved Retry" : s.title;
 
@@ -1330,16 +1395,16 @@
 
           <div class="question-text">${escapeHtml(q.question || q.text || "Untitled Question")}</div>
 
-          <div class="options-list">
-            ${options
-              .map((opt, idx) => {
-                const optText = typeof opt === "string" ? opt : opt.text || opt.label || String(opt);
+          <div class="options-list" role="group" aria-label="Answer options">
+            ${optionTexts
+              .map((optText, idx) => {
                 const isSelected = s.selectedOption === optText;
                 const disabled = s.submittedCurrent ? "disabled" : "";
                 return `
                   <button
                     class="option-btn ${isSelected ? "selected" : ""}"
-                    data-option="${escapeHtml(optText)}"
+                    data-opt-index="${idx}"
+                    aria-pressed="${isSelected ? "true" : "false"}"
                     type="button"
                     ${disabled}
                   >
@@ -1351,7 +1416,7 @@
               .join("")}
           </div>
 
-          <div id="sessionFeedback" class="feedback-banner hidden"></div>
+          <div id="sessionFeedback" class="feedback-banner hidden" role="status" aria-live="polite"></div>
 
           <div class="session-footer">
             <div class="list-row-meta">
@@ -1382,15 +1447,29 @@
         finishSession();
       });
 
-      el.quizSessionView.querySelectorAll(".option-btn").forEach((btn) => {
+      const optionBtns = Array.from(el.quizSessionView.querySelectorAll(".option-btn"));
+      const submitBtn = document.getElementById("submitAnswerBtn");
+
+      optionBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
           if (s.submittedCurrent) return;
-          s.selectedOption = btn.getAttribute("data-option");
-          renderSessionQuestion();
+          const idx = Number(btn.getAttribute("data-opt-index"));
+          const chosen = optionTexts[idx];
+          if (chosen === undefined) return;
+
+          s.selectedOption = chosen;
+          optionBtns.forEach((otherBtn) => {
+            const isMatch = otherBtn === btn;
+            otherBtn.classList.toggle("selected", isMatch);
+            otherBtn.setAttribute("aria-pressed", isMatch ? "true" : "false");
+          });
+
+          if (submitBtn) {
+            submitBtn.disabled = false;
+          }
         });
       });
 
-      const submitBtn = document.getElementById("submitAnswerBtn");
       if (submitBtn) {
         submitBtn.addEventListener("click", () => {
           handleSubmitAnswer(q);
@@ -1452,7 +1531,10 @@
         const submitBtn = document.getElementById("submitAnswerBtn");
         const nextBtn = document.getElementById("nextQuestionBtn");
         if (submitBtn) submitBtn.classList.add("hidden");
-        if (nextBtn) nextBtn.classList.remove("hidden");
+        if (nextBtn) {
+          nextBtn.classList.remove("hidden");
+          nextBtn.focus();
+        }
 
         el.quizSessionView.querySelectorAll(".option-btn").forEach((b) => {
           b.disabled = true;
@@ -1908,6 +1990,14 @@
     el.smartAutoReviewBtn.addEventListener("click", runSmartAutoReview);
     el.creditAllBtn.addEventListener("click", runBulkCreditAll);
     el.unresolvedAllBtn.addEventListener("click", runBulkUnresolvedAll);
+
+    el.aboutPlaceholderBtn.addEventListener("click", () => {
+      showToast("About page content will be added soon.");
+    });
+
+    el.privacyPlaceholderBtn.addEventListener("click", () => {
+      showToast("Privacy Policy content will be added soon.");
+    });
 
     auth.onAuthStateChanged((user) => {
       clearTimer();
