@@ -15,35 +15,35 @@
 
   <style>
     :root {
-      --bg: #f0fdf4;
+      --bg: #f4f7fb;
       --surface: #ffffff;
-      --surface-soft: #ecfdf5;
-      --surface-muted: #d1fae5;
-      --border: #bbf7d0;
-      --border-strong: #86efac;
-      --text: #064e3b;
-      --text-secondary: #1f2937;
-      --text-muted: #374151;
-      --accent: #047857;
-      --accent-hover: #065f46;
+      --surface-soft: #eef5f8;
+      --surface-muted: #dceaf0;
+      --border: #d7e2ea;
+      --border-strong: #a9bfcc;
+      --text: #142b3a;
+      --text-secondary: #243746;
+      --text-muted: #526574;
+      --accent: #087e8b;
+      --accent-hover: #06636e;
       --accent-text: #ffffff;
-      --success-bg: #dcfce7;
-      --success-border: #86efac;
-      --success-text: #14532d;
-      --warning-bg: #fef3c7;
-      --warning-border: #fcd34d;
-      --warning-text: #78350f;
-      --danger-bg: #fee2e2;
-      --danger-border: #fca5a5;
-      --danger-text: #7f1d1d;
-      --info-bg: #e0f2fe;
-      --info-border: #7dd3fc;
-      --info-text: #0c4a6e;
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --shadow-sm: 0 1px 3px rgba(6, 78, 59, 0.06);
-      --shadow-md: 0 6px 20px rgba(6, 78, 59, 0.08);
+      --success-bg: #e6f5ee;
+      --success-border: #9acdb3;
+      --success-text: #155b3b;
+      --warning-bg: #fff5df;
+      --warning-border: #e9c979;
+      --warning-text: #714d08;
+      --danger-bg: #fff0ef;
+      --danger-border: #e5aaa6;
+      --danger-text: #852d29;
+      --info-bg: #eaf3fb;
+      --info-border: #a9c8e2;
+      --info-text: #214e70;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 2px 8px rgba(20, 43, 58, 0.05);
+      --shadow-md: 0 10px 28px rgba(20, 43, 58, 0.09);
     }
 
     * {
@@ -68,6 +68,44 @@
       background: none;
       color: inherit;
       touch-action: manipulation;
+      min-height: 42px;
+    }
+
+    .skip-link {
+      position: fixed;
+      z-index: 1000;
+      top: 8px;
+      left: 8px;
+      transform: translateY(-150%);
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--text);
+      color: #fff;
+      font-weight: 700;
+    }
+    .skip-link:focus { transform: translateY(0); }
+    .sr-only {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+    :focus-visible {
+      outline: 3px solid #e09b2d !important;
+      outline-offset: 3px !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
 
     button:disabled {
@@ -969,6 +1007,33 @@
       box-shadow: var(--shadow-md);
     }
 
+    /* Final responsive and accessible polish */
+    .topbar { background: rgba(255,255,255,.97); border-bottom-color: var(--border); }
+    .brand-mark { border-radius: 11px; box-shadow: 0 4px 10px rgba(8,126,139,.18); }
+    .login-view, .session-box { border-color: var(--border); box-shadow: var(--shadow-md); }
+    .quiz-card, .review-card, .list-row, .admin-toolbar { border-color: var(--border); }
+    .btn-primary, .btn-success, .btn-danger-solid { min-height: 44px; }
+    .btn-ghost, .btn-secondary, .btn-sm, .nav-tab { min-height: 42px; }
+    .option-btn { min-height: 56px; line-height: 1.45; }
+    .nav-tab[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
+    .timer-pill { min-width: 76px; justify-content: center; }
+    .toast-container { left: 16px; right: 16px; max-width: 520px; margin-left: auto; }
+    .toast { line-height: 1.5; }
+    .modal-dialog { max-height: min(88vh, 760px); }
+    .section-desc, .list-row-meta, .quiz-sub { line-height: 1.6; }
+    @media (max-width: 640px) {
+      .topbar-inner { align-items: flex-start; }
+      .topbar-right { width: 100%; }
+      #topbarAuthArea { width: 100%; justify-content: flex-start; }
+      .quiz-grid { grid-template-columns: minmax(0, 1fr); }
+      .admin-actions { width: 100%; }
+      .admin-actions button { flex: 1 1 100%; }
+      .session-footer > div:last-child { width: 100%; }
+      .session-footer #nextQuestionBtn { width: 100%; }
+      .option-btn { text-align: left; }
+      .toast-container { bottom: 12px; }
+    }
+
     @media (max-width: 640px) {
       .topbar-inner {
         padding: 12px 14px;
@@ -993,6 +1058,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
   <div class="app-shell">
     <!-- Top Navigation Bar -->
     <header class="topbar">
@@ -1003,29 +1069,29 @@
         </div>
 
         <div class="topbar-right">
-          <button id="topAboutBtn" class="btn-ghost btn-sm" type="button">About</button>
-          <button id="topPrivacyBtn" class="btn-ghost btn-sm" type="button">Privacy Policy</button>
+          <button id="topAboutBtn" class="btn-ghost btn-sm" type="button" aria-label="Read about InsightPlay" title="Read about InsightPlay">About</button>
+          <button id="topPrivacyBtn" class="btn-ghost btn-sm" type="button" aria-label="Read the privacy policy" title="Read the privacy policy">Privacy Policy</button>
 
           <div id="topbarAuthArea" class="topbar-right hidden">
-            <div id="creditsBadge" class="credits-pill">
+            <div id="creditsBadge" class="credits-pill" role="status" aria-label="Your available credits">
               <span class="label">Credits</span>
               <span id="creditsValue">0</span>
             </div>
 
             <div class="user-chip">
-              <div id="userAvatar" class="user-avatar">U</div>
+              <div id="userAvatar" class="user-avatar" aria-hidden="true">U</div>
               <span id="userName" class="user-name">Player</span>
             </div>
 
-            <button id="deleteMyDataBtn" class="btn-danger-outline btn-sm" type="button">Delete My Data</button>
-            <button id="signOutBtn" class="btn-ghost btn-sm" type="button">Sign out</button>
+            <button id="deleteMyDataBtn" class="btn-danger-outline btn-sm" type="button" aria-label="Permanently delete all of your InsightPlay data" title="Permanently delete your quiz progress, credits and submissions">Delete My Data</button>
+            <button id="signOutBtn" class="btn-ghost btn-sm" type="button" aria-label="Sign out of InsightPlay" title="Sign out of your account">Sign out</button>
           </div>
         </div>
       </div>
     </header>
 
     <!-- Main Content -->
-    <main class="main-container">
+    <main id="mainContent" class="main-container" tabindex="-1">
       <!-- Login View -->
       <section id="loginView" class="login-view">
         <div class="login-badge">InsightPlay Arena</div>
@@ -1033,7 +1099,7 @@
         <p class="login-subtitle">
           Practice timed 10-question quizzes, review unsolved items, and build verified knowledge credits.
         </p>
-        <button id="googleSignInBtn" class="google-btn" type="button">
+        <button id="googleSignInBtn" class="google-btn" type="button" aria-label="Continue to InsightPlay using your Google account" title="Sign in securely with Google">
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.72z"/>
             <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
@@ -1095,9 +1161,9 @@
           <div class="section-header">
             <div>
               <h2 class="section-title">Unsolved Questions</h2>
-              <p class="section-desc">Questions marked unsolved or timed out. Retry them in a focused session.</p>
+              <p class="section-desc">Questions marked unresolved after review. Retry them in a focused session.</p>
             </div>
-            <button id="startUnsolvedSessionBtn" class="btn-primary" type="button">
+            <button id="startUnsolvedSessionBtn" class="btn-primary" type="button" aria-label="Start a practice session with your unresolved questions" title="Retry questions in your Unsolved list">
               Start Unsolved Session
             </button>
           </div>
@@ -1122,7 +1188,7 @@
               <h2 class="section-title">Pending Submissions Review</h2>
               <p class="section-desc">Approve credits (+10 per question) or mark submissions as unresolved.</p>
             </div>
-            <button id="inactiveIndicatorBtn" class="btn-danger-outline btn-sm" type="button" aria-expanded="false">
+            <button id="inactiveIndicatorBtn" class="btn-danger-outline btn-sm" type="button" aria-expanded="false" aria-controls="inactiveUsersBox" aria-label="Show users inactive for 90 days or more">
               Inactive (90d+): <span id="inactiveCountBadge">0</span>
             </button>
           </div>
@@ -1130,7 +1196,7 @@
           <div id="inactiveUsersBox" class="inactive-drawer hidden" aria-label="Inactive users 90 days or older">
             <div class="inactive-drawer-header">
               <div class="inactive-drawer-title">Inactive Users (90+ Days Without Login/Activity)</div>
-              <button id="closeInactiveBoxBtn" class="btn-ghost btn-sm" type="button">Close Box</button>
+              <button id="closeInactiveBoxBtn" class="btn-ghost btn-sm" type="button" aria-label="Close the inactive users panel">Close Box</button>
             </div>
             <div id="inactiveUsersList" class="list-stack"></div>
           </div>
@@ -1138,13 +1204,13 @@
           <div class="admin-toolbar">
             <div class="list-row-meta" id="adminSummaryText">0 pending submissions</div>
             <div class="admin-actions">
-              <button id="smartAutoReviewBtn" class="btn-primary btn-sm" type="button">
+              <button id="smartAutoReviewBtn" class="btn-primary btn-sm" type="button" aria-label="Automatically review pending answers using the answer key" title="Correct answers receive credits; wrong answers become unresolved; missing keys stay pending">
                 Smart Auto-Review
               </button>
-              <button id="creditAllBtn" class="btn-success btn-sm" type="button">
+              <button id="creditAllBtn" class="btn-success btn-sm" type="button" aria-label="Credit only pending submissions that match the answer key" title="Only verified correct answers will be credited">
                 Credit for all
               </button>
-              <button id="unresolvedAllBtn" class="btn-danger-outline btn-sm" type="button">
+              <button id="unresolvedAllBtn" class="btn-danger-outline btn-sm" type="button" aria-label="Mark only pending submissions that do not match the answer key as unresolved" title="Only verified wrong answers will be marked unresolved">
                 Unresolved for all
               </button>
             </div>
@@ -1190,12 +1256,12 @@
         <div class="modal-controls">
           <button id="switchModalDocBtn" class="btn-secondary btn-sm" type="button">Privacy Policy</button>
           <button id="toggleModalLangBtn" class="btn-primary btn-sm" type="button">اردو میں پڑھیں</button>
-          <button id="closeInfoModalBtn" class="btn-ghost btn-sm" type="button">Close</button>
+          <button id="closeInfoModalBtn" class="btn-ghost btn-sm" type="button" aria-label="Close information dialog">Close</button>
         </div>
       </div>
-      <div id="infoModalBody" class="modal-body"></div>
+      <div id="infoModalBody" class="modal-body" tabindex="0"></div>
       <div class="modal-footer">
-        <button id="closeInfoModalFooterBtn" class="btn-secondary btn-sm" type="button">Close</button>
+        <button id="closeInfoModalFooterBtn" class="btn-secondary btn-sm" type="button" aria-label="Close information dialog">Close</button>
       </div>
     </div>
   </div>
@@ -1205,24 +1271,24 @@
     <div class="modal-dialog small">
       <div class="modal-header">
         <h2 id="deleteModalTitle" class="modal-title">Delete My Data</h2>
-        <button id="closeDeleteModalXBtn" class="btn-ghost btn-sm" type="button">Close</button>
+        <button id="closeDeleteModalXBtn" class="btn-ghost btn-sm" type="button" aria-label="Close delete data confirmation">Close</button>
       </div>
       <div class="modal-body">
         <p>
-          Are you sure you want to permanently delete your InsightPlay quiz progress, credits, and unsolved items?
+          This permanently deletes your quiz progress, credits, profile/presence record and all submissions. You will be signed out after deletion. This action cannot be undone.
         </p>
         <p>
-          <strong>کیا آپ واقعی اپنا تمام کوئز ریکارڈ اور کریڈٹس مستقل طور پر حذف کرنا چاہتے ہیں؟</strong>
+          <strong>کیا آپ اپنا کوئز ریکارڈ، کریڈٹس، پروفائل اور جمع کرائے گئے تمام جوابات مستقل طور پر حذف کرنا چاہتے ہیں؟ اس کے بعد آپ سائن آؤٹ ہو جائیں گے۔ یہ عمل واپس نہیں ہو سکتا۔</strong>
         </p>
       </div>
       <div class="modal-footer">
-        <button id="cancelDeleteMyDataBtn" class="btn-secondary btn-sm" type="button">Cancel</button>
-        <button id="confirmDeleteMyDataBtn" class="btn-danger-solid btn-sm" type="button">Yes, Delete My Data</button>
+        <button id="cancelDeleteMyDataBtn" class="btn-secondary btn-sm" type="button" aria-label="Cancel data deletion">Cancel</button>
+        <button id="confirmDeleteMyDataBtn" class="btn-danger-solid btn-sm" type="button" aria-label="Confirm permanent deletion of all your InsightPlay data">Yes, Delete My Data</button>
       </div>
     </div>
   </div>
 
-  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+  <div id="toastContainer" class="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script>
     const firebaseConfig = {
@@ -1269,6 +1335,7 @@
       session: null,
       timerId: null,
       heartbeatId: null,
+      dataDeletedThisSession: false,
       dbListeners: []
     };
 
@@ -1346,11 +1413,11 @@
             <ul>
               <li><strong>Focused 10-Question Sessions:</strong> Every category session delivers up to 10 curated questions so learners can practice in concise, distraction-free rounds.</li>
               <li><strong>30-Second Timer &amp; Instant Auto-Submit:</strong> Each question provides a 30-second countdown. As soon as you select an option, the timer stops immediately and your response is automatically submitted for review, followed by a clear <em>Next Question</em> control.</li>
-              <li><strong>Verified Credits &amp; Unsolved Practice Queue:</strong> Approved answers earn verified knowledge credits (+10 per question), while missed or timed-out questions are automatically saved in your <em>Unsolved</em> queue so you can revisit and master them later.</li>
+              <li><strong>Verified Credits &amp; Practice Queue:</strong> Correct answers earn verified knowledge credits (+10 per question) after review. Wrong answers are placed in your <em>Unsolved</em> queue. If the timer expires without an answer, the question stays in <em>New</em> so you can try it again later.</li>
             </ul>
 
             <h3>Accessibility &amp; Clean User Experience</h3>
-            <p>InsightPlay is engineered with a calm Mint Green interface, high-contrast typography, semantic landmarks, and screen-reader (TalkBack) friendly controls so every learner can navigate comfortably on mobile and desktop browsers.</p>
+            <p>InsightPlay uses a calm, high-contrast interface, clear button names, semantic landmarks, keyboard-visible focus, and screen-reader (TalkBack) friendly status announcements. Controls are designed for comfortable use on mobile and desktop browsers.</p>
 
             <h3>Contact &amp; Support</h3>
             <p>Have feedback, question suggestions, or need support? Contact our team at <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>
@@ -1368,11 +1435,11 @@
             <ul>
               <li><strong>10 سوالات کا مختصر سیشن:</strong> ہر کیٹیگری میں زیادہ سے زیادہ 10 منتخب سوالات دیے جاتے ہیں تاکہ آپ پوری توجہ کے ساتھ مشق کر سکیں۔</li>
               <li><strong>30 سیکنڈ ٹائمر اور فوری آٹو سبمٹ:</strong> ہر سوال کے لیے 30 سیکنڈ کا وقت مقرر ہے۔ آپشن منتخب کرتے ہی ٹائمر فوراً رک جاتا ہے اور آپ کا جواب خود بخود ریویو کے لیے جمع ہو جاتا ہے، جس کے بعد <em>Next Question</em> بٹن ظاہر ہوتا ہے۔</li>
-              <li><strong>تصدیق شدہ کریڈٹس اور Unsolved مشق:</strong> ریویو کے بعد درست قرار پانے والے سوالات پر کریڈٹس (+10 فی سوال) ملتے ہیں، جبکہ غیر حل شدہ یا وقت ختم ہونے والے سوالات <em>Unsolved</em> فہرست میں محفوظ ہو جاتے ہیں تاکہ آپ بعد میں دوبارہ ان کی تیاری کر سکیں۔</li>
+              <li><strong>تصدیق شدہ کریڈٹس اور مشق:</strong> ریویو کے بعد درست جواب پر (+10) کریڈٹس ملتے ہیں، غلط جواب <em>Unsolved</em> فہرست میں جاتا ہے، جبکہ وقت ختم ہونے پر جواب نہ دینے والا سوال <em>New</em> میں ہی رہتا ہے تاکہ آپ اسے دوبارہ حل کر سکیں۔</li>
             </ul>
 
             <h3>آسان رسائی اور صاف انٹرفیس</h3>
-            <p>InsightPlay کو پرسکون منٹ گرین رنگ، واضح تحریر، اور اسکرین ریڈر / ٹاک بیک (TalkBack) کے موافق ترتیب کے ساتھ بنایا گیا ہے تاکہ موبائل اور کمپیوٹر دونوں پر پڑھنے اور استعمال کرنے میں آسانی رہے۔</p>
+            <p>InsightPlay میں واضح بٹن نام، مناسب رنگوں کا تضاد، کی بورڈ فوکس، اور اسکرین ریڈر / ٹاک بیک (TalkBack) کے لیے اسٹیٹس اعلانات شامل ہیں تاکہ موبائل اور کمپیوٹر دونوں پر استعمال آسان ہو۔</p>
 
             <h3>رابطہ اور معاونت</h3>
             <p>کسی بھی مشورے، سوال یا رہنمائی کے لیے ہم سے <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> پر رابطہ کریں۔</p>
@@ -1400,7 +1467,7 @@
             <p>InsightPlay uses Google Firebase for authentication and database hosting. In the future, this website may display advertisements served by Google AdSense, which uses cookies or device identifiers in accordance with Google's advertising policies to show relevant ads.</p>
 
             <h3>4. User Control &amp; "Delete My Data"</h3>
-            <p>You remain in full control of your data. You may sign out at any time or click the <strong>Delete My Data</strong> button in the top bar (with confirmation) to permanently erase your stored quiz progress, credits, and unsolved records from our database.</p>
+            <p>You remain in full control of your data. With confirmation, <strong>Delete My Data</strong> removes your quiz progress, credits, profile/presence record, and all of your quiz submissions from our database, then signs you out.</p>
 
             <h3>5. 90-Day (3-Month) Inactivity Retention Policy</h3>
             <p>To keep user records clean and minimize data storage, accounts that remain inactive (no login or quiz session activity) for <strong>90 days (3 months)</strong> or longer are flagged as inactive and their stored quiz data may be permanently deleted by the administrator.</p>
@@ -1429,7 +1496,7 @@
             <p>InsightPlay لاگ ان اور ڈیٹا بیس کے لیے Google Firebase استعمال کرتا ہے۔ مستقبل میں اس ویب سائٹ پر Google AdSense کے اشتہارات دکھائے جا سکتے ہیں جو گوگل کی پالیسیوں کے مطابق کوکیز استعمال کر سکتے ہیں۔</p>
 
             <h3>4. یوزر کا اختیار اور Delete My Data</h3>
-            <p>آپ کو اپنے ڈیٹا پر مکمل اختیار حاصل ہے۔ آپ کسی بھی وقت سائن آؤٹ کر سکتے ہیں یا اوپر موجود <strong>Delete My Data</strong> بٹن پر کلک کر کے تصدیق کے بعد اپنا تمام کوئز ریکارڈ، کریڈٹس اور غیر حل شدہ سوالات مستقل طور پر حذف کر سکتے ہیں۔</p>
+            <p>آپ کو اپنے ڈیٹا پر مکمل اختیار حاصل ہے۔ تصدیق کے بعد <strong>Delete My Data</strong> آپ کی کوئز پیش رفت، کریڈٹس، پروفائل/حاضری ریکارڈ اور تمام جمع کرائے گئے جوابات حذف کرتا ہے، پھر آپ کو سائن آؤٹ کر دیتا ہے۔</p>
 
             <h3>5. تین ماہ (90 دن) کی غیر فعال (Inactive) ڈیٹا پالیسی</h3>
             <p>ڈیٹا بیس کو صاف اور محفوظ رکھنے کے لیے اگر کوئی صارف مسلسل <strong>3 ماہ (90 دن)</strong> تک لاگ ان یا کوئز میں سرگرم نہ رہے تو اس کا اکاؤنٹ غیر فعال شمار کیا جائے گا اور ایڈمن کی جانب سے اس کا پرانا کوئز ڈیٹا حذف کیا جا سکتا ہے۔</p>
@@ -1441,7 +1508,10 @@
       }
     };
 
+    let lastDialogTrigger = null;
+
     function openInfoModal(docType = "about", lang = state.modalLang) {
+      lastDialogTrigger = document.activeElement;
       state.modalDoc = docType;
       state.modalLang = lang;
       renderInfoModal();
@@ -1451,6 +1521,7 @@
 
     function closeInfoModal() {
       el.infoModalBackdrop.classList.remove("open");
+      if (lastDialogTrigger && typeof lastDialogTrigger.focus === "function") lastDialogTrigger.focus();
     }
 
     function renderInfoModal() {
@@ -1537,7 +1608,7 @@
     }
 
     async function touchUserPresence(user, statusText = "online") {
-      if (!user) return;
+      if (!user || (state.dataDeletedThisSession && state.user && user.uid === state.user.uid)) return;
       try {
         await db.ref(`userData/${user.uid}/profile`).update({
           uid: user.uid,
@@ -1681,6 +1752,10 @@
       el.tabCreditedBtn.classList.toggle("active", tabName === "credited");
       el.tabAdminBtn.classList.toggle("active", tabName === "admin");
       el.tabUsersBtn.classList.toggle("active", tabName === "users");
+      [el.tabNewBtn, el.tabUnsolvedBtn, el.tabCreditedBtn, el.tabAdminBtn, el.tabUsersBtn].forEach((btn) => {
+        if (btn.dataset.tab === tabName) btn.setAttribute("aria-current", "page");
+        else btn.removeAttribute("aria-current");
+      });
 
       el.tabNewPanel.classList.toggle("hidden", tabName !== "new");
       el.tabUnsolvedPanel.classList.toggle("hidden", tabName !== "unsolved");
@@ -1773,7 +1848,7 @@
                   type="button"
                   ${disabledAttr}
                 >
-                  Start Quiz
+                  Start ${escapeHtml(quiz.title)} Quiz
                 </button>
               </div>
             </div>
@@ -1805,6 +1880,8 @@
         index: 0,
         selectedOption: null,
         submittedCurrent: false,
+        submissionRefKey: null,
+        submissionQuestionId: null,
         answeredCount: 0,
         sentForReviewCount: 0,
         fromUnsolvedCount: 0,
@@ -1822,11 +1899,11 @@
       startQuestionTimer();
     }
 
-    function startQuestionTimer() {
+    function startQuestionTimer(resetTime = true) {
       clearTimer();
       if (!state.session || state.session.finished) return;
 
-      state.session.timeLeft = SECONDS_PER_QUESTION;
+      if (resetTime) state.session.timeLeft = SECONDS_PER_QUESTION;
       updateTimerUI();
 
       state.timerId = setInterval(() => {
@@ -1853,7 +1930,12 @@
       if (!timerEl || !state.session) return;
       const t = Math.max(0, state.session.timeLeft);
       timerEl.textContent = `${t}s`;
+      timerEl.setAttribute("aria-label", `Time remaining ${t} seconds`);
       timerEl.classList.toggle("urgent", t <= 5);
+      const announcement = document.getElementById("timerAnnouncement");
+      if (announcement && [10, 5, 3, 2, 1].includes(t)) {
+        announcement.textContent = t === 1 ? "One second remaining." : `${t} seconds remaining.`;
+      }
     }
 
     function renderSessionQuestion() {
@@ -1889,16 +1971,16 @@
               </span>
             </div>
             <div style="display: flex; align-items: center; gap: 10px;">
-              <div id="sessionTimerPill" class="timer-pill ${s.timeLeft <= 5 ? "urgent" : ""}">
+              <div id="sessionTimerPill" class="timer-pill ${s.timeLeft <= 5 ? "urgent" : ""}" role="timer" aria-label="Time remaining ${s.timeLeft} seconds" aria-live="off">
                 ${s.timeLeft}s
               </div>
-              <button id="endSessionEarlyBtn" class="btn-ghost btn-sm" type="button">
+              <button id="endSessionEarlyBtn" class="btn-ghost btn-sm" type="button" aria-label="End this quiz session and view its summary" title="End the current session">
                 End Session
               </button>
             </div>
           </div>
 
-          <div class="question-text">${escapeHtml(q.question || q.text || "Untitled Question")}</div>
+          <h2 id="currentQuestionText" class="question-text" tabindex="-1">${escapeHtml(q.question || q.text || "Untitled Question")}</h2>
 
           <div class="options-list" role="group" aria-label="Answer options">
             ${optionTexts
@@ -1910,6 +1992,7 @@
                     class="option-btn ${isSelected ? "selected" : ""}"
                     data-opt-index="${idx}"
                     aria-pressed="${isSelected ? "true" : "false"}"
+                    aria-label="Option ${letters[idx] || idx + 1}: ${escapeHtml(optText)}${isSelected ? ', selected' : ''}"
                     type="button"
                     ${disabled}
                   >
@@ -1921,17 +2004,19 @@
               .join("")}
           </div>
 
-          <div id="sessionFeedback" class="feedback-banner hidden" role="status" aria-live="polite"></div>
+          <div id="sessionFeedback" class="feedback-banner hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+          <div id="timerAnnouncement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
           <div class="session-footer">
             <div class="list-row-meta">
-              ${s.mode === "unsolved" ? "Selecting an option auto-submits for review" : "Tap an option to stop timer and auto-submit"}
+              ${s.mode === "unsolved" ? "Choose an answer to submit it for review automatically." : "Choose one answer. It will be submitted automatically for review."}
             </div>
             <div style="display: flex; gap: 10px;">
               <button
                 id="nextQuestionBtn"
                 class="btn-primary ${s.submittedCurrent ? "" : "hidden"}"
                 type="button"
+                aria-label="Continue to the next question or finish this quiz session"
               >
                 ${s.index + 1 < s.questions.length ? "Next Question" : "Finish Session"}
               </button>
@@ -1939,6 +2024,9 @@
           </div>
         </div>
       `;
+
+      const questionHeading = document.getElementById("currentQuestionText");
+      if (questionHeading) questionHeading.focus();
 
       document.getElementById("endSessionEarlyBtn").addEventListener("click", () => {
         finishSession();
@@ -1976,22 +2064,20 @@
 
     async function handleSubmitAnswer(question) {
       const s = state.session;
-      if (!s || s.submittedCurrent || !s.selectedOption || !state.user) return;
+      if (!s || s.submittedCurrent || !s.selectedOption || !state.user || s.submissionInFlight) return;
 
       clearTimer();
       s.submittedCurrent = true;
-      s.answeredCount += 1;
-      s.sentForReviewCount += 1;
-      if (s.mode === "unsolved") {
-        s.fromUnsolvedCount += 1;
-      }
-
+      s.submissionInFlight = true;
       const uid = state.user.uid;
       const userName = state.user.displayName || state.user.email || "Player";
-      const subRef = db.ref("submissions").push();
-
+      if (!s.submissionRefKey || s.submissionQuestionId !== question.id) {
+        s.submissionRefKey = db.ref("submissions").push().key;
+        s.submissionQuestionId = question.id;
+      }
+      const subRef = db.ref(`submissions/${s.submissionRefKey}`);
       const submissionPayload = {
-        submissionId: subRef.key,
+        submissionId: s.submissionRefKey,
         uid,
         name: userName,
         questionId: question.id,
@@ -2004,21 +2090,32 @@
       };
 
       try {
-        await subRef.set(submissionPayload);
-        await db.ref(`userData/${uid}/pendingQuestions/${question.id}`).set(true);
-        await touchUserPresence(state.user, `playing (${s.title})`);
-
+        // One atomic multi-path update prevents a saved submission without its pending flag.
+        const atomicUpdates = {
+          [`submissions/${s.submissionRefKey}`]: submissionPayload,
+          [`userData/${uid}/pendingQuestions/${question.id}`]: true
+        };
         if (s.mode === "unsolved") {
-          await db.ref(`userData/${uid}/unresolvedQuestions/${question.id}`).remove();
+          atomicUpdates[`userData/${uid}/unresolvedQuestions/${question.id}`] = null;
         }
+        // Reusing the same key makes retries idempotent if Firebase committed before a connection error.
+        await db.ref().update(atomicUpdates);
 
+        if (!s.submissionCounted) {
+          s.answeredCount += 1;
+          s.sentForReviewCount += 1;
+          if (s.mode === "unsolved") s.fromUnsolvedCount += 1;
+          s.submissionCounted = true;
+        }
+        s.submissionInFlight = false;
         const fb = document.getElementById("sessionFeedback");
         if (fb) {
           fb.className = "feedback-banner feedback-info";
-          fb.textContent = "Timer stopped. Answer automatically submitted for review.";
+          fb.textContent = "Your answer has been submitted for review. Select Next Question to continue.";
           fb.classList.remove("hidden");
         }
-
+        // Presence is non-critical; it must never cause a saved submission to be retried.
+        touchUserPresence(state.user, `playing (${s.title})`).catch((err) => console.warn("Presence update skipped:", err));
         const nextBtn = document.getElementById("nextQuestionBtn");
         if (nextBtn) {
           nextBtn.classList.remove("hidden");
@@ -2026,10 +2123,19 @@
         }
       } catch (err) {
         console.error("Error submitting answer:", err);
-        showToast("Could not submit answer. Please try again.");
         s.submittedCurrent = false;
+        s.submissionInFlight = false;
+        const fb = document.getElementById("sessionFeedback");
+        if (fb) {
+          fb.className = "feedback-banner feedback-warning";
+          fb.textContent = "Submission could not be confirmed. Your selected answer is kept; select it again to retry safely.";
+          fb.classList.remove("hidden");
+        }
+        showToast("Submission not confirmed. Please retry the selected answer.");
         renderSessionQuestion();
-        startQuestionTimer();
+        // Keep the existing remaining time; if it has expired, permit a retry without creating another submission.
+        s.timeLeft = Math.max(s.timeLeft, 5);
+        startQuestionTimer(false);
       }
     }
 
@@ -2039,38 +2145,20 @@
 
       s.submittedCurrent = true;
       s.timedOutCount += 1;
-
-      const q = s.questions[s.index];
-      const uid = state.user.uid;
-
-      if (q && s.mode === "new") {
-        try {
-          await db.ref(`userData/${uid}/unresolvedQuestions/${q.id}`).set(true);
-          await touchUserPresence(state.user, `playing (${s.title})`);
-        } catch (err) {
-          console.error("Error recording timed-out question:", err);
-        }
-      }
-
       const fb = document.getElementById("sessionFeedback");
       if (fb) {
         fb.className = "feedback-banner feedback-warning";
-        fb.textContent =
-          s.mode === "new"
-            ? "Time is up. Moved to Unsolved."
-            : "Time is up for this question.";
+        fb.textContent = s.mode === "new"
+          ? "Time is up. No answer was submitted; this question remains in New and will be available again."
+          : "Time is up. This question remains in your Unsolved list for another attempt.";
         fb.classList.remove("hidden");
       }
-
       const nextBtn = document.getElementById("nextQuestionBtn");
       if (nextBtn) {
         nextBtn.classList.remove("hidden");
         nextBtn.focus();
       }
-
-      el.quizSessionView.querySelectorAll(".option-btn").forEach((b) => {
-        b.disabled = true;
-      });
+      el.quizSessionView.querySelectorAll(".option-btn").forEach((b) => { b.disabled = true; });
     }
 
     function advanceSession() {
@@ -2081,6 +2169,10 @@
         s.index += 1;
         s.selectedOption = null;
         s.submittedCurrent = false;
+        s.submissionRefKey = null;
+        s.submissionQuestionId = null;
+        s.submissionCounted = false;
+        s.submissionInFlight = false;
         s.timeLeft = SECONDS_PER_QUESTION;
         renderSessionQuestion();
         startQuestionTimer();
@@ -2109,7 +2201,7 @@
       el.quizSessionView.innerHTML = `
         <div class="session-box">
           <span class="badge badge-neutral">Session Summary</span>
-          <h2 class="section-title" style="margin-top: 10px;">Session Completed</h2>
+          <h2 id="sessionSummaryHeading" class="section-title" style="margin-top: 10px;" tabindex="-1">Session Completed</h2>
           <p class="section-desc">
             Overview of your activity in ${escapeHtml(s.title)}. Final credit or unsolved status is confirmed after review.
           </p>
@@ -2145,6 +2237,8 @@
         </div>
       `;
 
+      const summaryHeading = document.getElementById("sessionSummaryHeading");
+      if (summaryHeading) summaryHeading.focus();
       document.getElementById("backToQuizzesBtn").addEventListener("click", () => {
         state.session = null;
         renderNewTab();
@@ -2244,6 +2338,81 @@
       });
     }
 
+    function normalizeAnswerText(value) {
+      return String(value ?? "").trim().toLowerCase().replace(/\s+/g, " ").replace(/[.،,;:]+$/g, "");
+    }
+
+    function getSubmissionAnswerStatus(item) {
+      const raw = state.answerKeys ? state.answerKeys[item.questionId] : undefined;
+      if (raw === undefined || raw === null || String(raw).trim() === "") return "pending";
+      const question = getQuestionById(item.questionId);
+      let keyValue = raw;
+      if (raw && typeof raw === "object") {
+        keyValue = raw.answer ?? raw.correctAnswer ?? raw.option ?? raw.value ?? raw.key ?? "";
+      }
+      const key = normalizeAnswerText(keyValue);
+      if (!key) return "pending";
+      const chosen = normalizeAnswerText(item.chosenOption);
+      if (!chosen) return "pending";
+      if (key === chosen) return "correct";
+
+      if (question) {
+        const options = Array.isArray(question.options)
+          ? question.options
+          : question.options && typeof question.options === "object"
+          ? Object.values(question.options)
+          : [];
+        const optionTexts = options.map((opt) => normalizeAnswerText(
+          typeof opt === "string" ? opt : opt?.text ?? opt?.label ?? String(opt)
+        ));
+        const letters = ["a", "b", "c", "d", "e", "f"];
+        const keyLetter = key.replace(/^(option|answer)\s+/, "");
+        const letterIndex = letters.indexOf(keyLetter);
+        if (letterIndex >= 0 && optionTexts[letterIndex]) {
+          return chosen === optionTexts[letterIndex] ? "correct" : "wrong";
+        }
+        const prefixed = key.match(/^([a-f])\s*[).:-]\s*(.+)$/);
+        if (prefixed) {
+          return chosen === normalizeAnswerText(prefixed[2]) ? "correct" : "wrong";
+        }
+        if (optionTexts.includes(key)) return chosen === key ? "correct" : "wrong";
+      }
+      // If the key is a letter but the question/options are unavailable, do not guess.
+      if (/^(option|answer)?\s*[a-f]$/.test(key)) return "pending";
+      return "wrong";
+    }
+
+    async function reviewSubmission(item, requestedAction) {
+      const answerStatus = getSubmissionAnswerStatus(item);
+      if (answerStatus === "pending") return { status: "pending" };
+      if (requestedAction === "credit" && answerStatus !== "correct") return { status: answerStatus };
+      if (requestedAction === "unresolved" && answerStatus !== "wrong") return { status: answerStatus };
+      if (!item || !item.subId) throw new Error("Submission identifier is missing.");
+
+      // A short transaction lock prevents two admin tabs from reviewing the same submission at once.
+      const submissionRef = db.ref(`submissions/${item.subId}`);
+      const lock = await submissionRef.transaction((current) => {
+        if (!current || current.reviewed === true) return;
+        const lockAge = Date.now() - Number(current.reviewLockAt || 0);
+        if (current.reviewing === true && lockAge < 120000) return;
+        return { ...current, reviewing: true, reviewLockAt: Date.now() };
+      }, undefined, false);
+      if (!lock.committed) return { status: "already-reviewed" };
+
+      try {
+        if (requestedAction === "credit") {
+          await creditSubmission({ ...item, ...lock.snapshot.val() });
+          return { status: "credited" };
+        }
+        await markSubmissionUnresolved({ ...item, ...lock.snapshot.val() });
+        return { status: "unresolved" };
+      } catch (err) {
+        // Release the lock on failure so the item can be retried. Credit ledger transactions are idempotent.
+        await submissionRef.update({ reviewing: null, reviewLockAt: null }).catch(() => {});
+        throw err;
+      }
+    }
+
     function renderAdminTab() {
       if (!state.isOwner) return;
 
@@ -2267,10 +2436,15 @@
           const q = getQuestionById(item.questionId);
           const qText = item.questionText || (q ? q.question || q.text : "") || item.questionId;
           const keyVal = state.answerKeys ? state.answerKeys[item.questionId] : undefined;
-          const keyHint =
-            keyVal !== undefined && keyVal !== null && String(keyVal).trim() !== ""
-              ? `<span><strong>Key:</strong> ${escapeHtml(String(keyVal))}</span>`
-              : `<span><strong>Key:</strong> Not set</span>`;
+          const answerStatus = getSubmissionAnswerStatus(item);
+          const isBeingReviewed = item.reviewing === true;
+          const statusText = isBeingReviewed ? "Review in progress — please wait" : answerStatus === "correct" ? "Answer key match — eligible for credit"
+            : answerStatus === "wrong" ? "Answer key mismatch — eligible for Unresolved"
+            : "Answer key missing or unavailable — stays Pending";
+          const statusClass = isBeingReviewed ? "badge-info" : answerStatus === "correct" ? "badge-success" : answerStatus === "wrong" ? "badge-danger" : "badge-warning";
+          const keyHint = keyVal !== undefined && keyVal !== null && String(keyVal).trim() !== ""
+            ? `<span><strong>Answer key:</strong> ${escapeHtml(typeof keyVal === "object" ? JSON.stringify(keyVal) : String(keyVal))}</span>`
+            : `<span><strong>Answer key:</strong> Not set</span>`;
 
           return `
             <div class="review-card" data-sub-id="${escapeHtml(item.subId)}">
@@ -2281,14 +2455,15 @@
                     <span><strong>Player:</strong> ${escapeHtml(item.name || item.uid || "Unknown")}</span>
                     <span><strong>Chosen:</strong> ${escapeHtml(item.chosenOption || "—")}</span>
                     ${keyHint}
+                    <span class="badge ${statusClass}" role="status">${statusText}</span>
                   </div>
                 </div>
                 <div class="admin-actions">
-                  <button class="btn-success btn-sm approve-one-btn" data-sub-id="${escapeHtml(item.subId)}" type="button">
-                    Credit (+${CREDIT_REWARD})
+                  <button class="btn-success btn-sm approve-one-btn" data-sub-id="${escapeHtml(item.subId)}" type="button" aria-label="Credit this submission only if its answer matches the answer key" title="Credit only a verified correct answer" ${answerStatus !== "correct" || isBeingReviewed ? "disabled" : ""}>
+                    Approve correct answer (+${CREDIT_REWARD})
                   </button>
-                  <button class="btn-danger-outline btn-sm reject-one-btn" data-sub-id="${escapeHtml(item.subId)}" type="button">
-                    Unresolved
+                  <button class="btn-danger-outline btn-sm reject-one-btn" data-sub-id="${escapeHtml(item.subId)}" type="button" aria-label="Mark this submission unresolved only if its answer is wrong" title="Mark only a verified wrong answer unresolved" ${answerStatus !== "wrong" || isBeingReviewed ? "disabled" : ""}>
+                    Mark wrong answer Unresolved
                   </button>
                 </div>
               </div>
@@ -2302,8 +2477,13 @@
           const subId = btn.getAttribute("data-sub-id");
           const item = pending.find((p) => p.subId === subId);
           if (item) {
-            await creditSubmission(item);
-            showToast("Submission credited.");
+            try {
+              const result = await reviewSubmission(item, "credit");
+              showToast(result.status === "credited" ? "Correct answer credited." : result.status === "pending" ? "No answer key available; submission remains pending." : result.status === "already-reviewed" ? "This submission is already being reviewed or has been reviewed." : "This answer does not match the key and cannot be credited.");
+            } catch (err) {
+              console.error("Individual credit failed:", err);
+              showToast("Could not credit this submission. It remains available for review.");
+            }
           }
         });
       });
@@ -2313,8 +2493,13 @@
           const subId = btn.getAttribute("data-sub-id");
           const item = pending.find((p) => p.subId === subId);
           if (item) {
-            await markSubmissionUnresolved(item);
-            showToast("Marked as unsolved.");
+            try {
+              const result = await reviewSubmission(item, "unresolved");
+              showToast(result.status === "unresolved" ? "Wrong answer marked Unresolved." : result.status === "pending" ? "No answer key available; submission remains pending." : result.status === "already-reviewed" ? "This submission is already being reviewed or has been reviewed." : "This answer is correct and cannot be marked Unresolved.");
+            } catch (err) {
+              console.error("Individual unresolved review failed:", err);
+              showToast("Could not update this submission. It remains available for review.");
+            }
           }
         });
       });
@@ -2350,8 +2535,8 @@
               </div>
               <div class="admin-actions">
                 ${statusBadge}
-                <button class="btn-danger-outline btn-sm delete-user-from-tab-btn" data-uid="${escapeHtml(u.uid)}" data-name="${escapeHtml(u.name)}" type="button">
-                  Delete
+                <button class="btn-danger-outline btn-sm delete-user-from-tab-btn" data-uid="${escapeHtml(u.uid)}" data-name="${escapeHtml(u.name)}" type="button" aria-label="Delete all InsightPlay records for ${escapeHtml(u.name)}" title="Permanently delete this user's profile, credits and submissions">
+                  Delete user data
                 </button>
               </div>
             </div>
@@ -2387,7 +2572,7 @@
         });
 
         await db.ref().update(updates);
-        showToast(`Deleted data for ${displayName}.`);
+        showToast(`Deleted profile, credits and ${Object.keys(updates).filter((path) => path.startsWith("submissions/")).length} submission(s) for ${displayName}.`);
       } catch (err) {
         console.error("Failed to delete user record:", err);
         showToast("Could not delete user data.");
@@ -2395,37 +2580,48 @@
     }
 
     async function creditSubmission(item) {
-      if (!state.isOwner || !item || !item.uid || !item.questionId) return;
-
+      if (!state.isOwner || !item || !item.uid || !item.questionId || !item.subId) return;
+      if (getSubmissionAnswerStatus(item) !== "correct") throw new Error("Answer key validation failed: only correct answers can be credited.");
       const { subId, uid, questionId } = item;
+      const dataRef = db.ref(`userData/${uid}`);
       const creditSnap = await db.ref(`userCredits/${uid}`).once("value");
-      const currentCredits = Number(creditSnap.val() || 0);
-
-      const creditedFlagSnap = await db.ref(`userData/${uid}/creditedQuestions/${questionId}`).once("value");
-      const alreadyCredited = Boolean(creditedFlagSnap.val());
-
+      const legacyCredits = Number(creditSnap.val() || 0);
+      const transaction = await dataRef.transaction((current) => {
+        const data = current && typeof current === "object" ? current : {};
+        const credited = data.creditedQuestions && typeof data.creditedQuestions === "object" ? data.creditedQuestions : {};
+        const alreadyCredited = Boolean(credited[questionId]);
+        const currentTotal = data.creditTotal !== undefined && data.creditTotal !== null && Number.isFinite(Number(data.creditTotal))
+          ? Number(data.creditTotal) : legacyCredits;
+        return {
+          ...data,
+          creditedQuestions: alreadyCredited ? credited : { ...credited, [questionId]: true },
+          solvedQuestions: { ...(data.solvedQuestions || {}), [questionId]: true },
+          unresolvedQuestions: Object.fromEntries(Object.entries(data.unresolvedQuestions || {}).filter(([key]) => key !== questionId)),
+          pendingQuestions: Object.fromEntries(Object.entries(data.pendingQuestions || {}).filter(([key]) => key !== questionId)),
+          creditTotal: alreadyCredited ? currentTotal : currentTotal + CREDIT_REWARD
+        };
+      }, undefined, false);
+      if (!transaction.committed) throw new Error("Credit transaction was not committed.");
+      const finalTotal = Number(transaction.snapshot.val()?.creditTotal ?? legacyCredits);
       const updates = {};
       updates[`submissions/${subId}/reviewed`] = true;
       updates[`submissions/${subId}/status`] = "credited";
-      updates[`userData/${uid}/pendingQuestions/${questionId}`] = null;
-      updates[`userData/${uid}/unresolvedQuestions/${questionId}`] = null;
-      updates[`userData/${uid}/creditedQuestions/${questionId}`] = true;
-      updates[`userData/${uid}/solvedQuestions/${questionId}`] = true;
-
-      if (!alreadyCredited) {
-        updates[`userCredits/${uid}`] = currentCredits + CREDIT_REWARD;
-      }
-
+      updates[`submissions/${subId}/reviewing`] = null;
+      updates[`submissions/${subId}/reviewLockAt`] = null;
+      updates[`userCredits/${uid}`] = finalTotal;
       await db.ref().update(updates);
     }
 
     async function markSubmissionUnresolved(item) {
-      if (!state.isOwner || !item || !item.uid || !item.questionId) return;
+      if (!state.isOwner || !item || !item.uid || !item.questionId || !item.subId) return;
+      if (getSubmissionAnswerStatus(item) !== "wrong") throw new Error("Answer key validation failed: only wrong answers can be marked unresolved.");
 
       const { subId, uid, questionId } = item;
       const updates = {};
       updates[`submissions/${subId}/reviewed`] = true;
       updates[`submissions/${subId}/status`] = "unresolved";
+      updates[`submissions/${subId}/reviewing`] = null;
+      updates[`submissions/${subId}/reviewLockAt`] = null;
       updates[`userData/${uid}/pendingQuestions/${questionId}`] = null;
       updates[`userData/${uid}/unresolvedQuestions/${questionId}`] = true;
 
@@ -2436,55 +2632,53 @@
       if (!state.isOwner) return;
       const pending = getPendingSubmissions();
       if (pending.length === 0) return;
-
-      let creditedCount = 0;
-      let unsolvedCount = 0;
-      let pendingCount = 0;
-
+      let creditedCount = 0, unsolvedCount = 0, pendingCount = 0, failedCount = 0;
       for (const item of pending) {
-        const rawKey = state.answerKeys ? state.answerKeys[item.questionId] : undefined;
-        if (rawKey === undefined || rawKey === null || String(rawKey).trim() === "") {
-          pendingCount += 1;
-          continue;
-        }
-
-        const normalizedChosen = String(item.chosenOption || "").trim().toLowerCase();
-        const normalizedKey = String(rawKey).trim().toLowerCase();
-
-        if (normalizedChosen && normalizedChosen === normalizedKey) {
-          await creditSubmission(item);
-          creditedCount += 1;
-        } else {
-          await markSubmissionUnresolved(item);
-          unsolvedCount += 1;
+        const answerStatus = getSubmissionAnswerStatus(item);
+        if (answerStatus === "pending") { pendingCount += 1; continue; }
+        try {
+          const result = await reviewSubmission(item, answerStatus === "correct" ? "credit" : "unresolved");
+          if (result.status === "credited") creditedCount += 1;
+          else if (result.status === "unresolved") unsolvedCount += 1;
+          else pendingCount += 1;
+        } catch (err) {
+          console.error("Auto-review failed for submission", item.subId, err);
+          failedCount += 1;
         }
       }
-
-      showToast(
-        `Auto-Review: ${creditedCount} credited, ${unsolvedCount} unsolved, ${pendingCount} pending.`
-      );
+      showToast(`Auto-Review complete: ${creditedCount} credited, ${unsolvedCount} unresolved, ${pendingCount} pending, ${failedCount} failed.`);
     }
 
     async function runBulkCreditAll() {
       if (!state.isOwner) return;
       const pending = getPendingSubmissions();
       if (pending.length === 0) return;
-
+      let credited = 0, skipped = 0, failed = 0;
       for (const item of pending) {
-        await creditSubmission(item);
+        if (getSubmissionAnswerStatus(item) !== "correct") { skipped += 1; continue; }
+        try {
+          const result = await reviewSubmission(item, "credit");
+          if (result.status === "credited") credited += 1;
+          else skipped += 1;
+        } catch (err) { console.error("Bulk credit failed for", item.subId, err); failed += 1; }
       }
-      showToast(`Credited ${pending.length} submission(s).`);
+      showToast(`Credit for All: ${credited} correct answer(s) credited, ${skipped} skipped, ${failed} failed.`);
     }
 
     async function runBulkUnresolvedAll() {
       if (!state.isOwner) return;
       const pending = getPendingSubmissions();
       if (pending.length === 0) return;
-
+      let unresolved = 0, skipped = 0, failed = 0;
       for (const item of pending) {
-        await markSubmissionUnresolved(item);
+        if (getSubmissionAnswerStatus(item) !== "wrong") { skipped += 1; continue; }
+        try {
+          const result = await reviewSubmission(item, "unresolved");
+          if (result.status === "unresolved") unresolved += 1;
+          else skipped += 1;
+        } catch (err) { console.error("Bulk unresolved failed for", item.subId, err); failed += 1; }
       }
-      showToast(`Marked ${pending.length} submission(s) as unsolved.`);
+      showToast(`Unresolved for All: ${unresolved} wrong answer(s) marked, ${skipped} skipped, ${failed} failed.`);
     }
 
     function attachUserListeners(uid) {
@@ -2591,12 +2785,14 @@
 
     // Delete My Data Modal Listeners
     el.deleteMyDataBtn.addEventListener("click", () => {
+      lastDialogTrigger = el.deleteMyDataBtn;
       el.deleteMyDataModal.classList.add("open");
       el.cancelDeleteMyDataBtn.focus();
     });
 
     function closeDeleteMyDataModal() {
       el.deleteMyDataModal.classList.remove("open");
+      if (lastDialogTrigger && typeof lastDialogTrigger.focus === "function") lastDialogTrigger.focus();
     }
 
     el.closeDeleteModalXBtn.addEventListener("click", closeDeleteMyDataModal);
@@ -2609,20 +2805,29 @@
       if (!state.user || state.isOwner) return;
       const uid = state.user.uid;
       clearTimer();
+      clearHeartbeat();
       state.session = null;
-
+      el.confirmDeleteMyDataBtn.disabled = true;
       try {
-        await db.ref().update({
+        // Read only this user's submissions, then delete them atomically with profile and credits.
+        const ownSubsSnap = await db.ref("submissions").orderByChild("uid").equalTo(uid).once("value");
+        const updates = {
           [`userData/${uid}`]: null,
           [`userCredits/${uid}`]: null
-        });
-        await touchUserPresence(state.user, "online");
+        };
+        ownSubsSnap.forEach((child) => { updates[`submissions/${child.key}`] = null; });
+        await db.ref().update(updates);
+        state.dataDeletedThisSession = true;
+        state.userData = { solvedQuestions: {}, creditedQuestions: {}, unresolvedQuestions: {}, pendingQuestions: {} };
+        state.credits = 0;
         closeDeleteMyDataModal();
-        renderNewTab();
-        showToast("Your quiz data and credits have been deleted.");
+        showToast("Your profile, quiz progress, credits and submissions have been deleted. Signing out…");
+        await auth.signOut();
       } catch (err) {
         console.error("Error deleting user data:", err);
-        showToast("Could not delete data. Please try again.");
+        showToast("Deletion could not be completed. No success was reported; please try again or contact support.");
+      } finally {
+        el.confirmDeleteMyDataBtn.disabled = false;
       }
     });
 
@@ -2698,8 +2903,30 @@
     el.creditAllBtn.addEventListener("click", runBulkCreditAll);
     el.unresolvedAllBtn.addEventListener("click", runBulkUnresolvedAll);
 
-    // Escape key closes open modals
+
+    // Ensure every visible button has a non-empty accessible name for TalkBack and other screen readers.
+    document.querySelectorAll("button").forEach((button) => {
+      if (!button.hasAttribute("aria-label") && !button.textContent.trim()) {
+        button.setAttribute("aria-label", button.getAttribute("title") || "Action button");
+      }
+      if (!button.hasAttribute("title") && button.textContent.trim()) {
+        button.setAttribute("title", button.textContent.trim().replace(/\s+/g, " "));
+      }
+    });
+
+    // Keep keyboard focus inside an open modal and return it to the trigger when closed.
     document.addEventListener("keydown", (e) => {
+      const activeModal = el.deleteMyDataModal.classList.contains("open") ? el.deleteMyDataModal
+        : el.infoModalBackdrop.classList.contains("open") ? el.infoModalBackdrop : null;
+      if (e.key === "Tab" && activeModal) {
+        const focusable = Array.from(activeModal.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'))
+          .filter((node) => node.offsetParent !== null);
+        if (focusable.length) {
+          const first = focusable[0], last = focusable[focusable.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      }
       if (e.key === "Escape") {
         closeInfoModal();
         closeDeleteMyDataModal();
@@ -2712,6 +2939,7 @@
       state.session = null;
 
       if (user) {
+        state.dataDeletedThisSession = false;
         state.user = user;
         state.isOwner = user.uid === OWNER_UID;
         state.activeTab = state.isOwner ? "admin" : "new";
