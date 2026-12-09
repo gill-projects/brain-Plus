@@ -61,14 +61,28 @@
       min-height: 100vh;
     }
 
-    button {
+    button, select {
       font-family: inherit;
+      color: inherit;
+    }
+
+    button {
       cursor: pointer;
       border: none;
       background: none;
-      color: inherit;
       touch-action: manipulation;
       min-height: 42px;
+    }
+
+    select {
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 40px;
     }
 
     .skip-link {
@@ -108,19 +122,30 @@
       }
     }
 
-    button:disabled {
+    button:disabled, select:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
 
     button:focus-visible,
-    a:focus-visible {
+    a:focus-visible,
+    select:focus-visible {
       outline: 3px solid var(--accent-hover);
       outline-offset: 2px;
     }
 
     .hidden {
       display: none !important;
+    }
+
+    .offline-banner {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-bottom: 1px solid var(--danger-border);
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
     }
 
     .app-shell {
@@ -133,7 +158,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255,255,255,.97);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
@@ -158,7 +183,7 @@
     .brand-mark {
       width: 34px;
       height: 34px;
-      border-radius: 9px;
+      border-radius: 11px;
       background: var(--accent);
       color: var(--accent-text);
       display: flex;
@@ -167,6 +192,7 @@
       font-weight: 700;
       font-size: 14px;
       letter-spacing: -0.02em;
+      box-shadow: 0 4px 10px rgba(8,126,139,.18);
     }
 
     .brand-title {
@@ -196,9 +222,19 @@
       color: var(--text);
     }
 
+    .credits-pill.streak-pill {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--warning-text);
+    }
+
     .credits-pill span.label {
       color: var(--text-muted);
       font-weight: 500;
+    }
+
+    .credits-pill.streak-pill span.label {
+      color: var(--warning-text);
     }
 
     .user-chip {
@@ -424,8 +460,8 @@
       color: var(--text);
     }
 
-    .nav-tab.active {
-      color: var(--text);
+    .nav-tab.active, .nav-tab[aria-current="page"] {
+      color: var(--accent);
       border-bottom-color: var(--accent);
     }
 
@@ -465,6 +501,36 @@
       font-size: 13px;
       color: var(--text-muted);
       margin-top: 2px;
+      line-height: 1.6;
+    }
+
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
     }
 
     .quiz-grid {
@@ -497,6 +563,7 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 10px;
+      flex-wrap: wrap;
     }
 
     .badge {
@@ -550,6 +617,7 @@
     .quiz-sub {
       font-size: 13px;
       color: var(--text-muted);
+      line-height: 1.6;
     }
 
     .session-box {
@@ -584,6 +652,8 @@
       align-items: center;
       gap: 6px;
       padding: 5px 12px;
+      min-width: 76px;
+      justify-content: center;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
@@ -616,7 +686,8 @@
 
     .option-btn {
       width: 100%;
-      min-height: 50px;
+      min-height: 56px;
+      line-height: 1.45;
       text-align: left;
       padding: 13px 16px;
       border-radius: var(--radius-sm);
@@ -750,6 +821,7 @@
     .list-row-meta {
       font-size: 12px;
       color: var(--text-muted);
+      line-height: 1.6;
     }
 
     .admin-toolbar {
@@ -758,7 +830,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 14px 16px;
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border);
       border-radius: var(--radius-md);
       background: var(--surface);
       margin-bottom: 16px;
@@ -890,7 +962,7 @@
     .modal-dialog {
       width: 100%;
       max-width: 720px;
-      max-height: 88vh;
+      max-height: min(88vh, 760px);
       background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
@@ -989,12 +1061,14 @@
     .toast-container {
       position: fixed;
       bottom: 20px;
-      right: 20px;
+      left: 16px;
+      right: 16px;
       z-index: 80;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-width: 340px;
+      max-width: 520px;
+      margin-left: auto;
     }
 
     .toast {
@@ -1004,25 +1078,15 @@
       color: var(--accent-text);
       font-size: 13px;
       font-weight: 600;
+      line-height: 1.5;
       box-shadow: var(--shadow-md);
     }
 
-    /* Final responsive and accessible polish */
-    .topbar { background: rgba(255,255,255,.97); border-bottom-color: var(--border); }
-    .brand-mark { border-radius: 11px; box-shadow: 0 4px 10px rgba(8,126,139,.18); }
-    .login-view, .session-box { border-color: var(--border); box-shadow: var(--shadow-md); }
-    .quiz-card, .review-card, .list-row, .admin-toolbar { border-color: var(--border); }
     .btn-primary, .btn-success, .btn-danger-solid { min-height: 44px; }
     .btn-ghost, .btn-secondary, .btn-sm, .nav-tab { min-height: 42px; }
-    .option-btn { min-height: 56px; line-height: 1.45; }
-    .nav-tab[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
-    .timer-pill { min-width: 76px; justify-content: center; }
-    .toast-container { left: 16px; right: 16px; max-width: 520px; margin-left: auto; }
-    .toast { line-height: 1.5; }
-    .modal-dialog { max-height: min(88vh, 760px); }
-    .section-desc, .list-row-meta, .quiz-sub { line-height: 1.6; }
+
     @media (max-width: 640px) {
-      .topbar-inner { align-items: flex-start; }
+      .topbar-inner { padding: 12px 14px; align-items: flex-start; }
       .topbar-right { width: 100%; }
       #topbarAuthArea { width: 100%; justify-content: flex-start; }
       .quiz-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1030,35 +1094,20 @@
       .admin-actions button { flex: 1 1 100%; }
       .session-footer > div:last-child { width: 100%; }
       .session-footer #nextQuestionBtn { width: 100%; }
-      .option-btn { text-align: left; }
+      .main-container { padding: 20px 14px 40px; }
+      .session-box { padding: 20px 16px; }
+      .question-text { font-size: 16px; }
+      .modal-body { padding: 16px 18px; }
       .toast-container { bottom: 12px; }
-    }
-
-    @media (max-width: 640px) {
-      .topbar-inner {
-        padding: 12px 14px;
-      }
-
-      .main-container {
-        padding: 20px 14px 40px;
-      }
-
-      .session-box {
-        padding: 20px 16px;
-      }
-
-      .question-text {
-        font-size: 16px;
-      }
-
-      .modal-body {
-        padding: 16px 18px;
-      }
     }
   </style>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Skip to main content</a>
+  <div id="offlineBanner" class="offline-banner hidden" role="alert" aria-live="assertive">
+    No internet connection detected. InsightPlay requires an active internet connection to load quizzes and save progress.
+  </div>
+
   <div class="app-shell">
     <!-- Top Navigation Bar -->
     <header class="topbar">
@@ -1073,6 +1122,11 @@
           <button id="topPrivacyBtn" class="btn-ghost btn-sm" type="button" aria-label="Read the privacy policy" title="Read the privacy policy">Privacy Policy</button>
 
           <div id="topbarAuthArea" class="topbar-right hidden">
+            <div id="streakBadge" class="credits-pill streak-pill" role="status" aria-label="Your daily streak">
+              <span class="label">Streak</span>
+              <span id="streakValue">0d</span>
+            </div>
+
             <div id="creditsBadge" class="credits-pill" role="status" aria-label="Your available credits">
               <span class="label">Credits</span>
               <span id="creditsValue">0</span>
@@ -1097,7 +1151,7 @@
         <div class="login-badge">InsightPlay Arena</div>
         <h1 class="login-title">Sign in to play</h1>
         <p class="login-subtitle">
-          Practice timed 10-question quizzes, review unsolved items, and build verified knowledge credits.
+          Practice 10-question quizzes in Timed or Practice mode, bookmark tricky questions, build daily streaks, and earn verified credits.
         </p>
         <button id="googleSignInBtn" class="google-btn" type="button" aria-label="Continue to InsightPlay using your Google account" title="Sign in securely with Google">
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -1127,6 +1181,10 @@
             <span>Unsolved</span>
             <span id="unsolvedCountBadge" class="tab-count">0</span>
           </button>
+          <button id="tabBookmarkedBtn" class="nav-tab" data-tab="bookmarked" type="button">
+            <span>Bookmarked</span>
+            <span id="bookmarkedCountBadge" class="tab-count">0</span>
+          </button>
           <button id="tabCreditedBtn" class="nav-tab" data-tab="credited" type="button">
             <span>Credited</span>
             <span id="creditedCountBadge" class="tab-count">0</span>
@@ -1147,9 +1205,20 @@
             <div class="section-header">
               <div>
                 <h2 class="section-title">Available Quizzes</h2>
-                <p class="section-desc">Each quiz is a 10-question session with 30 seconds per question. Selecting an option submits automatically.</p>
+                <p class="section-desc">Each session delivers up to 10 questions. Choose Timed (30s per question) or Practice mode below.</p>
               </div>
+              <div id="playerStatsSummary" class="badge badge-info">Sessions: 0 • Best Accuracy: 0%</div>
             </div>
+
+            <div class="mode-bar" aria-label="Session mode selector">
+              <label for="sessionModeSelect" class="list-row-meta" style="font-weight:700;color:var(--text);">Session Mode:</label>
+              <select id="sessionModeSelect" aria-label="Choose Timed or Practice mode">
+                <option value="timed">Timed Mode (30s per question)</option>
+                <option value="practice">Practice Mode (No timer)</option>
+              </select>
+              <span class="list-row-meta">Bookmark any question during a session to practice it later from the Bookmarked tab.</span>
+            </div>
+
             <div id="quizCardsGrid" class="quiz-grid"></div>
           </div>
 
@@ -1170,7 +1239,21 @@
           <div id="unsolvedList" class="list-stack"></div>
         </div>
 
-        <!-- TAB 3: CREDITED QUESTIONS -->
+        <!-- TAB 3: BOOKMARKED QUESTIONS -->
+        <div id="tabBookmarkedPanel" class="hidden">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Bookmarked Questions</h2>
+              <p class="section-desc">Saved questions you want to revisit and practice anytime.</p>
+            </div>
+            <button id="startBookmarkedSessionBtn" class="btn-primary" type="button" aria-label="Start a practice session with your bookmarked questions" title="Practice your saved bookmarked questions">
+              Start Bookmarked Session
+            </button>
+          </div>
+          <div id="bookmarkedList" class="list-stack"></div>
+        </div>
+
+        <!-- TAB 4: CREDITED QUESTIONS -->
         <div id="tabCreditedPanel" class="hidden">
           <div class="section-header">
             <div>
@@ -1181,7 +1264,7 @@
           <div id="creditedList" class="list-stack"></div>
         </div>
 
-        <!-- TAB 4: ADMIN REVIEW PANEL -->
+        <!-- TAB 5: ADMIN REVIEW PANEL -->
         <div id="tabAdminPanel" class="hidden">
           <div class="section-header">
             <div>
@@ -1219,12 +1302,12 @@
           <div id="adminSubmissionsList" class="list-stack"></div>
         </div>
 
-        <!-- TAB 5: ADMIN USERS MONITOR -->
+        <!-- TAB 6: ADMIN USERS MONITOR -->
         <div id="tabUsersPanel" class="hidden">
           <div class="section-header">
             <div>
               <h2 class="section-title">Users &amp; Activity Monitor</h2>
-              <p class="section-desc">Live overview of active/playing users, credits, and 90-day inactivity status.</p>
+              <p class="section-desc">Live overview of active/playing users, credits, streaks, and 90-day inactivity status.</p>
             </div>
             <button id="usersTabInactiveBtn" class="btn-danger-outline btn-sm" type="button">
               Inactive (90d+): <span id="usersTabInactiveCount">0</span>
@@ -1275,10 +1358,10 @@
       </div>
       <div class="modal-body">
         <p>
-          This permanently deletes your quiz progress, credits, profile/presence record and all submissions. You will be signed out after deletion. This action cannot be undone.
+          This permanently deletes your quiz progress, bookmarks, daily streak, credits, profile/presence record and all submissions. You will be signed out after deletion. This action cannot be undone.
         </p>
         <p>
-          <strong>کیا آپ اپنا کوئز ریکارڈ، کریڈٹس، پروفائل اور جمع کرائے گئے تمام جوابات مستقل طور پر حذف کرنا چاہتے ہیں؟ اس کے بعد آپ سائن آؤٹ ہو جائیں گے۔ یہ عمل واپس نہیں ہو سکتا۔</strong>
+          <strong>کیا آپ اپنا کوئز ریکارڈ، بک مارکس، ڈیلی اسٹرییک، کریڈٹس، پروفائل اور جمع کرائے گئے تمام جوابات مستقل طور پر حذف کرنا چاہتے ہیں؟ اس کے بعد آپ سائن آؤٹ ہو جائیں گے۔ یہ عمل واپس نہیں ہو سکتا۔</strong>
         </p>
       </div>
       <div class="modal-footer">
@@ -1308,7 +1391,7 @@
     const CREDIT_REWARD = 10;
     const INACTIVE_DAYS = 90;
     const INACTIVE_THRESHOLD_MS = INACTIVE_DAYS * 24 * 60 * 60 * 1000;
-    const ONLINE_WINDOW_MS = 10 * 60 * 1000; // 10 minutes active window
+    const ONLINE_WINDOW_MS = 10 * 60 * 1000;
 
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
@@ -1318,8 +1401,9 @@
       user: null,
       isOwner: false,
       activeTab: "new",
-      modalDoc: "about",   // "about" | "privacy"
-      modalLang: "en",     // "en" | "ur"
+      sessionMode: "timed", // "timed" | "practice"
+      modalDoc: "about",    // "about" | "privacy"
+      modalLang: "en",      // "en" | "ur"
       questions: [],
       answerKeys: {},
       credits: 0,
@@ -1327,7 +1411,14 @@
         solvedQuestions: {},
         creditedQuestions: {},
         unresolvedQuestions: {},
-        pendingQuestions: {}
+        pendingQuestions: {},
+        bookmarkedQuestions: {},
+        stats: {
+          streakDays: 0,
+          lastPlayedDayKey: "",
+          sessionsCompleted: 0,
+          bestAccuracy: 0
+        }
       },
       submissions: {},
       allUsersData: {},
@@ -1340,7 +1431,10 @@
     };
 
     const el = {
+      offlineBanner: document.getElementById("offlineBanner"),
       topbarAuthArea: document.getElementById("topbarAuthArea"),
+      streakBadge: document.getElementById("streakBadge"),
+      streakValue: document.getElementById("streakValue"),
       creditsBadge: document.getElementById("creditsBadge"),
       creditsValue: document.getElementById("creditsValue"),
       userAvatar: document.getElementById("userAvatar"),
@@ -1353,24 +1447,31 @@
       navTabs: document.getElementById("navTabs"),
       tabNewBtn: document.getElementById("tabNewBtn"),
       tabUnsolvedBtn: document.getElementById("tabUnsolvedBtn"),
+      tabBookmarkedBtn: document.getElementById("tabBookmarkedBtn"),
       tabCreditedBtn: document.getElementById("tabCreditedBtn"),
       tabAdminBtn: document.getElementById("tabAdminBtn"),
       tabUsersBtn: document.getElementById("tabUsersBtn"),
       newCountBadge: document.getElementById("newCountBadge"),
       unsolvedCountBadge: document.getElementById("unsolvedCountBadge"),
+      bookmarkedCountBadge: document.getElementById("bookmarkedCountBadge"),
       creditedCountBadge: document.getElementById("creditedCountBadge"),
       pendingCountBadge: document.getElementById("pendingCountBadge"),
       usersCountBadge: document.getElementById("usersCountBadge"),
       tabNewPanel: document.getElementById("tabNewPanel"),
       tabUnsolvedPanel: document.getElementById("tabUnsolvedPanel"),
+      tabBookmarkedPanel: document.getElementById("tabBookmarkedPanel"),
       tabCreditedPanel: document.getElementById("tabCreditedPanel"),
       tabAdminPanel: document.getElementById("tabAdminPanel"),
       tabUsersPanel: document.getElementById("tabUsersPanel"),
+      sessionModeSelect: document.getElementById("sessionModeSelect"),
+      playerStatsSummary: document.getElementById("playerStatsSummary"),
       quizLobbyView: document.getElementById("quizLobbyView"),
       quizCardsGrid: document.getElementById("quizCardsGrid"),
       quizSessionView: document.getElementById("quizSessionView"),
       unsolvedList: document.getElementById("unsolvedList"),
       startUnsolvedSessionBtn: document.getElementById("startUnsolvedSessionBtn"),
+      bookmarkedList: document.getElementById("bookmarkedList"),
+      startBookmarkedSessionBtn: document.getElementById("startBookmarkedSessionBtn"),
       creditedList: document.getElementById("creditedList"),
       adminSummaryText: document.getElementById("adminSummaryText"),
       smartAutoReviewBtn: document.getElementById("smartAutoReviewBtn"),
@@ -1412,12 +1513,12 @@
             <h3>How Quiz Sessions Work</h3>
             <ul>
               <li><strong>Focused 10-Question Sessions:</strong> Every category session delivers up to 10 curated questions so learners can practice in concise, distraction-free rounds.</li>
-              <li><strong>30-Second Timer &amp; Instant Auto-Submit:</strong> Each question provides a 30-second countdown. As soon as you select an option, the timer stops immediately and your response is automatically submitted for review, followed by a clear <em>Next Question</em> control.</li>
-              <li><strong>Verified Credits &amp; Practice Queue:</strong> Correct answers earn verified knowledge credits (+10 per question) after review. Wrong answers are placed in your <em>Unsolved</em> queue. If the timer expires without an answer, the question stays in <em>New</em> so you can try it again later.</li>
+              <li><strong>Timed &amp; Practice Modes:</strong> Choose <em>Timed Mode</em> (30 seconds per question) or <em>Practice Mode</em> (no countdown). Selecting an option submits your response for review, followed by a <em>Next Question</em> control.</li>
+              <li><strong>Bookmarks, Streaks &amp; Verified Credits:</strong> Save difficult questions to <em>Bookmarked</em> for focused practice, build daily learning streaks, earn verified credits (+10 per question) after review on approved answers, and retry items in <em>Unsolved</em>.</li>
             </ul>
 
             <h3>Accessibility &amp; Clean User Experience</h3>
-            <p>InsightPlay uses a calm, high-contrast interface, clear button names, semantic landmarks, keyboard-visible focus, and screen-reader (TalkBack) friendly status announcements. Controls are designed for comfortable use on mobile and desktop browsers.</p>
+            <p>InsightPlay uses a calm, high-contrast interface, clear button names, semantic landmarks, keyboard-visible focus, and screen-reader (TalkBack) friendly status announcements across mobile and desktop browsers.</p>
 
             <h3>Contact &amp; Support</h3>
             <p>Have feedback, question suggestions, or need support? Contact our team at <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>
@@ -1434,8 +1535,8 @@
             <h3>کوئز سیشن کیسے کام کرتا ہے؟</h3>
             <ul>
               <li><strong>10 سوالات کا مختصر سیشن:</strong> ہر کیٹیگری میں زیادہ سے زیادہ 10 منتخب سوالات دیے جاتے ہیں تاکہ آپ پوری توجہ کے ساتھ مشق کر سکیں۔</li>
-              <li><strong>30 سیکنڈ ٹائمر اور فوری آٹو سبمٹ:</strong> ہر سوال کے لیے 30 سیکنڈ کا وقت مقرر ہے۔ آپشن منتخب کرتے ہی ٹائمر فوراً رک جاتا ہے اور آپ کا جواب خود بخود ریویو کے لیے جمع ہو جاتا ہے، جس کے بعد <em>Next Question</em> بٹن ظاہر ہوتا ہے۔</li>
-              <li><strong>تصدیق شدہ کریڈٹس اور مشق:</strong> ریویو کے بعد درست جواب پر (+10) کریڈٹس ملتے ہیں، غلط جواب <em>Unsolved</em> فہرست میں جاتا ہے، جبکہ وقت ختم ہونے پر جواب نہ دینے والا سوال <em>New</em> میں ہی رہتا ہے تاکہ آپ اسے دوبارہ حل کر سکیں۔</li>
+              <li><strong>ٹائمر اور پریکٹس موڈ:</strong> آپ <em>Timed Mode</em> (ہر سوال کے لیے 30 سیکنڈ) یا <em>Practice Mode</em> (بغیر ٹائمر) چن سکتے ہیں۔ آپشن منتخب کرنے کے بعد جواب ریویو کے لیے جمع ہوتا ہے اور <em>Next Question</em> بٹن ظاہر ہوتا ہے۔</li>
+              <li><strong>بک مارکس، ڈیلی اسٹرییک اور کریڈٹس:</strong> مشکل سوالات کو <em>Bookmarked</em> میں محفوظ کر کے بعد میں مشق کریں، روزانہ کے اسٹرییک برقرار رکھیں، ریویو کے بعد درست جواب پر (+10) کریڈٹس پائیں، اور <em>Unsolved</em> سوالات دوبارہ حل کریں۔</li>
             </ul>
 
             <h3>آسان رسائی اور صاف انٹرفیس</h3>
@@ -1455,19 +1556,20 @@
             <p><strong>Effective Date:</strong> December 2026 • <strong>Contact:</strong> <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
 
             <h3>1. Information We Collect</h3>
-            <p>When you sign in to InsightPlay using Google Authentication, we receive basic profile identifiers provided by Google—specifically your display name, email address, profile photo URL, and unique user ID (UID). During gameplay, we also store your submitted quiz responses, activity timestamps, earned credits, and unsolved question IDs.</p>
+            <p>When you sign in to InsightPlay using Google Authentication, we receive basic profile identifiers provided by Google—specifically your display name, email address, profile photo URL, and unique user ID (UID). During gameplay, we store your submitted quiz responses, bookmarks, daily streak/session stats, activity timestamps, earned credits, and unsolved question IDs.</p>
 
             <h3>2. How We Use &amp; Protect Your Data</h3>
             <ul>
-              <li><strong>Core Functionality Only:</strong> Your data is stored securely on Google Firebase Realtime Database strictly to authenticate your account, save quiz progress, process answer reviews, and display your credits.</li>
+              <li><strong>Core Functionality Only:</strong> Your data is stored on Google Firebase Realtime Database strictly to authenticate your account, save quiz progress and bookmarks, process answer reviews, and display your credits and streaks.</li>
+              <li><strong>Internet Connection Requirement:</strong> Active internet access is required to load questions, submit answers, and sync progress.</li>
               <li><strong>No Sale of Personal Information:</strong> We never sell, rent, or trade your personal information or quiz records to third parties.</li>
             </ul>
 
             <h3>3. Advertising &amp; Third-Party Services</h3>
-            <p>InsightPlay uses Google Firebase for authentication and database hosting. In the future, this website may display advertisements served by Google AdSense, which uses cookies or device identifiers in accordance with Google's advertising policies to show relevant ads.</p>
+            <p>InsightPlay uses Google Firebase for authentication and database hosting. In the future, this app or website may display advertisements served by Google AdSense or AdMob in accordance with Google's policies.</p>
 
             <h3>4. User Control &amp; "Delete My Data"</h3>
-            <p>You remain in full control of your data. With confirmation, <strong>Delete My Data</strong> removes your quiz progress, credits, profile/presence record, and all of your quiz submissions from our database, then signs you out.</p>
+            <p>You remain in full control of your data. With confirmation, <strong>Delete My Data</strong> removes your quiz progress, bookmarks, streak stats, credits, profile/presence record, and all of your quiz submissions, then signs you out.</p>
 
             <h3>5. 90-Day (3-Month) Inactivity Retention Policy</h3>
             <p>To keep user records clean and minimize data storage, accounts that remain inactive (no login or quiz session activity) for <strong>90 days (3 months)</strong> or longer are flagged as inactive and their stored quiz data may be permanently deleted by the administrator.</p>
@@ -1484,19 +1586,20 @@
             <p><strong>تاریخِ نفاذ:</strong> دسمبر 2026 • <strong>رابطہ ای میل:</strong> <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
 
             <h3>1. ہم کون سی معلومات حاصل کرتے ہیں؟</h3>
-            <p>جب آپ Google کے ذریعے InsightPlay میں سائن ان کرتے ہیں تو ہمیں آپ کی بنیادی پروفائل معلومات (نام، ای میل ایڈریس، پروفائل تصویر کا لنک، اور منفرد یوزر آئی ڈی UID) موصول ہوتی ہیں۔ کوئز کھیلنے کے دوران آپ کے سبمٹ کیے گئے جوابات، آخری سرگرمی کا وقت، کریڈٹس، اور غیر حل شدہ (Unsolved) سوالات کا ریکارڈ محفوظ کیا جاتا ہے۔</p>
+            <p>جب آپ Google کے ذریعے InsightPlay میں سائن ان کرتے ہیں تو ہمیں آپ کی بنیادی پروفائل معلومات (نام، ای میل ایڈریس، پروفائل تصویر کا لنک، اور منفرد یوزر آئی ڈی UID) موصول ہوتی ہیں۔ کوئز کھیلنے کے دوران آپ کے سبمٹ کیے گئے جوابات، بک مارکس، ڈیلی اسٹرییک/سیشن اعدادوشمار، آخری سرگرمی کا وقت، کریڈٹس، اور غیر حل شدہ (Unsolved) سوالات کا ریکارڈ محفوظ کیا جاتا ہے۔</p>
 
             <h3>2. ڈیٹا کا استعمال اور تحفظ</h3>
             <ul>
-              <li><strong>صرف ایپ کی سہولت کے لیے استعمال:</strong> آپ کا ڈیٹا Google Firebase Realtime Database میں محفوظ رہتا ہے اور صرف لاگ ان، کوئز پیش رفت، جوابات کے ریویو، اور کریڈٹس دکھانے کے لیے استعمال ہوتا ہے۔</li>
+              <li><strong>صرف ایپ کی سہولت کے لیے استعمال:</strong> آپ کا ڈیٹا Google Firebase Realtime Database میں محفوظ رہتا ہے اور صرف لاگ ان، کوئز پیش رفت، بک مارکس، جوابات کے ریویو، اسٹرییک، اور کریڈٹس دکھانے کے لیے استعمال ہوتا ہے۔</li>
+              <li><strong>انٹرنیٹ کنکشن کی ضرورت:</strong> سوالات لوڈ کرنے، جوابات بھیجنے، اور ڈیٹا محفوظ کرنے کے لیے فعال انٹرنیٹ کنکشن درکار ہوتا ہے۔</li>
               <li><strong>ڈیٹا کی فروخت نہیں:</strong> ہم آپ کی ذاتی معلومات یا کوئز ریکارڈ کسی تیسرے فریق کو فروخت یا فراہم نہیں کرتے۔</li>
             </ul>
 
             <h3>3. اشتہارات اور تھرڈ پارٹی سروسز</h3>
-            <p>InsightPlay لاگ ان اور ڈیٹا بیس کے لیے Google Firebase استعمال کرتا ہے۔ مستقبل میں اس ویب سائٹ پر Google AdSense کے اشتہارات دکھائے جا سکتے ہیں جو گوگل کی پالیسیوں کے مطابق کوکیز استعمال کر سکتے ہیں۔</p>
+            <p>InsightPlay لاگ ان اور ڈیٹا بیس کے لیے Google Firebase استعمال کرتا ہے۔ مستقبل میں اس ایپ یا ویب سائٹ پر گوگل کی پالیسیوں کے مطابق اشتہارات دکھائے جا سکتے ہیں۔</p>
 
             <h3>4. یوزر کا اختیار اور Delete My Data</h3>
-            <p>آپ کو اپنے ڈیٹا پر مکمل اختیار حاصل ہے۔ تصدیق کے بعد <strong>Delete My Data</strong> آپ کی کوئز پیش رفت، کریڈٹس، پروفائل/حاضری ریکارڈ اور تمام جمع کرائے گئے جوابات حذف کرتا ہے، پھر آپ کو سائن آؤٹ کر دیتا ہے۔</p>
+            <p>آپ کو اپنے ڈیٹا پر مکمل اختیار حاصل ہے۔ تصدیق کے بعد <strong>Delete My Data</strong> آپ کی کوئز پیش رفت، بک مارکس، اسٹرییک ریکارڈ، کریڈٹس، پروفائل/حاضری ریکارڈ اور تمام جمع کرائے گئے جوابات حذف کرتا ہے، پھر آپ کو سائن آؤٹ کر دیتا ہے۔</p>
 
             <h3>5. تین ماہ (90 دن) کی غیر فعال (Inactive) ڈیٹا پالیسی</h3>
             <p>ڈیٹا بیس کو صاف اور محفوظ رکھنے کے لیے اگر کوئی صارف مسلسل <strong>3 ماہ (90 دن)</strong> تک لاگ ان یا کوئز میں سرگرم نہ رہے تو اس کا اکاؤنٹ غیر فعال شمار کیا جائے گا اور ایڈمن کی جانب سے اس کا پرانا کوئز ڈیٹا حذف کیا جا سکتا ہے۔</p>
@@ -1509,6 +1612,21 @@
     };
 
     let lastDialogTrigger = null;
+
+    function syncOfflineBanner() {
+      const isOnline = navigator.onLine !== false;
+      el.offlineBanner.classList.toggle("hidden", isOnline);
+    }
+
+    window.addEventListener("online", () => {
+      syncOfflineBanner();
+      showToast("Internet connection restored.");
+    });
+
+    window.addEventListener("offline", () => {
+      syncOfflineBanner();
+      showToast("Internet connection lost. Please reconnect to continue.");
+    });
 
     function openInfoModal(docType = "about", lang = state.modalLang) {
       lastDialogTrigger = document.activeElement;
@@ -1567,6 +1685,14 @@
         [copy[i], copy[j]] = [copy[j], copy[i]];
       }
       return copy;
+    }
+
+    function getDayKey(offsetDays = 0) {
+      const d = new Date(Date.now() + offsetDays * 24 * 60 * 60 * 1000);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
     }
 
     function formatRelativeTime(ts) {
@@ -1636,42 +1762,79 @@
       );
     }
 
+    function isQuestionBookmarked(qid) {
+      return Boolean(state.userData && state.userData.bookmarkedQuestions && state.userData.bookmarkedQuestions[qid]);
+    }
+
+    async function toggleBookmarkQuestion(qid) {
+      if (!state.user || state.isOwner || !qid) return;
+      const currentlyBookmarked = isQuestionBookmarked(qid);
+      const nextVal = currentlyBookmarked ? null : true;
+      try {
+        await db.ref(`userData/${state.user.uid}/bookmarkedQuestions/${qid}`).set(nextVal);
+        showToast(currentlyBookmarked ? "Removed from Bookmarked." : "Saved to Bookmarked for later practice.");
+      } catch (err) {
+        console.error("Bookmark update failed:", err);
+        showToast("Could not update bookmark.");
+      }
+    }
+
     function getAvailableNewQuestions() {
       return state.questions.filter((q) => !isQuestionSeenOrHandled(q.id));
     }
 
-    function getQuizCategories() {
-      const available = getAvailableNewQuestions();
-      const map = new Map();
+    function getCategoryMilestoneBadge(percent) {
+      if (percent >= 100) return `<span class="badge badge-success">Mastered (100%)</span>`;
+      if (percent >= 50) return `<span class="badge badge-info">Halfway (${percent}%)</span>`;
+      if (percent > 0) return `<span class="badge badge-neutral">${percent}% done</span>`;
+      return `<span class="badge badge-neutral">Fresh</span>`;
+    }
 
-      available.forEach((q) => {
+    function getQuizCategories() {
+      const totalByCat = new Map();
+      const handledByCat = new Map();
+      const availableByCat = new Map();
+
+      state.questions.forEach((q) => {
         const cat = (q.category || q.quizTitle || "General Quiz").trim();
-        if (!map.has(cat)) {
-          map.set(cat, []);
+        totalByCat.set(cat, (totalByCat.get(cat) || 0) + 1);
+        if (isQuestionSeenOrHandled(q.id)) {
+          handledByCat.set(cat, (handledByCat.get(cat) || 0) + 1);
+        } else {
+          if (!availableByCat.has(cat)) availableByCat.set(cat, []);
+          availableByCat.get(cat).push(q);
         }
-        map.get(cat).push(q);
       });
 
-      if (map.size === 0) {
-        return [
-          {
-            id: "general",
-            title: "General Knowledge",
-            questions: []
-          }
-        ];
+      const allCats = Array.from(totalByCat.keys());
+      if (allCats.length === 0) {
+        return [{ id: "general", title: "General Knowledge", questions: [], totalCount: 0, handledCount: 0, percent: 0 }];
       }
 
-      return Array.from(map.entries()).map(([title, qs], idx) => ({
-        id: `quiz-${idx}-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
-        title,
-        questions: qs
-      }));
+      return allCats.map((title, idx) => {
+        const qs = availableByCat.get(title) || [];
+        const totalCount = totalByCat.get(title) || 0;
+        const handledCount = handledByCat.get(title) || 0;
+        const percent = totalCount > 0 ? Math.min(100, Math.round((handledCount / totalCount) * 100)) : 0;
+        return {
+          id: `quiz-${idx}-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+          title,
+          questions: qs,
+          totalCount,
+          handledCount,
+          percent
+        };
+      });
     }
 
     function getUnsolvedQuestionIds() {
       const uq = state.userData.unresolvedQuestions || {};
       return Object.keys(uq).filter((qid) => Boolean(uq[qid]));
+    }
+
+    function getBookmarkedQuestionIds() {
+      const bq = state.userData.bookmarkedQuestions || {};
+      return Object.keys(bq).filter((qid) => Boolean(bq[qid]));
     }
 
     function getCreditedQuestionIds() {
@@ -1698,6 +1861,7 @@
         if (uid === OWNER_UID) return;
         const uNode = rawUsers[uid] || {};
         const profile = uNode.profile || {};
+        const stats = uNode.stats || {};
         const lastActiveAt = Number(profile.lastActiveAt || uNode.lastActiveAt || 0);
         const ageMs = lastActiveAt > 0 ? now - lastActiveAt : 0;
         const isInactive90d = lastActiveAt > 0 && ageMs >= INACTIVE_THRESHOLD_MS;
@@ -1712,6 +1876,7 @@
           isOnlineNow,
           isInactive90d,
           credits: Number(rawCredits[uid] || 0),
+          streakDays: Number(stats.streakDays || 0),
           creditedCount: Object.keys(uNode.creditedQuestions || {}).length,
           unsolvedCount: Object.keys(uNode.unresolvedQuestions || {}).length,
           pendingCount: Object.keys(uNode.pendingQuestions || {}).length
@@ -1723,10 +1888,12 @@
 
     function syncOwnerInterface() {
       const isOwner = state.isOwner;
+      el.streakBadge.classList.toggle("hidden", isOwner);
       el.creditsBadge.classList.toggle("hidden", isOwner);
       el.deleteMyDataBtn.classList.toggle("hidden", isOwner);
       el.tabNewBtn.classList.toggle("hidden", isOwner);
       el.tabUnsolvedBtn.classList.toggle("hidden", isOwner);
+      el.tabBookmarkedBtn.classList.toggle("hidden", isOwner);
       el.tabCreditedBtn.classList.toggle("hidden", isOwner);
       el.tabAdminBtn.classList.toggle("hidden", !isOwner);
       el.tabUsersBtn.classList.toggle("hidden", !isOwner);
@@ -1747,46 +1914,56 @@
 
       state.activeTab = tabName;
 
-      el.tabNewBtn.classList.toggle("active", tabName === "new");
-      el.tabUnsolvedBtn.classList.toggle("active", tabName === "unsolved");
-      el.tabCreditedBtn.classList.toggle("active", tabName === "credited");
-      el.tabAdminBtn.classList.toggle("active", tabName === "admin");
-      el.tabUsersBtn.classList.toggle("active", tabName === "users");
-      [el.tabNewBtn, el.tabUnsolvedBtn, el.tabCreditedBtn, el.tabAdminBtn, el.tabUsersBtn].forEach((btn) => {
-        if (btn.dataset.tab === tabName) btn.setAttribute("aria-current", "page");
+      const tabs = [
+        [el.tabNewBtn, "new"],
+        [el.tabUnsolvedBtn, "unsolved"],
+        [el.tabBookmarkedBtn, "bookmarked"],
+        [el.tabCreditedBtn, "credited"],
+        [el.tabAdminBtn, "admin"],
+        [el.tabUsersBtn, "users"]
+      ];
+      tabs.forEach(([btn, name]) => {
+        btn.classList.toggle("active", name === tabName);
+        if (name === tabName) btn.setAttribute("aria-current", "page");
         else btn.removeAttribute("aria-current");
       });
 
       el.tabNewPanel.classList.toggle("hidden", tabName !== "new");
       el.tabUnsolvedPanel.classList.toggle("hidden", tabName !== "unsolved");
+      el.tabBookmarkedPanel.classList.toggle("hidden", tabName !== "bookmarked");
       el.tabCreditedPanel.classList.toggle("hidden", tabName !== "credited");
       el.tabAdminPanel.classList.toggle("hidden", tabName !== "admin");
       el.tabUsersPanel.classList.toggle("hidden", tabName !== "users");
 
-      if (tabName === "new" && !state.isOwner) {
-        renderNewTab();
-      } else if (tabName === "unsolved" && !state.isOwner) {
-        renderUnsolvedTab();
-      } else if (tabName === "credited" && !state.isOwner) {
-        renderCreditedTab();
-      } else if (tabName === "admin" && state.isOwner) {
-        renderAdminTab();
-      } else if (tabName === "users" && state.isOwner) {
-        renderUsersTab();
-      }
+      if (tabName === "new" && !state.isOwner) renderNewTab();
+      else if (tabName === "unsolved" && !state.isOwner) renderUnsolvedTab();
+      else if (tabName === "bookmarked" && !state.isOwner) renderBookmarkedTab();
+      else if (tabName === "credited" && !state.isOwner) renderCreditedTab();
+      else if (tabName === "admin" && state.isOwner) renderAdminTab();
+      else if (tabName === "users" && state.isOwner) renderUsersTab();
     }
 
     function updateBadges() {
       const newCount = getAvailableNewQuestions().length;
       const unsolvedCount = getUnsolvedQuestionIds().length;
+      const bookmarkedCount = getBookmarkedQuestionIds().length;
       const creditedCount = getCreditedQuestionIds().length;
       const pendingCount = getPendingSubmissions().length;
+      const stats = (state.userData && state.userData.stats) || {};
+      const streakDays = Number(stats.streakDays || 0);
+      const sessionsCompleted = Number(stats.sessionsCompleted || 0);
+      const bestAccuracy = Number(stats.bestAccuracy || 0);
 
+      el.streakValue.textContent = `${streakDays}d`;
       el.creditsValue.textContent = String(state.credits || 0);
       el.newCountBadge.textContent = String(newCount);
       el.unsolvedCountBadge.textContent = String(unsolvedCount);
+      el.bookmarkedCountBadge.textContent = String(bookmarkedCount);
       el.creditedCountBadge.textContent = String(creditedCount);
       el.pendingCountBadge.textContent = String(pendingCount);
+      if (el.playerStatsSummary) {
+        el.playerStatsSummary.textContent = `Sessions: ${sessionsCompleted} • Best Accuracy: ${bestAccuracy}%`;
+      }
 
       if (state.isOwner) {
         const users = getAllUsersSummary();
@@ -1822,23 +1999,29 @@
           const disabledAttr = count === 0 ? "disabled" : "";
           const statusBadge =
             count > 0
-              ? `<span class="badge badge-success">${count} available</span>`
+              ? `<span class="badge badge-success">${count} new left</span>`
               : `<span class="badge badge-neutral">Completed</span>`;
+          const modeNote = state.sessionMode === "practice" ? "Practice mode (no timer)" : `${SECONDS_PER_QUESTION}s per question`;
 
           return `
             <div class="quiz-card">
               <div>
                 <div class="quiz-meta">
                   <span class="badge badge-neutral">${QUESTIONS_PER_SESSION} Q max</span>
+                  ${getCategoryMilestoneBadge(quiz.percent)}
                   ${statusBadge}
                 </div>
                 <div class="quiz-name">${escapeHtml(quiz.title)}</div>
                 <div class="quiz-sub">
                   ${
                     count > 0
-                      ? `Start a session with ${sessionCount} question${sessionCount === 1 ? "" : "s"} (${SECONDS_PER_QUESTION}s each).`
-                      : "No new questions left in this category."
+                      ? `Start a session with ${sessionCount} question${sessionCount === 1 ? "" : "s"} (${modeNote}).`
+                      : "All questions in this category have been attempted."
                   }
+                </div>
+                <div class="list-row-meta" style="margin-top:6px;">Progress: ${quiz.handledCount} of ${quiz.totalCount} (${quiz.percent}%)</div>
+                <div class="progress-track" aria-hidden="true">
+                  <div class="progress-fill" style="width:${quiz.percent}%;"></div>
                 </div>
               </div>
               <div>
@@ -1875,6 +2058,7 @@
       clearTimer();
       state.session = {
         mode,
+        timed: state.sessionMode === "timed",
         title,
         questions,
         index: 0,
@@ -1885,6 +2069,7 @@
         answeredCount: 0,
         sentForReviewCount: 0,
         fromUnsolvedCount: 0,
+        fromBookmarkedCount: 0,
         timedOutCount: 0,
         timeLeft: SECONDS_PER_QUESTION,
         finished: false
@@ -1896,18 +2081,20 @@
 
       switchTab("new");
       renderNewTab();
-      startQuestionTimer();
+      if (state.session.timed) {
+        startQuestionTimer();
+      }
     }
 
     function startQuestionTimer(resetTime = true) {
       clearTimer();
-      if (!state.session || state.session.finished) return;
+      if (!state.session || state.session.finished || !state.session.timed) return;
 
       if (resetTime) state.session.timeLeft = SECONDS_PER_QUESTION;
       updateTimerUI();
 
       state.timerId = setInterval(() => {
-        if (!state.session || state.session.finished) {
+        if (!state.session || state.session.finished || !state.session.timed) {
           clearTimer();
           return;
         }
@@ -1927,7 +2114,7 @@
 
     function updateTimerUI() {
       const timerEl = document.getElementById("sessionTimerPill");
-      if (!timerEl || !state.session) return;
+      if (!timerEl || !state.session || !state.session.timed) return;
       const t = Math.max(0, state.session.timeLeft);
       timerEl.textContent = `${t}s`;
       timerEl.setAttribute("aria-label", `Time remaining ${t} seconds`);
@@ -1959,7 +2146,8 @@
       );
 
       const letters = ["A", "B", "C", "D", "E", "F"];
-      const modeLabel = s.mode === "unsolved" ? "Unsolved Retry" : s.title;
+      const modeLabel = s.mode === "unsolved" ? "Unsolved Retry" : s.mode === "bookmarked" ? "Bookmarked Practice" : s.title;
+      const isBookmarked = isQuestionBookmarked(q.id);
 
       el.quizSessionView.innerHTML = `
         <div class="session-box">
@@ -1970,10 +2158,15 @@
                 Question ${s.index + 1} of ${s.questions.length}
               </span>
             </div>
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <div id="sessionTimerPill" class="timer-pill ${s.timeLeft <= 5 ? "urgent" : ""}" role="timer" aria-label="Time remaining ${s.timeLeft} seconds" aria-live="off">
-                ${s.timeLeft}s
-              </div>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <button id="toggleBookmarkBtn" class="${isBookmarked ? "btn-primary" : "btn-ghost"} btn-sm" type="button" aria-pressed="${isBookmarked ? "true" : "false"}">
+                ${isBookmarked ? "Bookmarked" : "Bookmark"}
+              </button>
+              ${
+                s.timed
+                  ? `<div id="sessionTimerPill" class="timer-pill ${s.timeLeft <= 5 ? "urgent" : ""}" role="timer" aria-label="Time remaining ${s.timeLeft} seconds" aria-live="off">${s.timeLeft}s</div>`
+                  : `<span class="badge badge-neutral">Practice Mode</span>`
+              }
               <button id="endSessionEarlyBtn" class="btn-ghost btn-sm" type="button" aria-label="End this quiz session and view its summary" title="End the current session">
                 End Session
               </button>
@@ -1992,7 +2185,7 @@
                     class="option-btn ${isSelected ? "selected" : ""}"
                     data-opt-index="${idx}"
                     aria-pressed="${isSelected ? "true" : "false"}"
-                    aria-label="Option ${letters[idx] || idx + 1}: ${escapeHtml(optText)}${isSelected ? ', selected' : ''}"
+                    aria-label="Option ${letters[idx] || idx + 1}: ${escapeHtml(optText)}${isSelected ? ", selected" : ""}"
                     type="button"
                     ${disabled}
                   >
@@ -2009,7 +2202,7 @@
 
           <div class="session-footer">
             <div class="list-row-meta">
-              ${s.mode === "unsolved" ? "Choose an answer to submit it for review automatically." : "Choose one answer. It will be submitted automatically for review."}
+              ${s.mode === "unsolved" ? "Choose an answer to submit it for review automatically." : s.mode === "bookmarked" ? "Practice saved question and submit for review." : "Choose one answer. It will be submitted automatically for review."}
             </div>
             <div style="display: flex; gap: 10px;">
               <button
@@ -2027,6 +2220,12 @@
 
       const questionHeading = document.getElementById("currentQuestionText");
       if (questionHeading) questionHeading.focus();
+
+      document.getElementById("toggleBookmarkBtn").addEventListener("click", async () => {
+        await toggleBookmarkQuestion(q.id);
+        renderSessionQuestion();
+        if (s.timed && !s.submittedCurrent) startQuestionTimer(false);
+      });
 
       document.getElementById("endSessionEarlyBtn").addEventListener("click", () => {
         finishSession();
@@ -2075,7 +2274,6 @@
         s.submissionRefKey = db.ref("submissions").push().key;
         s.submissionQuestionId = question.id;
       }
-      const subRef = db.ref(`submissions/${s.submissionRefKey}`);
       const submissionPayload = {
         submissionId: s.submissionRefKey,
         uid,
@@ -2090,7 +2288,6 @@
       };
 
       try {
-        // One atomic multi-path update prevents a saved submission without its pending flag.
         const atomicUpdates = {
           [`submissions/${s.submissionRefKey}`]: submissionPayload,
           [`userData/${uid}/pendingQuestions/${question.id}`]: true
@@ -2098,13 +2295,13 @@
         if (s.mode === "unsolved") {
           atomicUpdates[`userData/${uid}/unresolvedQuestions/${question.id}`] = null;
         }
-        // Reusing the same key makes retries idempotent if Firebase committed before a connection error.
         await db.ref().update(atomicUpdates);
 
         if (!s.submissionCounted) {
           s.answeredCount += 1;
           s.sentForReviewCount += 1;
           if (s.mode === "unsolved") s.fromUnsolvedCount += 1;
+          if (s.mode === "bookmarked") s.fromBookmarkedCount += 1;
           s.submissionCounted = true;
         }
         s.submissionInFlight = false;
@@ -2114,7 +2311,6 @@
           fb.textContent = "Your answer has been submitted for review. Select Next Question to continue.";
           fb.classList.remove("hidden");
         }
-        // Presence is non-critical; it must never cause a saved submission to be retried.
         touchUserPresence(state.user, `playing (${s.title})`).catch((err) => console.warn("Presence update skipped:", err));
         const nextBtn = document.getElementById("nextQuestionBtn");
         if (nextBtn) {
@@ -2133,15 +2329,16 @@
         }
         showToast("Submission not confirmed. Please retry the selected answer.");
         renderSessionQuestion();
-        // Keep the existing remaining time; if it has expired, permit a retry without creating another submission.
-        s.timeLeft = Math.max(s.timeLeft, 5);
-        startQuestionTimer(false);
+        if (s.timed) {
+          s.timeLeft = Math.max(s.timeLeft, 5);
+          startQuestionTimer(false);
+        }
       }
     }
 
     async function handleQuestionTimeout() {
       const s = state.session;
-      if (!s || s.submittedCurrent || s.finished || !state.user) return;
+      if (!s || s.submittedCurrent || s.finished || !state.user || !s.timed) return;
 
       s.submittedCurrent = true;
       s.timedOutCount += 1;
@@ -2150,7 +2347,7 @@
         fb.className = "feedback-banner feedback-warning";
         fb.textContent = s.mode === "new"
           ? "Time is up. No answer was submitted; this question remains in New and will be available again."
-          : "Time is up. This question remains in your Unsolved list for another attempt.";
+          : "Time is up. This question remains in your list for another attempt.";
         fb.classList.remove("hidden");
       }
       const nextBtn = document.getElementById("nextQuestionBtn");
@@ -2175,16 +2372,52 @@
         s.submissionInFlight = false;
         s.timeLeft = SECONDS_PER_QUESTION;
         renderSessionQuestion();
-        startQuestionTimer();
+        if (s.timed) startQuestionTimer();
       } else {
         finishSession();
+      }
+    }
+
+    async function recordSessionStreakAndStats(s) {
+      if (!state.user || state.isOwner || !s) return;
+      if (s.answeredCount <= 0 && s.timedOutCount <= 0) return;
+
+      const todayKey = getDayKey(0);
+      const yesterdayKey = getDayKey(-1);
+      const prevStats = (state.userData && state.userData.stats) || {};
+      let nextStreak = Number(prevStats.streakDays || 0);
+
+      if (prevStats.lastPlayedDayKey === todayKey) {
+        nextStreak = Math.max(1, nextStreak);
+      } else if (prevStats.lastPlayedDayKey === yesterdayKey) {
+        nextStreak = nextStreak + 1;
+      } else {
+        nextStreak = 1;
+      }
+
+      const attempts = Math.max(1, s.answeredCount + s.timedOutCount);
+      const accuracy = Math.round((s.answeredCount / attempts) * 100);
+      const nextSessions = Number(prevStats.sessionsCompleted || 0) + 1;
+      const nextBestAccuracy = Math.max(Number(prevStats.bestAccuracy || 0), accuracy);
+
+      try {
+        await db.ref(`userData/${state.user.uid}/stats`).update({
+          streakDays: nextStreak,
+          lastPlayedDayKey: todayKey,
+          sessionsCompleted: nextSessions,
+          bestAccuracy: nextBestAccuracy
+        });
+      } catch (err) {
+        console.warn("Could not update streak stats:", err);
       }
     }
 
     function finishSession() {
       clearTimer();
       if (!state.session) return;
-      state.session.finished = true;
+      const s = state.session;
+      s.finished = true;
+      recordSessionStreakAndStats(s);
       if (state.user) {
         touchUserPresence(state.user, "online");
       }
@@ -2216,8 +2449,8 @@
               <div class="summary-stat-label">Sent for Review</div>
             </div>
             <div class="summary-stat">
-              <div class="summary-stat-value">${s.fromUnsolvedCount}</div>
-              <div class="summary-stat-label">From Unsolved</div>
+              <div class="summary-stat-value">${s.fromUnsolvedCount + s.fromBookmarkedCount}</div>
+              <div class="summary-stat-label">Practice / Retry</div>
             </div>
             <div class="summary-stat">
               <div class="summary-stat-value">${s.timedOutCount}</div>
@@ -2259,17 +2492,58 @@
         .map((qid) => {
           const q = getQuestionById(qid);
           const text = q ? q.question || q.text || qid : `Question (${qid})`;
+          const bookmarked = isQuestionBookmarked(qid);
           return `
             <div class="list-row">
               <div>
                 <div class="list-row-title">${escapeHtml(text)}</div>
                 <div class="list-row-meta">ID: ${escapeHtml(qid)}</div>
               </div>
-              <span class="badge badge-warning">Unsolved</span>
+              <div class="admin-actions">
+                <button class="btn-ghost btn-sm bookmark-row-btn" data-qid="${escapeHtml(qid)}" type="button">${bookmarked ? "Bookmarked" : "Bookmark"}</button>
+                <span class="badge badge-warning">Unsolved</span>
+              </div>
             </div>
           `;
         })
         .join("");
+
+      el.unsolvedList.querySelectorAll(".bookmark-row-btn").forEach((btn) => {
+        btn.addEventListener("click", () => toggleBookmarkQuestion(btn.getAttribute("data-qid")));
+      });
+    }
+
+    function renderBookmarkedTab() {
+      if (state.isOwner) return;
+      const ids = getBookmarkedQuestionIds();
+      el.startBookmarkedSessionBtn.disabled = ids.length === 0;
+
+      if (ids.length === 0) {
+        el.bookmarkedList.innerHTML = `<div class="empty-state">No bookmarked questions yet. Tap Bookmark during any session to save questions here.</div>`;
+        return;
+      }
+
+      el.bookmarkedList.innerHTML = ids
+        .map((qid) => {
+          const q = getQuestionById(qid);
+          const text = q ? q.question || q.text || qid : `Question (${qid})`;
+          return `
+            <div class="list-row">
+              <div>
+                <div class="list-row-title">${escapeHtml(text)}</div>
+                <div class="list-row-meta">ID: ${escapeHtml(qid)}</div>
+              </div>
+              <div class="admin-actions">
+                <button class="btn-danger-outline btn-sm remove-bookmark-btn" data-qid="${escapeHtml(qid)}" type="button">Remove</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      el.bookmarkedList.querySelectorAll(".remove-bookmark-btn").forEach((btn) => {
+        btn.addEventListener("click", () => toggleBookmarkQuestion(btn.getAttribute("data-qid")));
+      });
     }
 
     function renderCreditedTab() {
@@ -2377,7 +2651,6 @@
         }
         if (optionTexts.includes(key)) return chosen === key ? "correct" : "wrong";
       }
-      // If the key is a letter but the question/options are unavailable, do not guess.
       if (/^(option|answer)?\s*[a-f]$/.test(key)) return "pending";
       return "wrong";
     }
@@ -2389,7 +2662,6 @@
       if (requestedAction === "unresolved" && answerStatus !== "wrong") return { status: answerStatus };
       if (!item || !item.subId) throw new Error("Submission identifier is missing.");
 
-      // A short transaction lock prevents two admin tabs from reviewing the same submission at once.
       const submissionRef = db.ref(`submissions/${item.subId}`);
       const lock = await submissionRef.transaction((current) => {
         if (!current || current.reviewed === true) return;
@@ -2407,7 +2679,6 @@
         await markSubmissionUnresolved({ ...item, ...lock.snapshot.val() });
         return { status: "unresolved" };
       } catch (err) {
-        // Release the lock on failure so the item can be retried. Credit ledger transactions are idempotent.
         await submissionRef.update({ reviewing: null, reviewLockAt: null }).catch(() => {});
         throw err;
       }
@@ -2530,7 +2801,7 @@
                   ${escapeHtml(u.name)} ${u.email ? `• ${escapeHtml(u.email)}` : ""}
                 </div>
                 <div class="list-row-meta">
-                  Credits: <strong>${u.credits}</strong> • Credited Qs: ${u.creditedCount} • Unsolved Qs: ${u.unsolvedCount} • Pending: ${u.pendingCount}
+                  Credits: <strong>${u.credits}</strong> • Streak: <strong>${u.streakDays}d</strong> • Credited Qs: ${u.creditedCount} • Unsolved Qs: ${u.unsolvedCount} • Pending: ${u.pendingCount}
                 </div>
               </div>
               <div class="admin-actions">
@@ -2702,6 +2973,7 @@
         updateBadges();
         if (state.activeTab === "new") renderNewTab();
         if (state.activeTab === "unsolved") renderUnsolvedTab();
+        if (state.activeTab === "bookmarked") renderBookmarkedTab();
         if (state.activeTab === "credited") renderCreditedTab();
         if (state.activeTab === "admin") renderAdminTab();
       });
@@ -2719,11 +2991,19 @@
           solvedQuestions: val.solvedQuestions || {},
           creditedQuestions: val.creditedQuestions || {},
           unresolvedQuestions: val.unresolvedQuestions || {},
-          pendingQuestions: val.pendingQuestions || {}
+          pendingQuestions: val.pendingQuestions || {},
+          bookmarkedQuestions: val.bookmarkedQuestions || {},
+          stats: {
+            streakDays: Number((val.stats && val.stats.streakDays) || 0),
+            lastPlayedDayKey: (val.stats && val.stats.lastPlayedDayKey) || "",
+            sessionsCompleted: Number((val.stats && val.stats.sessionsCompleted) || 0),
+            bestAccuracy: Number((val.stats && val.stats.bestAccuracy) || 0)
+          }
         };
         updateBadges();
         if (state.activeTab === "new") renderNewTab();
         if (state.activeTab === "unsolved") renderUnsolvedTab();
+        if (state.activeTab === "bookmarked") renderBookmarkedTab();
         if (state.activeTab === "credited") renderCreditedTab();
       });
 
@@ -2758,6 +3038,13 @@
         });
       }
     }
+
+    el.sessionModeSelect.addEventListener("change", (e) => {
+      state.sessionMode = e.target.value === "practice" ? "practice" : "timed";
+      if (!state.isOwner && state.activeTab === "new" && !state.session) {
+        renderNewTab();
+      }
+    });
 
     // Modal & Policy Button Listeners
     document.getElementById("topAboutBtn").addEventListener("click", () => openInfoModal("about"));
@@ -2809,7 +3096,6 @@
       state.session = null;
       el.confirmDeleteMyDataBtn.disabled = true;
       try {
-        // Read only this user's submissions, then delete them atomically with profile and credits.
         const ownSubsSnap = await db.ref("submissions").orderByChild("uid").equalTo(uid).once("value");
         const updates = {
           [`userData/${uid}`]: null,
@@ -2818,10 +3104,17 @@
         ownSubsSnap.forEach((child) => { updates[`submissions/${child.key}`] = null; });
         await db.ref().update(updates);
         state.dataDeletedThisSession = true;
-        state.userData = { solvedQuestions: {}, creditedQuestions: {}, unresolvedQuestions: {}, pendingQuestions: {} };
+        state.userData = {
+          solvedQuestions: {},
+          creditedQuestions: {},
+          unresolvedQuestions: {},
+          pendingQuestions: {},
+          bookmarkedQuestions: {},
+          stats: { streakDays: 0, lastPlayedDayKey: "", sessionsCompleted: 0, bestAccuracy: 0 }
+        };
         state.credits = 0;
         closeDeleteMyDataModal();
-        showToast("Your profile, quiz progress, credits and submissions have been deleted. Signing out…");
+        showToast("Your profile, quiz progress, bookmarks, streak, credits and submissions have been deleted. Signing out…");
         await auth.signOut();
       } catch (err) {
         console.error("Error deleting user data:", err);
@@ -2876,6 +3169,7 @@
 
     el.tabNewBtn.addEventListener("click", () => switchTab("new"));
     el.tabUnsolvedBtn.addEventListener("click", () => switchTab("unsolved"));
+    el.tabBookmarkedBtn.addEventListener("click", () => switchTab("bookmarked"));
     el.tabCreditedBtn.addEventListener("click", () => switchTab("credited"));
     el.tabAdminBtn.addEventListener("click", () => switchTab("admin"));
     el.tabUsersBtn.addEventListener("click", () => switchTab("users"));
@@ -2899,12 +3193,29 @@
       });
     });
 
+    el.startBookmarkedSessionBtn.addEventListener("click", () => {
+      if (state.isOwner) return;
+      const ids = getBookmarkedQuestionIds();
+      const qs = ids
+        .map((qid) => getQuestionById(qid))
+        .filter(Boolean);
+
+      if (qs.length === 0) {
+        showToast("No bookmarked questions available to start.");
+        return;
+      }
+
+      startSession({
+        mode: "bookmarked",
+        title: "Bookmarked Questions",
+        questions: shuffleArray(qs).slice(0, QUESTIONS_PER_SESSION)
+      });
+    });
+
     el.smartAutoReviewBtn.addEventListener("click", runSmartAutoReview);
     el.creditAllBtn.addEventListener("click", runBulkCreditAll);
     el.unresolvedAllBtn.addEventListener("click", runBulkUnresolvedAll);
 
-
-    // Ensure every visible button has a non-empty accessible name for TalkBack and other screen readers.
     document.querySelectorAll("button").forEach((button) => {
       if (!button.hasAttribute("aria-label") && !button.textContent.trim()) {
         button.setAttribute("aria-label", button.getAttribute("title") || "Action button");
@@ -2914,7 +3225,6 @@
       }
     });
 
-    // Keep keyboard focus inside an open modal and return it to the trigger when closed.
     document.addEventListener("keydown", (e) => {
       const activeModal = el.deleteMyDataModal.classList.contains("open") ? el.deleteMyDataModal
         : el.infoModalBackdrop.classList.contains("open") ? el.infoModalBackdrop : null;
@@ -2932,6 +3242,8 @@
         closeDeleteMyDataModal();
       }
     });
+
+    syncOfflineBanner();
 
     auth.onAuthStateChanged((user) => {
       clearTimer();
@@ -2981,7 +3293,9 @@
           solvedQuestions: {},
           creditedQuestions: {},
           unresolvedQuestions: {},
-          pendingQuestions: {}
+          pendingQuestions: {},
+          bookmarkedQuestions: {},
+          stats: { streakDays: 0, lastPlayedDayKey: "", sessionsCompleted: 0, bestAccuracy: 0 }
         };
         state.submissions = {};
         state.allUsersData = {};
