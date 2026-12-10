@@ -51,6 +51,16 @@ jobs:
           echo "KEY_PASS=$CLEAN_PASS" >> $GITHUB_ENV
           echo "KEY_ALIAS=$CLEAN_ALIAS" >> $GITHUB_ENV
 
+      - name: Prepare Secret bilal9
+        env:
+          RAW_BILAL9: ${{ secrets.bilal9 }}
+        run: |
+          CLEAN_BILAL9=$(printf '%s' "$RAW_BILAL9" | LC_ALL=C tr -cd '\041-\176')
+          if [ -n "$CLEAN_BILAL9" ]; then
+            echo "::add-mask::$CLEAN_BILAL9"
+          fi
+          echo "BILAL9_VAL=$CLEAN_BILAL9" >> $GITHUB_ENV
+
       - name: Create Android WebView Quiz App Project
         run: |
           mkdir -p android-project/app/src/main/java/com/bilal/quizapp
@@ -62,6 +72,11 @@ jobs:
               cp -r "$item" android-project/app/src/main/assets/ 2>/dev/null || true
             fi
           done
+
+          # اگر bilal9 میں کوئی ویلیو موجود ہو تو اسے assets میں محفوظ کریں
+          if [ -n "$BILAL9_VAL" ]; then
+            printf '%s' "$BILAL9_VAL" > android-project/app/src/main/assets/bilal9.txt
+          fi
 
           cat << 'EOF' > android-project/settings.gradle
           pluginManagement {
