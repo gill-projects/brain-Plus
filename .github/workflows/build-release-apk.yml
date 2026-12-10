@@ -31,6 +31,26 @@ jobs:
           base64 --decode keystore_b64.txt > release-key.keystore
           rm -f keystore_b64.txt
 
+      - name: Prepare Clean Signing Credentials from bilal2 and bilal3
+        env:
+          RAW_BILAL2: ${{ secrets.bilal2 }}
+          RAW_BILAL3: ${{ secrets.bilal3 }}
+        run: |
+          CLEAN_PASS=$(printf '%s' "$RAW_BILAL2" | LC_ALL=C tr -cd '\041-\176')
+          if [ -z "$CLEAN_PASS" ]; then
+            CLEAN_PASS="Bilal@Quiz2026#"
+          fi
+
+          CLEAN_ALIAS=$(printf '%s' "$RAW_BILAL3" | LC_ALL=C tr -cd '\041-\176')
+          if [ -z "$CLEAN_ALIAS" ]; then
+            CLEAN_ALIAS="bilal_quiz_key"
+          fi
+
+          echo "::add-mask::$CLEAN_PASS"
+          echo "STORE_PASS=$CLEAN_PASS" >> $GITHUB_ENV
+          echo "KEY_PASS=$CLEAN_PASS" >> $GITHUB_ENV
+          echo "KEY_ALIAS=$CLEAN_ALIAS" >> $GITHUB_ENV
+
       - name: Create Android WebView Quiz App Project
         run: |
           mkdir -p android-project/app/src/main/java/com/bilal/quizapp
@@ -79,9 +99,9 @@ jobs:
               id 'com.android.application'
           }
 
-          def rawSecret2 = System.getenv("SECRET_BILAL2") ?: "Bilal@Quiz2026#"
-          def cleanSecret2 = rawSecret2.trim()
-          def keyAliasName = "bilal_quiz_key"
+          def storePassVal = System.getenv("STORE_PASS") ?: "Bilal@Quiz2026#"
+          def keyPassVal = System.getenv("KEY_PASS") ?: "Bilal@Quiz2026#"
+          def keyAliasVal = System.getenv("KEY_ALIAS") ?: "bilal_quiz_key"
 
           android {
               namespace 'com.bilal.quizapp'
@@ -98,9 +118,9 @@ jobs:
               signingConfigs {
                   release {
                       storeFile file("../../release-key.keystore")
-                      storePassword cleanSecret2
-                      keyAlias keyAliasName
-                      keyPassword cleanSecret2
+                      storePassword storePassVal
+                      keyAlias keyAliasVal
+                      keyPassword keyPassVal
                   }
               }
 
@@ -173,8 +193,6 @@ jobs:
           EOF
 
       - name: Build Signed Release APK
-        env:
-          SECRET_BILAL2: ${{ secrets.bilal2 }}
         run: |
           cd android-project
           gradle wrapper --gradle-version 8.4 --distribution-type bin --no-daemon
