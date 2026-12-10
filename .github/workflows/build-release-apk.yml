@@ -1,29 +1,173 @@
-name: Generate Keystore
+name: Build Release APK
 
 on:
   workflow_dispatch:
 
 jobs:
-  generate:
+  build-apk:
     runs-on: ubuntu-latest
-    steps:
-      - name: Create Keystore and Base64
-        run: |
-          keytool -genkeypair -v \
-            -keystore release-key.keystore \
-            -alias bilal_quiz_key \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -storepass "Bilal@Quiz2026#" \
-            -keypass "Bilal@Quiz2026#" \
-            -dname "CN=QuizApp, OU=Mobile, O=GillProjects, L=Kamoke, S=Punjab, C=PK"
-          base64 -w 0 release-key.keystore > keystore_base64.txt
 
-      - name: Upload Keystore Files
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Decode Keystore from Secret bilal1
+        run: |
+          echo "${{ secrets.bilal1 }}" | tr -d '[:space:]' > keystore_b64.txt
+          base64 --decode keystore_b64.txt > release-key.keystore
+          rm -f keystore_b64.txt
+
+      - name: Create Android WebView Quiz App Project
+        run: |
+          mkdir -p android-project/app/src/main/java/com/bilal/quizapp
+          mkdir -p android-project/app/src/main/res/layout
+          mkdir -p android-project/app/src/main/res/values
+          mkdir -p android-project/app/src/main/assets
+
+          # Copy web files (index.html, assets, etc.) into Android assets
+          for item in *; do
+            if [ "$item" != "android-project" ] && [ "$item" != ".github" ]; then
+              cp -r "$item" android-project/app/src/main/assets/ 2>/dev/null || true
+            fi
+          done
+
+          cat << 'EOF' > android-project/settings.gradle
+          rootProject.name = "QuizApp"
+          include ':app'
+          EOF
+
+          cat << 'EOF' > android-project/build.gradle
+          buildscript {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+              dependencies {
+                  classpath 'com.android.tools.build:gradle:8.2.2'
+              }
+          }
+          allprojects {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          EOF
+
+          cat << 'EOF' > android-project/gradle.properties
+          org.gradle.jvmargs=-Xmx2048m
+          android.useAndroidX=true
+          EOF
+
+          cat << 'EOF' > android-project/app/build.gradle
+          plugins {
+              id 'com.android.application'
+          }
+
+          def rawSecret2 = System.getenv("SECRET_BILAL2") ?: "Bilal@Quiz2026#"
+          def cleanSecret2 = rawSecret2.trim()
+          def keyAliasName = "bilal_quiz_key"
+
+          android {
+              namespace 'com.bilal.quizapp'
+              compileSdk 34
+
+              defaultConfig {
+                  applicationId "com.bilal.quizapp"
+                  minSdk 21
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+              }
+
+              signingConfigs {
+                  release {
+                      storeFile file("../../release-key.keystore")
+                      storePassword cleanSecret2
+                      keyAlias keyAliasName
+                      keyPassword cleanSecret2
+                  }
+              }
+
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
+              }
+          }
+
+          dependencies {
+              implementation 'androidx.appcompat:appcompat:1.6.1'
+              implementation 'androidx.webkit:webkit:1.9.0'
+          }
+          EOF
+
+          cat << 'EOF' > android-project/app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <application
+                  android:allowBackup="true"
+                  android:label="Quiz App"
+                  android:usesCleartextTraffic="true"
+                  android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > android-project/app/src/main/java/com/bilal/quizapp/MainActivity.java
+          package com.bilal.quizapp;
+
+          import android.os.Bundle;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import androidx.appcompat.app.AppCompatActivity;
+
+          public class MainActivity extends AppCompatActivity {
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  WebView webView = new WebView(this);
+                  WebSettings settings = webView.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setAllowFileAccess(true);
+                  webView.setWebViewClient(new WebViewClient());
+                  webView.loadUrl("file:///android_asset/index.html");
+                  setContentView(webView);
+              }
+          }
+          EOF
+
+      - name: Build Signed Release APK
+        env:
+          SECRET_BILAL2: ${{ secrets.bilal2 }}
+        run: |
+          cd android-project
+          gradle assembleRelease --no-daemon
+
+      - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: my-keystore-files
-          path: |
-            release-key.keystore
-            keystore_base64.txt
+          name: quiz-release-apk
+          path: android-project/app/build/outputs/apk/release/*.apk
