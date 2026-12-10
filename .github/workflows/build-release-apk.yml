@@ -44,25 +44,27 @@ jobs:
           done
 
           cat << 'EOF' > android-project/settings.gradle
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
           rootProject.name = "QuizApp"
           include ':app'
           EOF
 
           cat << 'EOF' > android-project/build.gradle
-          buildscript {
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-              dependencies {
-                  classpath 'com.android.tools.build:gradle:8.2.2'
-              }
-          }
-          allprojects {
-              repositories {
-                  google()
-                  mavenCentral()
-              }
+          plugins {
+              id 'com.android.application' version '8.2.2' apply false
           }
           EOF
 
@@ -175,7 +177,8 @@ jobs:
           SECRET_BILAL2: ${{ secrets.bilal2 }}
         run: |
           cd android-project
-          gradle assembleRelease --no-daemon --stacktrace
+          gradle wrapper --gradle-version 8.4 --distribution-type bin --no-daemon
+          ./gradlew assembleRelease --no-daemon --stacktrace
 
       - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
