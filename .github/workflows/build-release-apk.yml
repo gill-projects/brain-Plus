@@ -1,0 +1,29 @@
+name: Generate Keystore
+
+on:
+  workflow_dispatch:
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create Keystore and Base64
+        run: |
+          keytool -genkeypair -v \
+            -keystore release-key.keystore \
+            -alias bilal_quiz_key \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass "Bilal@Quiz2026#" \
+            -keypass "Bilal@Quiz2026#" \
+            -dname "CN=QuizApp, OU=Mobile, O=GillProjects, L=Kamoke, S=Punjab, C=PK"
+          base64 -w 0 release-key.keystore > keystore_base64.txt
+
+      - name: Upload Keystore Files
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-keystore-files
+          path: |
+            release-key.keystore
+            keystore_base64.txt
