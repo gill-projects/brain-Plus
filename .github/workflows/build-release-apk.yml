@@ -51,15 +51,14 @@ jobs:
           echo "KEY_PASS=$CLEAN_PASS" >> $GITHUB_ENV
           echo "KEY_ALIAS=$CLEAN_ALIAS" >> $GITHUB_ENV
 
-      - name: Prepare Secret bilal9
+      - name: Prepare Secret bilal9 (google-services.json)
         env:
           RAW_BILAL9: ${{ secrets.bilal9 }}
         run: |
-          CLEAN_BILAL9=$(printf '%s' "$RAW_BILAL9" | LC_ALL=C tr -cd '\041-\176')
-          if [ -n "$CLEAN_BILAL9" ]; then
-            echo "::add-mask::$CLEAN_BILAL9"
+          if [ -n "$RAW_BILAL9" ]; then
+            echo "::add-mask::$RAW_BILAL9"
           fi
-          echo "BILAL9_VAL=$CLEAN_BILAL9" >> $GITHUB_ENV
+          printf '%s' "$RAW_BILAL9" > bilal9_json.txt
 
       - name: Create Android WebView Quiz App Project
         run: |
@@ -68,14 +67,20 @@ jobs:
           mkdir -p android-project/app/src/main/assets
 
           for item in *; do
-            if [ "$item" != "android-project" ] && [ "$item" != ".github" ]; then
+            if [ "$item" != "android-project" ] && [ "$item" != ".github" ] && [ "$item" != "release-key.keystore" ] && [ "$item" != "bilal9_json.txt" ]; then
               cp -r "$item" android-project/app/src/main/assets/ 2>/dev/null || true
             fi
           done
 
-          # اگر bilal9 میں کوئی ویلیو موجود ہو تو اسے assets میں محفوظ کریں
-          if [ -n "$BILAL9_VAL" ]; then
-            printf '%s' "$BILAL9_VAL" > android-project/app/src/main/assets/bilal9.txt
+          if [ -s bilal9_json.txt ]; then
+            cp bilal9_json.txt android-project/app/google-services.json
+            rm -f android-project/app/src/main/assets/bilal9_json.txt
+            echo "Placed bilal9 JSON at android-project/app/google-services.json"
+          fi
+
+          HAS_GS="false"
+          if [ -f android-project/app/google-services.json ]; then
+            HAS_GS="true"
           fi
 
           cat << 'EOF' > android-project/settings.gradle
@@ -100,6 +105,7 @@ jobs:
           cat << 'EOF' > android-project/build.gradle
           plugins {
               id 'com.android.application' version '8.2.2' apply false
+              id 'com.google.gms.google-services' version '4.4.2' apply false
           }
           EOF
 
@@ -109,9 +115,10 @@ jobs:
           android.nonTransitiveRClass=true
           EOF
 
-          cat << 'EOF' > android-project/app/build.gradle
+          cat << EOF > android-project/app/build.gradle
           plugins {
               id 'com.android.application'
+          $(if [ "$HAS_GS" = "true" ]; then echo "    id 'com.google.gms.google-services'"; fi)
           }
 
           def storePassVal = System.getenv("STORE_PASS") ?: "Bilal@Quiz2026#"
@@ -186,23 +193,42 @@ jobs:
           package com.bilal.quizapp;
 
           import android.os.Bundle;
+          import android.webkit.WebChromeClient;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
           import androidx.appcompat.app.AppCompatActivity;
 
           public class MainActivity extends AppCompatActivity {
+              private WebView webView;
+
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  WebView webView = new WebView(this);
+                  webView = new WebView(this);
                   WebSettings settings = webView.getSettings();
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
+                  settings.setDatabaseEnabled(true);
                   settings.setAllowFileAccess(true);
+                  settings.setAllowContentAccess(true);
+                  settings.setJavaScriptCanOpenWindowsAutomatically(true);
+                  settings.setSupportMultipleWindows(true);
+                  settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+
                   webView.setWebViewClient(new WebViewClient());
+                  webView.setWebChromeClient(new WebChromeClient());
                   webView.loadUrl("file:///android_asset/index.html");
                   setContentView(webView);
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (webView != null && webView.canGoBack()) {
+                      webView.goBack();
+                  } else {
+                      super.onBackPressed();
+                  }
               }
           }
           EOF
