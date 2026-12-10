@@ -1,0 +1,8 @@
+      - name: Print Keystore SHA-1
+        env:
+          STORE_PASS: ${{ secrets.bilal2 }}
+          KEY_ALIAS: ${{ secrets.bilal3 }}
+        run: |
+          PASS_CLEAN=$(printf '%s' "$STORE_PASS" | LC_ALL=C tr -cd '\041-\176')
+          ALIAS_CLEAN=$(printf '%s' "$KEY_ALIAS" | LC_ALL=C tr -cd '\041-\176')
+          keytool -list -v -keystore release-key.keystore -alias "${ALIAS_CLEAN:-bilal_quiz_key}" -storepass "${PASS_CLEAN:-Bilal@Quiz2026#}" | grep -i "SHA1:" || true
