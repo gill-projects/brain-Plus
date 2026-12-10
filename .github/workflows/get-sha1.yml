@@ -1,8 +1,30 @@
-      - name: Print Keystore SHA-1
-        env:
-          STORE_PASS: ${{ secrets.bilal2 }}
-          KEY_ALIAS: ${{ secrets.bilal3 }}
+name: Get Keystore SHA-1
+
+on:
+  workflow_dispatch:
+
+jobs:
+  print-sha1:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Decode Keystore from bilal1
         run: |
-          PASS_CLEAN=$(printf '%s' "$STORE_PASS" | LC_ALL=C tr -cd '\041-\176')
-          ALIAS_CLEAN=$(printf '%s' "$KEY_ALIAS" | LC_ALL=C tr -cd '\041-\176')
-          keytool -list -v -keystore release-key.keystore -alias "${ALIAS_CLEAN:-bilal_quiz_key}" -storepass "${PASS_CLEAN:-Bilal@Quiz2026#}" | grep -i "SHA1:" || true
+          echo "${{ secrets.bilal1 }}" | tr -d '[:space:]' > keystore_b64.txt
+          base64 --decode keystore_b64.txt > release-key.keystore
+          rm -f keystore_b64.txt
+
+      - name: Show SHA-1 Fingerprint
+        env:
+          RAW_PASS: ${{ secrets.bilal2 }}
+          RAW_ALIAS: ${{ secrets.bilal3 }}
+        run: |
+          CLEAN_PASS=$(printf '%s' "$RAW_PASS" | LC_ALL=C tr -cd '\041-\176')
+          CLEAN_ALIAS=$(printf '%s' "$RAW_ALIAS" | LC_ALL=C tr -cd '\041-\176')
+          keytool -list -v -keystore release-key.keystore -alias "${CLEAN_ALIAS:-bilal_quiz_key}" -storepass "${CLEAN_PASS:-Bilal@Quiz2026#}" | grep -E "SHA1:|SHA256:" || true
