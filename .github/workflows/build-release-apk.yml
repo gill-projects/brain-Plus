@@ -17,8 +17,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Set up Android SDK Paths
+        run: |
+          SDK_ROOT="/usr/local/lib/android/sdk"
+          echo "ANDROID_HOME=$SDK_ROOT" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> $GITHUB_ENV
+          echo "$SDK_ROOT/cmdline-tools/latest/bin:$SDK_ROOT/platform-tools" >> $GITHUB_PATH
+          yes | sdkmanager --sdk_root=$SDK_ROOT "platforms;android-34" "build-tools;34.0.0" "platform-tools" || true
 
       - name: Decode Keystore from Secret bilal1
         run: |
@@ -33,7 +38,6 @@ jobs:
           mkdir -p android-project/app/src/main/res/values
           mkdir -p android-project/app/src/main/assets
 
-          # Copy web files (index.html, assets, etc.) into Android assets
           for item in *; do
             if [ "$item" != "android-project" ] && [ "$item" != ".github" ]; then
               cp -r "$item" android-project/app/src/main/assets/ 2>/dev/null || true
