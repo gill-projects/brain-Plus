@@ -51,14 +51,14 @@ jobs:
           echo "KEY_PASS=$CLEAN_PASS" >> $GITHUB_ENV
           echo "KEY_ALIAS=$CLEAN_ALIAS" >> $GITHUB_ENV
 
-      - name: Prepare Secret bilal9 (google-services.json)
+      - name: Prepare Secret bilal9
         env:
           RAW_BILAL9: ${{ secrets.bilal9 }}
         run: |
           if [ -n "$RAW_BILAL9" ]; then
             echo "::add-mask::$RAW_BILAL9"
           fi
-          printf '%s' "$RAW_BILAL9" > bilal9_json.txt
+          printf '%s' "$RAW_BILAL9" > bilal9
 
       - name: Create Android WebView Quiz App Project
         run: |
@@ -67,20 +67,31 @@ jobs:
           mkdir -p android-project/app/src/main/assets
 
           for item in *; do
-            if [ "$item" != "android-project" ] && [ "$item" != ".github" ] && [ "$item" != "release-key.keystore" ] && [ "$item" != "bilal9_json.txt" ]; then
+            if [ "$item" != "android-project" ] && [ "$item" != ".github" ] && [ "$item" != "release-key.keystore" ] && [ "$item" != "bilal9" ]; then
               cp -r "$item" android-project/app/src/main/assets/ 2>/dev/null || true
             fi
           done
 
-          if [ -s bilal9_json.txt ]; then
-            cp bilal9_json.txt android-project/app/google-services.json
-            rm -f android-project/app/src/main/assets/bilal9_json.txt
-            echo "Placed bilal9 JSON at android-project/app/google-services.json"
-          fi
-
-          HAS_GS="false"
-          if [ -f android-project/app/google-services.json ]; then
-            HAS_GS="true"
+          VALID_GS="false"
+          if [ -s bilal9 ]; then
+            if grep -q '"project_info"' bilal9; then
+              cp bilal9 android-project/app/google-services.json
+              VALID_GS="true"
+              echo "Check bilal9: Valid JSON with project_info found."
+            else
+              tr -d '[:space:]' < bilal9 > bilal9_b64
+              base64 --decode bilal9_b64 > bilal9_decoded 2>/dev/null || true
+              if grep -q '"project_info"' bilal9_decoded 2>/dev/null; then
+                cp bilal9_decoded android-project/app/google-services.json
+                VALID_GS="true"
+                echo "Check bilal9: Decoded Base64 JSON with project_info found."
+              else
+                echo "Check bilal9: project_info not found; skipping google-services plugin so build continues."
+              fi
+              rm -f bilal9_b64 bilal9_decoded
+            fi
+          else
+            echo "Check bilal9: Empty; skipping google-services plugin so build continues."
           fi
 
           cat << 'EOF' > android-project/settings.gradle
@@ -118,7 +129,7 @@ jobs:
           cat << EOF > android-project/app/build.gradle
           plugins {
               id 'com.android.application'
-          $(if [ "$HAS_GS" = "true" ]; then echo "    id 'com.google.gms.google-services'"; fi)
+          $(if [ "$VALID_GS" = "true" ]; then echo "    id 'com.google.gms.google-services'"; fi)
           }
 
           def storePassVal = System.getenv("STORE_PASS") ?: "Bilal@Quiz2026#"
