@@ -64,7 +64,7 @@ jobs:
 
       - name: Create Android WebView Quiz App Project
         run: |
-          mkdir -p android-project/app/src/main/java/Com/knowledge/for/kids
+          mkdir -p android-project/app/src/main/java/com/bilal/insightplay
           mkdir -p android-project/app/src/main/res/values
           mkdir -p android-project/app/src/main/assets
 
@@ -133,9 +133,8 @@ jobs:
           def keyAliasVal = System.getenv("KEY_ALIAS") ?: "bilal_quiz_key"
 
           android {
-              namespace 'Com.knowledge.for.kids'
+              namespace 'com.bilal.insightplay'
               compileSdk 35
-              compileSdkVersion 35
 
               defaultConfig {
                   applicationId "Com.knowledge.for.kids"
@@ -202,8 +201,8 @@ jobs:
           </manifest>
           EOF
 
-          cat << 'EOF' > android-project/app/src/main/java/Com/knowledge/for/kids/MainActivity.java
-          package Com.knowledge.for.kids;
+          cat << 'EOF' > android-project/app/src/main/java/com/bilal/insightplay/MainActivity.java
+          package com.bilal.insightplay;
 
           import android.content.Intent;
           import android.net.Uri;
