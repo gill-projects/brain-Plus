@@ -308,7 +308,7 @@ jobs:
       - name: Build Release APK
         run: |
           cd android-project
-          gradle wrapper --gradle-version 8.7 --distribution-type bin --no-daemon
+          gradle wrapper --gradle-version 8.9 --distribution-type bin --no-daemon
           ./gradlew assembleRelease --no-daemon
 
       - name: Upload Release APK
