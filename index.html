@@ -2423,6 +2423,7 @@
         questionText: question.question || question.text || "",
         chosenOption: s.selectedOption,
         sourceMode: s.mode,
+        timed: Boolean(s.timed),
         reviewed: false,
         status: "pending",
         timestamp: firebase.database.ServerValue.TIMESTAMP
@@ -2818,7 +2819,12 @@
 
       try {
         if (requestedAction === "credit") {
-          await creditSubmission({ ...item, ...lock.snapshot.val() });
+          const fullItem = { ...item, ...lock.snapshot.val() };
+          if (fullItem.timed === false) {
+            await markSubmissionReviewedNoCredit(fullItem);
+            return { status: "reviewed-practice-no-credit" };
+          }
+          await creditSubmission(fullItem);
           return { status: "credited" };
         }
         await markSubmissionUnresolved({ ...item, ...lock.snapshot.val() });
@@ -2854,13 +2860,22 @@
           const keyVal = state.answerKeys ? state.answerKeys[item.questionId] : undefined;
           const answerStatus = getSubmissionAnswerStatus(item);
           const isBeingReviewed = item.reviewing === true;
-          const statusText = isBeingReviewed ? "Review in progress — please wait" : answerStatus === "correct" ? "Answer key match — eligible for credit"
+          const statusText = isBeingReviewed ? "Review in progress — please wait"
+            : answerStatus === "correct" ? (item.timed === false ? "Answer key match — Practice mode, no credit" : "Answer key match — eligible for credit")
             : answerStatus === "wrong" ? "Answer key mismatch — eligible for Unresolved"
             : "Answer key missing or unavailable — stays Pending";
           const statusClass = isBeingReviewed ? "badge-info" : answerStatus === "correct" ? "badge-success" : answerStatus === "wrong" ? "badge-danger" : "badge-warning";
           const keyHint = keyVal !== undefined && keyVal !== null && String(keyVal).trim() !== ""
             ? `<span><strong>Answer key:</strong> ${escapeHtml(typeof keyVal === "object" ? JSON.stringify(keyVal) : String(keyVal))}</span>`
             : `<span><strong>Answer key:</strong> Not set</span>`;
+          const isPracticeMode = item.timed === false;
+          const modeBadge = isPracticeMode
+            ? `<span class="badge badge-neutral">Practice Mode — no credit</span>`
+            : `<span class="badge badge-info">Timed Mode</span>`;
+          const approveLabel = isPracticeMode ? "Mark Reviewed (Practice — no credit)" : `Approve correct answer (+${CREDIT_REWARD})`;
+          const approveAriaLabel = isPracticeMode
+            ? "Mark this Practice-mode submission as reviewed; no credit is awarded in Practice mode"
+            : "Credit this submission only if its answer matches the answer key";
 
           return `
             <div class="review-card" data-sub-id="${escapeHtml(item.subId)}">
@@ -2871,12 +2886,13 @@
                     <span><strong>Player:</strong> ${escapeHtml(item.name || item.uid || "Unknown")}</span>
                     <span><strong>Chosen:</strong> ${escapeHtml(item.chosenOption || "—")}</span>
                     ${keyHint}
+                    ${modeBadge}
                     <span class="badge ${statusClass}" role="status">${statusText}</span>
                   </div>
                 </div>
                 <div class="admin-actions">
-                  <button class="btn-success btn-sm approve-one-btn" data-sub-id="${escapeHtml(item.subId)}" type="button" aria-label="Credit this submission only if its answer matches the answer key" title="Credit only a verified correct answer" ${answerStatus !== "correct" || isBeingReviewed ? "disabled" : ""}>
-                    Approve correct answer (+${CREDIT_REWARD})
+                  <button class="btn-success btn-sm approve-one-btn" data-sub-id="${escapeHtml(item.subId)}" type="button" aria-label="${approveAriaLabel}" title="${approveAriaLabel}" ${answerStatus !== "correct" || isBeingReviewed ? "disabled" : ""}>
+                    ${approveLabel}
                   </button>
                   <button class="btn-danger-outline btn-sm reject-one-btn" data-sub-id="${escapeHtml(item.subId)}" type="button" aria-label="Mark this submission unresolved only if its answer is wrong" title="Mark only a verified wrong answer unresolved" ${answerStatus !== "wrong" || isBeingReviewed ? "disabled" : ""}>
                     Mark wrong answer Unresolved
@@ -2895,7 +2911,13 @@
           if (item) {
             try {
               const result = await reviewSubmission(item, "credit");
-              showToast(result.status === "credited" ? "Correct answer credited." : result.status === "pending" ? "No answer key available; submission remains pending." : result.status === "already-reviewed" ? "This submission is already being reviewed or has been reviewed." : "This answer does not match the key and cannot be credited.");
+              showToast(
+                result.status === "credited" ? "Correct answer credited."
+                : result.status === "reviewed-practice-no-credit" ? "Marked reviewed. No credit awarded (Practice mode)."
+                : result.status === "pending" ? "No answer key available; submission remains pending."
+                : result.status === "already-reviewed" ? "This submission is already being reviewed or has been reviewed."
+                : "This answer does not match the key and cannot be credited."
+              );
             } catch (err) {
               console.error("Individual credit failed:", err);
               showToast("Could not credit this submission. It remains available for review.");
@@ -2998,6 +3020,7 @@
     async function creditSubmission(item) {
       if (!state.isOwner || !item || !item.uid || !item.questionId || !item.subId) return;
       if (getSubmissionAnswerStatus(item) !== "correct") throw new Error("Answer key validation failed: only correct answers can be credited.");
+      if (item.timed === false) throw new Error("Practice mode submissions are not eligible for credit.");
       const { subId, uid, questionId } = item;
       const dataRef = db.ref(`userData/${uid}`);
       const creditSnap = await db.ref(`userCredits/${uid}`).once("value");
@@ -3028,6 +3051,20 @@
       await db.ref().update(updates);
     }
 
+    async function markSubmissionReviewedNoCredit(item) {
+      if (!state.isOwner || !item || !item.uid || !item.questionId || !item.subId) return;
+      const { subId, uid, questionId } = item;
+      const updates = {};
+      updates[`submissions/${subId}/reviewed`] = true;
+      updates[`submissions/${subId}/status`] = "reviewed_practice_no_credit";
+      updates[`submissions/${subId}/reviewing`] = null;
+      updates[`submissions/${subId}/reviewLockAt`] = null;
+      updates[`userData/${uid}/pendingQuestions/${questionId}`] = null;
+      updates[`userData/${uid}/unresolvedQuestions/${questionId}`] = null;
+      updates[`userData/${uid}/solvedQuestions/${questionId}`] = true;
+      await db.ref().update(updates);
+    }
+
     async function markSubmissionUnresolved(item) {
       if (!state.isOwner || !item || !item.uid || !item.questionId || !item.subId) return;
       if (getSubmissionAnswerStatus(item) !== "wrong") throw new Error("Answer key validation failed: only wrong answers can be marked unresolved.");
@@ -3048,13 +3085,14 @@
       if (!state.isOwner) return;
       const pending = getPendingSubmissions();
       if (pending.length === 0) return;
-      let creditedCount = 0, unsolvedCount = 0, pendingCount = 0, failedCount = 0;
+      let creditedCount = 0, practiceNoCreditCount = 0, unsolvedCount = 0, pendingCount = 0, failedCount = 0;
       for (const item of pending) {
         const answerStatus = getSubmissionAnswerStatus(item);
         if (answerStatus === "pending") { pendingCount += 1; continue; }
         try {
           const result = await reviewSubmission(item, answerStatus === "correct" ? "credit" : "unresolved");
           if (result.status === "credited") creditedCount += 1;
+          else if (result.status === "reviewed-practice-no-credit") practiceNoCreditCount += 1;
           else if (result.status === "unresolved") unsolvedCount += 1;
           else pendingCount += 1;
         } catch (err) {
@@ -3062,23 +3100,24 @@
           failedCount += 1;
         }
       }
-      showToast(`Auto-Review complete: ${creditedCount} credited, ${unsolvedCount} unresolved, ${pendingCount} pending, ${failedCount} failed.`);
+      showToast(`Auto-Review complete: ${creditedCount} credited, ${practiceNoCreditCount} correct in Practice mode (no credit), ${unsolvedCount} unresolved, ${pendingCount} pending, ${failedCount} failed.`);
     }
 
     async function runBulkCreditAll() {
       if (!state.isOwner) return;
       const pending = getPendingSubmissions();
       if (pending.length === 0) return;
-      let credited = 0, skipped = 0, failed = 0;
+      let credited = 0, practiceNoCredit = 0, skipped = 0, failed = 0;
       for (const item of pending) {
         if (getSubmissionAnswerStatus(item) !== "correct") { skipped += 1; continue; }
         try {
           const result = await reviewSubmission(item, "credit");
           if (result.status === "credited") credited += 1;
+          else if (result.status === "reviewed-practice-no-credit") practiceNoCredit += 1;
           else skipped += 1;
         } catch (err) { console.error("Bulk credit failed for", item.subId, err); failed += 1; }
       }
-      showToast(`Credit for All: ${credited} correct answer(s) credited, ${skipped} skipped, ${failed} failed.`);
+      showToast(`Credit for All: ${credited} correct answer(s) credited, ${practiceNoCredit} correct in Practice mode (no credit), ${skipped} skipped, ${failed} failed.`);
     }
 
     async function runBulkUnresolvedAll() {
