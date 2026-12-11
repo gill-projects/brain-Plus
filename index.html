@@ -27,8 +27,6 @@
       --accent: #087e8b;
       --accent-hover: #06636e;
       --accent-text: #ffffff;
-      --topbar-bg: rgba(255, 255, 255, 0.97);
-      --modal-backdrop: rgba(6, 78, 59, 0.45);
       --success-bg: #e6f5ee;
       --success-border: #9acdb3;
       --success-text: #155b3b;
@@ -48,37 +46,6 @@
       --shadow-md: 0 10px 28px rgba(20, 43, 58, 0.09);
     }
 
-    body.dark-mode {
-      --bg: #0b131b;
-      --surface: #121d28;
-      --surface-soft: #182736;
-      --surface-muted: #213447;
-      --border: #25384b;
-      --border-strong: #37516b;
-      --text: #e8f1f8;
-      --text-secondary: #d4e2ee;
-      --text-muted: #98aec2;
-      --accent: #14a3b3;
-      --accent-hover: #0e8694;
-      --accent-text: #06141a;
-      --topbar-bg: rgba(18, 29, 40, 0.96);
-      --modal-backdrop: rgba(3, 8, 13, 0.72);
-      --success-bg: #112d22;
-      --success-border: #25644a;
-      --success-text: #7be0b1;
-      --warning-bg: #2e2410;
-      --warning-border: #785b1e;
-      --warning-text: #f7cf79;
-      --danger-bg: #321618;
-      --danger-border: #7e3338;
-      --danger-text: #ff9c98;
-      --info-bg: #12263a;
-      --info-border: #2a567d;
-      --info-text: #8cc5f5;
-      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
-      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.42);
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
@@ -92,7 +59,6 @@
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
       min-height: 100vh;
-      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     button, select {
@@ -128,7 +94,7 @@
       padding: 10px 14px;
       border-radius: 8px;
       background: var(--text);
-      color: var(--bg);
+      color: #fff;
       font-weight: 700;
     }
     .skip-link:focus { transform: translateY(0); }
@@ -192,7 +158,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: var(--topbar-bg);
+      background: rgba(255,255,255,.97);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
@@ -365,7 +331,7 @@
 
     .btn-success {
       background: var(--accent);
-      color: var(--accent-text);
+      color: #ffffff;
     }
 
     .btn-success:hover:not(:disabled) {
@@ -982,7 +948,7 @@
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: var(--modal-backdrop);
+      background: rgba(6, 78, 59, 0.45);
       display: none;
       align-items: center;
       justify-content: center;
@@ -1136,7 +1102,7 @@
     }
   </style>
 </head>
-<body class="dark-mode">
+<body>
   <a class="skip-link" href="#mainContent">Skip to main content</a>
   <div id="offlineBanner" class="offline-banner hidden" role="alert" aria-live="assertive">
     No internet connection detected. InsightPlay requires an active internet connection to load quizzes and save progress.
@@ -1152,7 +1118,6 @@
         </div>
 
         <div class="topbar-right">
-          <button id="darkModeToggleBtn" class="btn-ghost btn-sm" type="button" aria-pressed="true" aria-label="Toggle dark mode" title="Toggle Dark / Light Mode">Dark: ON</button>
           <button id="topAboutBtn" class="btn-ghost btn-sm" type="button" aria-label="Read about InsightPlay" title="Read about InsightPlay">About</button>
           <button id="topPrivacyBtn" class="btn-ghost btn-sm" type="button" aria-label="Read the privacy policy" title="Read the privacy policy">Privacy Policy</button>
 
@@ -1252,6 +1217,29 @@
                 <option value="practice">Practice Mode (No timer)</option>
               </select>
               <span class="list-row-meta">Bookmark any question during a session to practice it later from the Bookmarked tab.</span>
+            </div>
+
+            <div class="mode-bar" style="gap: 12px;">
+              <label for="categorySearchInput" class="list-row-meta" style="font-weight:700;color:var(--text);">Search Category:</label>
+              <input
+                id="categorySearchInput"
+                type="search"
+                value=""
+                placeholder="Type category name (e.g., Science, GK)..."
+                aria-label="Search quiz categories by name"
+                style="flex: 1; min-width: 200px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13px;"
+              />
+              <button id="clearCategorySearchBtn" class="btn-ghost btn-sm" type="button">Clear</button>
+            </div>
+
+            <div class="mode-bar" style="gap: 10px; flex-wrap: wrap;">
+              <span class="list-row-meta" style="font-weight:700;color:var(--text);">Status Filter:</span>
+              <div id="categoryStatusFilterGroup" style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn-ghost btn-sm" data-status-filter="all">All</button>
+                <button type="button" class="btn-ghost btn-sm" data-status-filter="fresh">Fresh</button>
+                <button type="button" class="btn-ghost btn-sm" data-status-filter="in_progress">In Progress</button>
+                <button type="button" class="btn-ghost btn-sm" data-status-filter="completed">Completed</button>
+              </div>
             </div>
 
             <div id="quizCardsGrid" class="quiz-grid"></div>
@@ -1427,18 +1415,37 @@
     const INACTIVE_DAYS = 90;
     const INACTIVE_THRESHOLD_MS = INACTIVE_DAYS * 24 * 60 * 60 * 1000;
     const ONLINE_WINDOW_MS = 10 * 60 * 1000;
-    const THEME_STORAGE_KEY = "insightplay_dark_mode";
 
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.database();
+
+    function isWebViewOrLocalApp() {
+      const protocol = window.location.protocol;
+      const ua = navigator.userAgent || "";
+      const isFileOrCapacitor = protocol === "file:" || protocol === "capacitor:" || protocol === "ionic:" || window.location.hostname === "";
+      const isAndroidWebView = /\bwv\b/i.test(ua) || (/Android/i.test(ua) && /Version\/[\d.]+/i.test(ua) && !/Chrome\/[\d.]+ Mobile/i.test(ua));
+      return Boolean(isFileOrCapacitor || isAndroidWebView);
+    }
+
+    auth.getRedirectResult().then((result) => {
+      if (result && result.user) {
+        showToast(`Signed in as ${result.user.displayName || result.user.email || "Player"}`);
+      }
+    }).catch((err) => {
+      console.error("Redirect sign-in result error:", err);
+      if (err && err.message && err.code !== "auth/popup-blocked") {
+        showToast(err.message);
+      }
+    });
 
     const state = {
       user: null,
       isOwner: false,
       activeTab: "new",
       sessionMode: "timed", // "timed" | "practice"
-      darkMode: true,
+      categorySearchText: "",
+      categoryStatusFilter: "all", // "all" | "fresh" | "in_progress" | "completed"
       modalDoc: "about",    // "about" | "privacy"
       modalLang: "en",      // "en" | "ur"
       questions: [],
@@ -1469,7 +1476,6 @@
 
     const el = {
       offlineBanner: document.getElementById("offlineBanner"),
-      darkModeToggleBtn: document.getElementById("darkModeToggleBtn"),
       topbarAuthArea: document.getElementById("topbarAuthArea"),
       streakBadge: document.getElementById("streakBadge"),
       streakValue: document.getElementById("streakValue"),
@@ -1504,6 +1510,9 @@
       sessionModeSelect: document.getElementById("sessionModeSelect"),
       playerStatsSummary: document.getElementById("playerStatsSummary"),
       quizLobbyView: document.getElementById("quizLobbyView"),
+      categorySearchInput: document.getElementById("categorySearchInput"),
+      clearCategorySearchBtn: document.getElementById("clearCategorySearchBtn"),
+      categoryStatusFilterGroup: document.getElementById("categoryStatusFilterGroup"),
       quizCardsGrid: document.getElementById("quizCardsGrid"),
       quizSessionView: document.getElementById("quizSessionView"),
       unsolvedList: document.getElementById("unsolvedList"),
@@ -1546,18 +1555,17 @@
           toggleLangLabel: "اردو میں پڑھیں",
           html: `
             <h3>Our Mission &amp; Educational Purpose</h3>
-            <p><strong>InsightPlay</strong> is an interactive, structured quiz and knowledge-building platform created to help learners practice and test their understanding across diverse quiz categories and subjects.</p>
+            <p><strong>InsightPlay</strong> is an interactive, structured quiz and knowledge-building platform created to help learners test their understanding across diverse subjects—including Science, General Knowledge, Islamic Studies, History, Geography, Computer Basics, Mathematics, Literature, and Current Affairs.</p>
 
             <h3>How Quiz Sessions Work</h3>
             <ul>
-              <li><strong>Focused 10-Question Sessions:</strong> Each category session delivers up to 10 questions so learners can practice in focused rounds and track category progress milestones.</li>
+              <li><strong>Focused 10-Question Sessions:</strong> Every category session delivers up to 10 curated questions so learners can practice in concise, distraction-free rounds.</li>
               <li><strong>Timed &amp; Practice Modes:</strong> Choose <em>Timed Mode</em> (30 seconds per question) or <em>Practice Mode</em> (no countdown). Selecting an option submits your response for review, followed by a <em>Next Question</em> control.</li>
-              <li><strong>Bookmarks, Streaks, Unsolved &amp; Credited Tabs:</strong> Save tricky questions to <em>Bookmarked</em> for focused practice, build daily learning streaks, retry items from <em>Unsolved</em>, and view approved answers (+10 credits per question) in <em>Credited</em>.</li>
-              <li><strong>Dark &amp; Light Appearance:</strong> Switch between Dark Mode and Light Mode anytime from the top bar.</li>
+              <li><strong>Bookmarks, Streaks &amp; Verified Credits:</strong> Save difficult questions to <em>Bookmarked</em> for focused practice, build daily learning streaks, earn verified credits (+10 per question) after review on approved answers, and retry items in <em>Unsolved</em>.</li>
             </ul>
 
             <h3>Accessibility &amp; Clean User Experience</h3>
-            <p>InsightPlay uses a high-contrast interface, clear button labels, semantic landmarks, keyboard-visible focus, and screen-reader (TalkBack) friendly status announcements across mobile and desktop browsers.</p>
+            <p>InsightPlay uses a calm, high-contrast interface, clear button names, semantic landmarks, keyboard-visible focus, and screen-reader (TalkBack) friendly status announcements across mobile and desktop browsers.</p>
 
             <h3>Contact &amp; Support</h3>
             <p>Have feedback, question suggestions, or need support? Contact our team at <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>
@@ -1569,14 +1577,13 @@
           toggleLangLabel: "Read in English",
           html: `
             <h3>ہمارا مقصد اور تعلیمی افادیت</h3>
-            <p><strong>InsightPlay</strong> ایک منظم اور معلوماتی کوئز پلیٹ فارم ہے جو سیکھنے والوں کو مختلف کوئز کیٹیگریز اور موضوعات میں اپنی معلومات جانچنے اور مشق کرنے کی سہولت دیتا ہے۔</p>
+            <p><strong>InsightPlay</strong> ایک منظم اور معلوماتی کوئز پلیٹ فارم ہے جس کا مقصد طلبہ اور سیکھنے والوں کو سائنس، جنرل نالج، اسلامیات، تاریخ، جغرافیہ، کمپیوٹر، ریاضی، ادب اور حالاتِ حاضرہ سمیت مختلف موضوعات میں اپنی معلومات جانچنے اور نکھارنے کا موقع فراہم کرنا ہے۔</p>
 
             <h3>کوئز سیشن کیسے کام کرتا ہے؟</h3>
             <ul>
-              <li><strong>10 سوالات کا مختصر سیشن:</strong> ہر کیٹیگری میں زیادہ سے زیادہ 10 سوالات دیے جاتے ہیں تاکہ آپ توجہ کے ساتھ مشق کر سکیں اور کیٹیگری کی پیش رفت دیکھ سکیں۔</li>
-              <li><strong>ٹائمر اور پریکٹس موڈ:</strong> آپ <em>Timed Mode</em> (ہر سوال کے لیے 30 سیکنڈ) یا <em>Practice Mode</em> (بغیر ٹائمر) چن سکتے ہیں۔ آپشن منتخب کرنے کے بعد جواب ریویو کے لیے جمع ہوتا ہے اور <em>Next Question</em> بٹن آتا ہے۔</li>
-              <li><strong>بک مارکس، اسٹرییک، Unsolved اور Credited ٹیبز:</strong> مشکل سوالات کو <em>Bookmarked</em> میں محفوظ کریں، روزانہ کے اسٹرییک بنائیں، <em>Unsolved</em> سوالات دوبارہ حل کریں، اور منظور شدہ درست جوابات (+10 کریڈٹ فی سوال) <em>Credited</em> ٹیب میں دیکھیں۔</li>
-              <li><strong>ڈارک اور لائٹ موڈ:</strong> ٹاپ بار کے بٹن سے کسی بھی وقت ڈارک موڈ یا لائٹ موڈ منتخب کیا جا سکتا ہے۔</li>
+              <li><strong>10 سوالات کا مختصر سیشن:</strong> ہر کیٹیگری میں زیادہ سے زیادہ 10 منتخب سوالات دیے جاتے ہیں تاکہ آپ پوری توجہ کے ساتھ مشق کر سکیں۔</li>
+              <li><strong>ٹائمر اور پریکٹس موڈ:</strong> آپ <em>Timed Mode</em> (ہر سوال کے لیے 30 سیکنڈ) یا <em>Practice Mode</em> (بغیر ٹائمر) چن سکتے ہیں۔ آپشن منتخب کرنے کے بعد جواب ریویو کے لیے جمع ہوتا ہے اور <em>Next Question</em> بٹن ظاہر ہوتا ہے۔</li>
+              <li><strong>بک مارکس، ڈیلی اسٹرییک اور کریڈٹس:</strong> مشکل سوالات کو <em>Bookmarked</em> میں محفوظ کر کے بعد میں مشق کریں، روزانہ کے اسٹرییک برقرار رکھیں، ریویو کے بعد درست جواب پر (+10) کریڈٹس پائیں، اور <em>Unsolved</em> سوالات دوبارہ حل کریں۔</li>
             </ul>
 
             <h3>آسان رسائی اور صاف انٹرفیس</h3>
@@ -1595,30 +1602,24 @@
           html: `
             <p><strong>Effective Date:</strong> December 2026 • <strong>Contact:</strong> <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
 
-            <h3>1. Information We Collect &amp; Store</h3>
-            <p>When you sign in to InsightPlay using Google Authentication, we receive basic profile details provided by Google—your display name, email address, profile photo URL, and unique user ID (UID). While using InsightPlay, we store:</p>
-            <ul>
-              <li><strong>Quiz Progress &amp; Review States:</strong> Solved, pending, credited, and unresolved question IDs, plus your submitted answer selections for review.</li>
-              <li><strong>Bookmarks, Streaks &amp; Session Stats:</strong> Bookmarked question IDs, daily streak count, last played day, completed sessions count, and best accuracy percentage.</li>
-              <li><strong>Credits &amp; Activity Presence:</strong> Earned credit balance (+10 per approved question) and recent activity/presence timestamps (last active time and current status).</li>
-              <li><strong>Local Appearance Preference:</strong> Your Dark/Light mode preference saved locally in browser/WebView storage.</li>
-            </ul>
+            <h3>1. Information We Collect</h3>
+            <p>When you sign in to InsightPlay using Google Authentication, we receive basic profile identifiers provided by Google—specifically your display name, email address, profile photo URL, and unique user ID (UID). During gameplay, we store your submitted quiz responses, bookmarks, daily streak/session stats, activity timestamps, earned credits, and unsolved question IDs.</p>
 
             <h3>2. How We Use &amp; Protect Your Data</h3>
             <ul>
-              <li><strong>Core Functionality Only:</strong> Your account and quiz records are stored on Google Firebase Realtime Database strictly to authenticate users, save quiz progress, bookmarks, streaks, and credits, process answer reviews (including answer-key verification/auto-review), and display activity status.</li>
+              <li><strong>Core Functionality Only:</strong> Your data is stored on Google Firebase Realtime Database strictly to authenticate your account, save quiz progress and bookmarks, process answer reviews, and display your credits and streaks.</li>
               <li><strong>Internet Connection Requirement:</strong> Active internet access is required to load questions, submit answers, and sync progress.</li>
               <li><strong>No Sale of Personal Information:</strong> We never sell, rent, or trade your personal information or quiz records to third parties.</li>
             </ul>
 
             <h3>3. Advertising &amp; Third-Party Services</h3>
-            <p>InsightPlay uses Google Firebase for authentication and Realtime Database hosting. In the future, this app or website may display advertisements served by Google AdSense or AdMob in accordance with Google's policies.</p>
+            <p>InsightPlay uses Google Firebase for authentication and database hosting. In the future, this app or website may display advertisements served by Google AdSense or AdMob in accordance with Google's policies.</p>
 
             <h3>4. User Control &amp; "Delete My Data"</h3>
-            <p>You remain in full control of your data. With confirmation, <strong>Delete My Data</strong> permanently removes your quiz progress, bookmarks, daily streak stats, credits, profile/presence record, and all of your submitted quiz records, then signs you out.</p>
+            <p>You remain in full control of your data. With confirmation, <strong>Delete My Data</strong> removes your quiz progress, bookmarks, streak stats, credits, profile/presence record, and all of your quiz submissions, then signs you out.</p>
 
             <h3>5. 90-Day (3-Month) Inactivity Retention Policy</h3>
-            <p>To keep records clean and manage storage responsibly, accounts that remain inactive (no login or quiz activity) for <strong>90 days (3 months)</strong> or longer are flagged as inactive and their stored quiz data and credits may be permanently deleted by the administrator.</p>
+            <p>To keep user records clean and minimize data storage, accounts that remain inactive (no login or quiz session activity) for <strong>90 days (3 months)</strong> or longer are flagged as inactive and their stored quiz data may be permanently deleted by the administrator.</p>
 
             <h3>6. Contact Us</h3>
             <p>If you have any privacy questions or data deletion requests, please email us at <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>
@@ -1631,30 +1632,24 @@
           html: `
             <p><strong>تاریخِ نفاذ:</strong> دسمبر 2026 • <strong>رابطہ ای میل:</strong> <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
 
-            <h3>1. ہم کون سی معلومات اکٹھی اور محفوظ کرتے ہیں؟</h3>
-            <p>جب آپ Google کے ذریعے InsightPlay میں سائن ان کرتے ہیں تو ہمیں آپ کی بنیادی پروفائل معلومات (نام، ای میل ایڈریس، پروفائل تصویر کا لنک، اور منفرد یوزر آئی ڈی UID) موصول ہوتی ہیں۔ ایپ/ویب سائٹ کے استعمال کے دوران یہ معلومات محفوظ کی جاتی ہیں:</p>
-            <ul>
-              <li><strong>کوئز پیش رفت اور ریویو اسٹیٹس:</strong> حل شدہ، زیرِ جائزہ (pending)، کریڈٹ شدہ، اور غیر حل شدہ (unresolved) سوالات کی IDs اور ریویو کے لیے جمع کرائے گئے جوابات۔</li>
-              <li><strong>بک مارکس، ڈیلی اسٹرییک اور سیشن اسٹیٹس:</strong> محفوظ کردہ بک مارک سوالات، روزانہ کا اسٹرییک، آخری بار کھیلنے کا دن، مکمل سیشنز کی تعداد، اور بہترین درستگی (Best Accuracy)۔</li>
-              <li><strong>کریڈٹس اور سرگرمی کی حالت:</strong> منظور شدہ درست جوابات پر حاصل کریڈٹس (+10 فی سوال)، آخری سرگرمی کا وقت، اور موجودہ اسٹیٹس۔</li>
-              <li><strong>ڈارک / لائٹ موڈ ترجیح:</strong> آپ کی ڈارک یا لائٹ تھیم کی ترجیح آپ کے براؤزر/ایپ کی مقامی اسٹوریج میں محفوظ رہتی ہے۔</li>
-            </ul>
+            <h3>1. ہم کون سی معلومات حاصل کرتے ہیں؟</h3>
+            <p>جب آپ Google کے ذریعے InsightPlay میں سائن ان کرتے ہیں تو ہمیں آپ کی بنیادی پروفائل معلومات (نام، ای میل ایڈریس، پروفائل تصویر کا لنک، اور منفرد یوزر آئی ڈی UID) موصول ہوتی ہیں۔ کوئز کھیلنے کے دوران آپ کے سبمٹ کیے گئے جوابات، بک مارکس، ڈیلی اسٹرییک/سیشن اعدادوشمار، آخری سرگرمی کا وقت، کریڈٹس، اور غیر حل شدہ (Unsolved) سوالات کا ریکارڈ محفوظ کیا جاتا ہے۔</p>
 
             <h3>2. ڈیٹا کا استعمال اور تحفظ</h3>
             <ul>
-              <li><strong>صرف ایپ کی سہولت کے لیے استعمال:</strong> آپ کا ڈیٹا Google Firebase Realtime Database میں محفوظ رہتا ہے اور صرف لاگ ان، کوئز پیش رفت، بک مارکس، اسٹرییک، کریڈٹس، جوابات کے ریویو (بشمول جواب کی تصدیق / آٹو ریویو)، اور سرگرمی کی حالت دکھانے کے لیے استعمال ہوتا ہے۔</li>
-              <li><strong>انٹرنیٹ کنکشن کی ضرورت:</strong> سوالات لوڈ کرنے، جوابات بھیجنے، اور ڈیٹا ہم آہنگ کرنے کے لیے فعال انٹرنیٹ کنکشن درکار ہوتا ہے۔</li>
+              <li><strong>صرف ایپ کی سہولت کے لیے استعمال:</strong> آپ کا ڈیٹا Google Firebase Realtime Database میں محفوظ رہتا ہے اور صرف لاگ ان، کوئز پیش رفت، بک مارکس، جوابات کے ریویو، اسٹرییک، اور کریڈٹس دکھانے کے لیے استعمال ہوتا ہے۔</li>
+              <li><strong>انٹرنیٹ کنکشن کی ضرورت:</strong> سوالات لوڈ کرنے، جوابات بھیجنے، اور ڈیٹا محفوظ کرنے کے لیے فعال انٹرنیٹ کنکشن درکار ہوتا ہے۔</li>
               <li><strong>ڈیٹا کی فروخت نہیں:</strong> ہم آپ کی ذاتی معلومات یا کوئز ریکارڈ کسی تیسرے فریق کو فروخت یا فراہم نہیں کرتے۔</li>
             </ul>
 
             <h3>3. اشتہارات اور تھرڈ پارٹی سروسز</h3>
-            <p>InsightPlay لاگ ان اور ڈیٹا بیس کے لیے Google Firebase استعمال کرتا ہے۔ مستقبل میں اس ایپ یا ویب سائٹ پر گوگل کی پالیسیوں کے مطابق اشتہارات (جیسے Google AdSense یا AdMob) دکھائے جا سکتے ہیں۔</p>
+            <p>InsightPlay لاگ ان اور ڈیٹا بیس کے لیے Google Firebase استعمال کرتا ہے۔ مستقبل میں اس ایپ یا ویب سائٹ پر گوگل کی پالیسیوں کے مطابق اشتہارات دکھائے جا سکتے ہیں۔</p>
 
             <h3>4. یوزر کا اختیار اور Delete My Data</h3>
-            <p>آپ کو اپنے ڈیٹا پر مکمل اختیار حاصل ہے۔ تصدیق کے بعد <strong>Delete My Data</strong> آپ کی کوئز پیش رفت، بک مارکس، ڈیلی اسٹرییک ریکارڈ، کریڈٹس، پروفائل/سرگرمی ریکارڈ اور تمام جمع کرائے گئے جوابات مستقل طور پر حذف کرتا ہے، پھر آپ کو سائن آؤٹ کر دیتا ہے۔</p>
+            <p>آپ کو اپنے ڈیٹا پر مکمل اختیار حاصل ہے۔ تصدیق کے بعد <strong>Delete My Data</strong> آپ کی کوئز پیش رفت، بک مارکس، اسٹرییک ریکارڈ، کریڈٹس، پروفائل/حاضری ریکارڈ اور تمام جمع کرائے گئے جوابات حذف کرتا ہے، پھر آپ کو سائن آؤٹ کر دیتا ہے۔</p>
 
             <h3>5. تین ماہ (90 دن) کی غیر فعال (Inactive) ڈیٹا پالیسی</h3>
-            <p>ڈیٹا بیس کو صاف رکھنے کے لیے اگر کوئی صارف مسلسل <strong>3 ماہ (90 دن)</strong> تک لاگ ان یا کوئز میں سرگرم نہ رہے تو اس کا اکاؤنٹ غیر فعال شمار کیا جائے گا اور ایڈمن کی جانب سے اس کا کوئز ڈیٹا اور کریڈٹس مستقل طور پر حذف کیے جا سکتے ہیں۔</p>
+            <p>ڈیٹا بیس کو صاف اور محفوظ رکھنے کے لیے اگر کوئی صارف مسلسل <strong>3 ماہ (90 دن)</strong> تک لاگ ان یا کوئز میں سرگرم نہ رہے تو اس کا اکاؤنٹ غیر فعال شمار کیا جائے گا اور ایڈمن کی جانب سے اس کا پرانا کوئز ڈیٹا حذف کیا جا سکتا ہے۔</p>
 
             <h3>6. رابطہ کریں</h3>
             <p>پرائیویسی یا ڈیٹا حذف کرنے سے متعلق کسی بھی سوال کے لیے <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> پر ای میل کریں۔</p>
@@ -1664,43 +1659,6 @@
     };
 
     let lastDialogTrigger = null;
-
-    function applyTheme(isDark, persist = true) {
-      state.darkMode = Boolean(isDark);
-      document.body.classList.toggle("dark-mode", state.darkMode);
-      if (el.darkModeToggleBtn) {
-        el.darkModeToggleBtn.textContent = state.darkMode ? "Dark: ON" : "Dark: OFF";
-        el.darkModeToggleBtn.setAttribute("aria-pressed", String(state.darkMode));
-        el.darkModeToggleBtn.setAttribute(
-          "aria-label",
-          state.darkMode ? "Dark mode is on. Switch to light mode" : "Dark mode is off. Switch to dark mode"
-        );
-      }
-      if (persist) {
-        try {
-          localStorage.setItem(THEME_STORAGE_KEY, state.darkMode ? "dark" : "light");
-        } catch (err) {
-          console.warn("Could not save theme preference:", err);
-        }
-      }
-    }
-
-    function initTheme() {
-      try {
-        const saved = localStorage.getItem(THEME_STORAGE_KEY);
-        if (saved === "light") {
-          applyTheme(false, false);
-          return;
-        }
-        if (saved === "dark") {
-          applyTheme(true, false);
-          return;
-        }
-      } catch (err) {
-        console.warn("Could not read theme preference:", err);
-      }
-      applyTheme(true, false);
-    }
 
     function syncOfflineBanner() {
       const isOnline = navigator.onLine !== false;
@@ -2080,7 +2038,30 @@
       el.quizSessionView.classList.add("hidden");
       el.quizLobbyView.classList.remove("hidden");
 
-      const quizzes = getQuizCategories();
+      const allQuizzes = getQuizCategories();
+      const searchText = (state.categorySearchText || "").trim().toLowerCase();
+      const statusFilter = state.categoryStatusFilter || "all";
+
+      const quizzes = allQuizzes.filter((quiz) => {
+        if (searchText && !quiz.title.toLowerCase().includes(searchText)) return false;
+        if (statusFilter === "fresh" && quiz.percent !== 0) return false;
+        if (statusFilter === "in_progress" && (quiz.percent === 0 || quiz.percent >= 100)) return false;
+        if (statusFilter === "completed" && quiz.percent < 100) return false;
+        return true;
+      });
+
+      if (el.categoryStatusFilterGroup) {
+        el.categoryStatusFilterGroup.querySelectorAll("[data-status-filter]").forEach((btn) => {
+          btn.classList.toggle("btn-primary", btn.getAttribute("data-status-filter") === statusFilter);
+          btn.classList.toggle("btn-ghost", btn.getAttribute("data-status-filter") !== statusFilter);
+        });
+      }
+
+      if (quizzes.length === 0) {
+        el.quizCardsGrid.innerHTML = `<p class="list-row-meta">No categories match your search/filter.</p>`;
+        return;
+      }
+
       el.quizCardsGrid.innerHTML = quizzes
         .map((quiz) => {
           const count = quiz.questions.length;
@@ -2159,6 +2140,7 @@
         sentForReviewCount: 0,
         fromUnsolvedCount: 0,
         fromBookmarkedCount: 0,
+        bookmarkedInSessionCount: 0,
         timedOutCount: 0,
         timeLeft: SECONDS_PER_QUESTION,
         finished: false
@@ -2246,6 +2228,9 @@
               <span class="session-progress" style="margin-left: 10px;">
                 Question ${s.index + 1} of ${s.questions.length}
               </span>
+              <span class="badge badge-neutral" style="margin-left: 10px;" title="Questions you bookmarked during this session, to review later from the Bookmarked tab">
+                Bookmarked: ${s.bookmarkedInSessionCount || 0}
+              </span>
             </div>
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
               <button id="toggleBookmarkBtn" class="${isBookmarked ? "btn-primary" : "btn-ghost"} btn-sm" type="button" aria-pressed="${isBookmarked ? "true" : "false"}">
@@ -2311,7 +2296,9 @@
       if (questionHeading) questionHeading.focus();
 
       document.getElementById("toggleBookmarkBtn").addEventListener("click", async () => {
+        const wasBookmarked = isQuestionBookmarked(q.id);
         await toggleBookmarkQuestion(q.id);
+        s.bookmarkedInSessionCount = Math.max(0, (s.bookmarkedInSessionCount || 0) + (wasBookmarked ? -1 : 1));
         renderSessionQuestion();
         if (s.timed && !s.submittedCurrent) startQuestionTimer(false);
       });
@@ -2544,6 +2531,10 @@
             <div class="summary-stat">
               <div class="summary-stat-value">${s.timedOutCount}</div>
               <div class="summary-stat-label">Timed Out</div>
+            </div>
+            <div class="summary-stat">
+              <div class="summary-stat-value">${s.bookmarkedInSessionCount || 0}</div>
+              <div class="summary-stat-label">Bookmarked</div>
             </div>
           </div>
 
@@ -3128,17 +3119,42 @@
       }
     }
 
-    el.darkModeToggleBtn.addEventListener("click", () => {
-      applyTheme(!state.darkMode, true);
-      showToast(state.darkMode ? "Dark Mode enabled." : "Light Mode enabled.");
-    });
-
     el.sessionModeSelect.addEventListener("change", (e) => {
       state.sessionMode = e.target.value === "practice" ? "practice" : "timed";
       if (!state.isOwner && state.activeTab === "new" && !state.session) {
         renderNewTab();
       }
     });
+
+    if (el.categorySearchInput) {
+      el.categorySearchInput.addEventListener("input", (e) => {
+        state.categorySearchText = e.target.value || "";
+        if (!state.isOwner && state.activeTab === "new" && !state.session) {
+          renderNewTab();
+        }
+      });
+    }
+
+    if (el.clearCategorySearchBtn) {
+      el.clearCategorySearchBtn.addEventListener("click", () => {
+        state.categorySearchText = "";
+        if (el.categorySearchInput) el.categorySearchInput.value = "";
+        if (!state.isOwner && state.activeTab === "new" && !state.session) {
+          renderNewTab();
+        }
+      });
+    }
+
+    if (el.categoryStatusFilterGroup) {
+      el.categoryStatusFilterGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-status-filter]");
+        if (!btn) return;
+        state.categoryStatusFilter = btn.getAttribute("data-status-filter") || "all";
+        if (!state.isOwner && state.activeTab === "new" && !state.session) {
+          renderNewTab();
+        }
+      });
+    }
 
     // Modal & Policy Button Listeners
     document.getElementById("topAboutBtn").addEventListener("click", () => openInfoModal("about"));
@@ -3239,10 +3255,37 @@
     // Auth Listeners
     el.googleSignInBtn.addEventListener("click", async () => {
       const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+
+      if (isWebViewOrLocalApp()) {
+        try {
+          await auth.signInWithRedirect(provider);
+        } catch (err) {
+          console.error("Redirect sign-in error:", err);
+          showToast(err.message || "Sign-in failed.");
+        }
+        return;
+      }
+
       try {
         await auth.signInWithPopup(provider);
       } catch (err) {
-        console.error("Sign-in error:", err);
+        console.error("Popup sign-in error:", err);
+        if (
+          err &&
+          (err.code === "auth/operation-not-supported-in-this-environment" ||
+           err.code === "auth/popup-blocked" ||
+           err.code === "auth/web-storage-unsupported")
+        ) {
+          try {
+            await auth.signInWithRedirect(provider);
+            return;
+          } catch (redirectErr) {
+            console.error("Fallback redirect sign-in error:", redirectErr);
+            showToast(redirectErr.message || "Sign-in failed.");
+            return;
+          }
+        }
         showToast(err.message || "Sign-in failed.");
       }
     });
@@ -3320,6 +3363,8 @@
     });
 
     document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
       const activeModal = el.deleteMyDataModal.classList.contains("open") ? el.deleteMyDataModal
         : el.infoModalBackdrop.classList.contains("open") ? el.infoModalBackdrop : null;
       if (e.key === "Tab" && activeModal) {
@@ -3334,10 +3379,38 @@
       if (e.key === "Escape") {
         closeInfoModal();
         closeDeleteMyDataModal();
+        return;
+      }
+
+      // اگر کوئی موڈل کھلا ہے یا یوزر کسی ان پٹ/سلیکٹ میں ہے تو کوئز شارٹ کٹ نہ چلائیں
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+      const isTypingField = tag === "input" || tag === "textarea" || tag === "select" || (e.target && e.target.isContentEditable);
+      if (activeModal || isTypingField || state.isOwner) return;
+
+      const s = state.session;
+      if (!s || s.finished || state.activeTab !== "new") return;
+
+      const key = (e.key || "").toLowerCase();
+      const letterIndex = ["a", "b", "c", "d"].indexOf(key);
+
+      if (!s.submittedCurrent && letterIndex !== -1) {
+        const optionBtns = Array.from(el.quizSessionView.querySelectorAll(".option-btn"));
+        if (optionBtns[letterIndex] && !optionBtns[letterIndex].disabled) {
+          e.preventDefault();
+          optionBtns[letterIndex].click();
+        }
+        return;
+      }
+
+      if (s.submittedCurrent && e.key === "Enter") {
+        const nextBtn = document.getElementById("nextQuestionBtn");
+        if (nextBtn && !nextBtn.classList.contains("hidden") && !nextBtn.disabled) {
+          e.preventDefault();
+          nextBtn.click();
+        }
       }
     });
 
-    initTheme();
     syncOfflineBanner();
 
     auth.onAuthStateChanged((user) => {
