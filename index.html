@@ -3164,14 +3164,37 @@
     // Auth Listeners
     el.googleSignInBtn.addEventListener("click", async () => {
       const provider = new firebase.auth.GoogleAuthProvider();
-      try {
-        if (isWebViewOrLocalApp()) {
+      provider.setCustomParameters({ prompt: "select_account" });
+
+      if (isWebViewOrLocalApp()) {
+        try {
           await auth.signInWithRedirect(provider);
-        } else {
-          await auth.signInWithPopup(provider);
+        } catch (err) {
+          console.error("Redirect sign-in error:", err);
+          showToast(err.message || "Sign-in failed.");
         }
+        return;
+      }
+
+      try {
+        await auth.signInWithPopup(provider);
       } catch (err) {
-        console.error("Sign-in error:", err);
+        console.error("Popup sign-in error:", err);
+        if (
+          err &&
+          (err.code === "auth/operation-not-supported-in-this-environment" ||
+           err.code === "auth/popup-blocked" ||
+           err.code === "auth/web-storage-unsupported")
+        ) {
+          try {
+            await auth.signInWithRedirect(provider);
+            return;
+          } catch (redirectErr) {
+            console.error("Fallback redirect sign-in error:", redirectErr);
+            showToast(redirectErr.message || "Sign-in failed.");
+            return;
+          }
+        }
         showToast(err.message || "Sign-in failed.");
       }
     });
