@@ -1613,6 +1613,25 @@
 
     let lastDialogTrigger = null;
 
+    function isWebViewOrLocalApp() {
+      const protocol = window.location.protocol;
+      const ua = navigator.userAgent || "";
+      const isFileOrCapacitor = protocol === "file:" || protocol === "capacitor:" || protocol === "ionic:" || window.location.hostname === "";
+      const isAndroidWebView = /\bwv\b/i.test(ua) || (/Android/i.test(ua) && /Version\/[\d.]+/i.test(ua) && !/Chrome\/[\d.]+ Mobile/i.test(ua));
+      return Boolean(isFileOrCapacitor || isAndroidWebView);
+    }
+
+    auth.getRedirectResult().then((result) => {
+      if (result && result.user) {
+        showToast(`Signed in as ${result.user.displayName || result.user.email || "Player"}`);
+      }
+    }).catch((err) => {
+      console.error("Redirect sign-in result error:", err);
+      if (err && err.message && err.code !== "auth/popup-blocked") {
+        showToast(err.message);
+      }
+    });
+
     function syncOfflineBanner() {
       const isOnline = navigator.onLine !== false;
       el.offlineBanner.classList.toggle("hidden", isOnline);
@@ -3142,13 +3161,40 @@
       el.inactiveIndicatorBtn.setAttribute("aria-expanded", "true");
     });
 
-    // Auth Listeners
+    // Auth Listeners (WebView & Browser compatible)
     el.googleSignInBtn.addEventListener("click", async () => {
       const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+
+      if (isWebViewOrLocalApp()) {
+        try {
+          await auth.signInWithRedirect(provider);
+        } catch (err) {
+          console.error("Redirect sign-in error:", err);
+          showToast(err.message || "Sign-in failed.");
+        }
+        return;
+      }
+
       try {
         await auth.signInWithPopup(provider);
       } catch (err) {
-        console.error("Sign-in error:", err);
+        console.error("Popup sign-in error:", err);
+        if (
+          err &&
+          (err.code === "auth/operation-not-supported-in-this-environment" ||
+           err.code === "auth/popup-blocked" ||
+           err.code === "auth/web-storage-unsupported")
+        ) {
+          try {
+            await auth.signInWithRedirect(provider);
+            return;
+          } catch (redirectErr) {
+            console.error("Fallback redirect sign-in error:", redirectErr);
+            showToast(redirectErr.message || "Sign-in failed.");
+            return;
+          }
+        }
         showToast(err.message || "Sign-in failed.");
       }
     });
