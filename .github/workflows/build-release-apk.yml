@@ -55,9 +55,11 @@ jobs:
         env:
           RAW_BILAL9: ${{ secrets.bilal9 }}
         run: |
-          if [ -n "$RAW_BILAL9" ]; then
-            echo "::add-mask::$RAW_BILAL9"
+          if [ -z "$RAW_BILAL9" ]; then
+            echo "ERROR: Secret bilal9 is empty."
+            exit 1
           fi
+          echo "::add-mask::$RAW_BILAL9"
           printf '%s' "$RAW_BILAL9" > bilal9
 
       - name: Create Android WebView Quiz App Project
@@ -66,32 +68,26 @@ jobs:
           mkdir -p android-project/app/src/main/res/values
           mkdir -p android-project/app/src/main/assets
 
-          for item in *; do
-            if [ "$item" != "android-project" ] && [ "$item" != ".github" ] && [ "$item" != "release-key.keystore" ] && [ "$item" != "bilal9" ]; then
-              cp -r "$item" android-project/app/src/main/assets/ 2>/dev/null || true
-            fi
-          done
+          if [ ! -s bilal9 ]; then
+            echo "ERROR: bilal9 file is missing or empty."
+            exit 1
+          fi
 
-          VALID_GS="false"
-          if [ -s bilal9 ]; then
-            if grep -q '"project_info"' bilal9; then
-              cp bilal9 android-project/app/google-services.json
-              VALID_GS="true"
-              echo "Check bilal9: Valid JSON with project_info found."
-            else
-              tr -d '[:space:]' < bilal9 > bilal9_b64
-              base64 --decode bilal9_b64 > bilal9_decoded 2>/dev/null || true
-              if grep -q '"project_info"' bilal9_decoded 2>/dev/null; then
-                cp bilal9_decoded android-project/app/google-services.json
-                VALID_GS="true"
-                echo "Check bilal9: Decoded Base64 JSON with project_info found."
-              else
-                echo "Check bilal9: project_info not found; skipping google-services plugin so build continues."
-              fi
-              rm -f bilal9_b64 bilal9_decoded
-            fi
+          if grep -q '"project_info"' bilal9; then
+            cp bilal9 android-project/app/google-services.json
+            echo "Copied bilal9 JSON directly to android-project/app/google-services.json"
           else
-            echo "Check bilal9: Empty; skipping google-services plugin so build continues."
+            tr -d '[:space:]' < bilal9 > bilal9_b64
+            base64 --decode bilal9_b64 > bilal9_decoded 2>/dev/null || true
+            if grep -q '"project_info"' bilal9_decoded 2>/dev/null; then
+              cp bilal9_decoded android-project/app/google-services.json
+              echo "Decoded Base64 bilal9 JSON and copied to android-project/app/google-services.json"
+            else
+              echo "ERROR: bilal9 does not contain valid JSON with project_info."
+              rm -f bilal9_b64 bilal9_decoded
+              exit 1
+            fi
+            rm -f bilal9_b64 bilal9_decoded
           fi
 
           cat << 'EOF' > android-project/settings.gradle
@@ -126,10 +122,10 @@ jobs:
           android.nonTransitiveRClass=true
           EOF
 
-          cat << EOF > android-project/app/build.gradle
+          cat << 'EOF' > android-project/app/build.gradle
           plugins {
               id 'com.android.application'
-          $(if [ "$VALID_GS" = "true" ]; then echo "    id 'com.google.gms.google-services'"; fi)
+              id 'com.google.gms.google-services'
           }
 
           def storePassVal = System.getenv("STORE_PASS") ?: "Bilal@Quiz2026#"
@@ -217,11 +213,14 @@ jobs:
 
           public class MainActivity extends AppCompatActivity {
               private WebView webView;
+              private static final String TARGET_URL = "https://gill-projects.github.io/brain-Plus/";
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   webView = new WebView(this);
+                  setContentView(webView);
+
                   WebSettings settings = webView.getSettings();
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
@@ -241,7 +240,7 @@ jobs:
                       public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                           Uri uri = request.getUrl();
                           String url = uri != null ? uri.toString() : "";
-                          if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("file://")) {
+                          if (url.startsWith("http://") || url.startsWith("https://")) {
                               return false;
                           }
                           try {
@@ -258,18 +257,18 @@ jobs:
                       @Override
                       public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
                           WebView popupView = new WebView(MainActivity.this);
-                          WebSettings popSettings = popupView.getSettings();
-                          popSettings.setJavaScriptEnabled(true);
-                          popSettings.setDomStorageEnabled(true);
-                          popSettings.setJavaScriptCanOpenWindowsAutomatically(true);
+                          WebSettings popupSettings = popupView.getSettings();
+                          popupSettings.setJavaScriptEnabled(true);
+                          popupSettings.setDomStorageEnabled(true);
+                          popupSettings.setJavaScriptCanOpenWindowsAutomatically(true);
                           CookieManager.getInstance().setAcceptThirdPartyCookies(popupView, true);
 
                           popupView.setWebViewClient(new WebViewClient() {
                               @Override
                               public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
-                                  String targetUrl = req.getUrl() != null ? req.getUrl().toString() : "";
-                                  if (targetUrl.startsWith("http://") || targetUrl.startsWith("https://") || targetUrl.startsWith("file://")) {
-                                      webView.loadUrl(targetUrl);
+                                  String target = req.getUrl() != null ? req.getUrl().toString() : "";
+                                  if (target.startsWith("https://gill-projects.github.io")) {
+                                      webView.loadUrl(target);
                                       return true;
                                   }
                                   return false;
@@ -283,8 +282,11 @@ jobs:
                       }
                   });
 
-                  webView.loadUrl("file:///android_asset/index.html");
-                  setContentView(webView);
+                  if (savedInstanceState != null) {
+                      webView.restoreState(savedInstanceState);
+                  } else {
+                      webView.loadUrl(TARGET_URL);
+                  }
               }
 
               @Override
@@ -298,14 +300,13 @@ jobs:
           }
           EOF
 
-      - name: Build Signed Release APK
+      - name: Build Release APK
         run: |
           cd android-project
-          gradle wrapper --gradle-version 8.4 --distribution-type bin --no-daemon
-          ./gradlew assembleRelease --no-daemon --stacktrace
+          gradle assembleRelease --no-daemon
 
-      - name: Upload Release APK Artifact
+      - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: quiz-release-apk
-          path: android-project/app/build/outputs/apk/release/*.apk
+          name: release-apk
+          path: android-project/app/build/outputs/apk/release/app-release.apk
