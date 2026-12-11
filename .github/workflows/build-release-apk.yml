@@ -135,6 +135,7 @@ jobs:
           android {
               namespace 'Com.knowledge.for.kids'
               compileSdk 35
+              compileSdkVersion 35
 
               defaultConfig {
                   applicationId "Com.knowledge.for.kids"
@@ -158,6 +159,11 @@ jobs:
                       signingConfig signingConfigs.release
                       minifyEnabled false
                   }
+              }
+
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
               }
           }
 
@@ -303,7 +309,7 @@ jobs:
       - name: Build Release APK
         run: |
           cd android-project
-          gradle wrapper --gradle-version 8.9 --distribution-type bin --no-daemon
+          gradle wrapper --gradle-version 8.7 --distribution-type bin --no-daemon
           ./gradlew assembleRelease --no-daemon
 
       - name: Upload Release APK
