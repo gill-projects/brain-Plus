@@ -4,6 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>InsightPlay — Interactive Quiz &amp; Knowledge Arena</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("insightplay-theme");
+        if (saved === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (err) {
+        // localStorage not available; default to light theme.
+      }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -44,6 +56,35 @@
       --radius-lg: 18px;
       --shadow-sm: 0 2px 8px rgba(20, 43, 58, 0.05);
       --shadow-md: 0 10px 28px rgba(20, 43, 58, 0.09);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0f1720;
+      --surface: #182330;
+      --surface-soft: #1f2c3a;
+      --surface-muted: #26384a;
+      --border: #30465a;
+      --border-strong: #3f5a72;
+      --text: #eaf2f8;
+      --text-secondary: #cddbe6;
+      --text-muted: #93a7b8;
+      --accent: #28b8c6;
+      --accent-hover: #4fcbd7;
+      --accent-text: #0f1720;
+      --success-bg: #113626;
+      --success-border: #2f7a52;
+      --success-text: #8be6b8;
+      --warning-bg: #3a2f10;
+      --warning-border: #8a6c1f;
+      --warning-text: #f0cf6e;
+      --danger-bg: #3a1917;
+      --danger-border: #8a3a33;
+      --danger-text: #f3a39c;
+      --info-bg: #122a3d;
+      --info-border: #2f638f;
+      --info-text: #9fd0f3;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
     }
 
     * {
@@ -1118,6 +1159,7 @@
         </div>
 
         <div class="topbar-right">
+          <button id="darkModeToggleBtn" class="btn-ghost btn-sm" type="button" aria-label="Toggle dark mode" aria-pressed="false" title="Toggle dark mode">🌙 Dark Mode</button>
           <button id="topAboutBtn" class="btn-ghost btn-sm" type="button" aria-label="Read about InsightPlay" title="Read about InsightPlay">About</button>
           <button id="topPrivacyBtn" class="btn-ghost btn-sm" type="button" aria-label="Read the privacy policy" title="Read the privacy policy">Privacy Policy</button>
 
@@ -1475,6 +1517,7 @@
     };
 
     const el = {
+      darkModeToggleBtn: document.getElementById("darkModeToggleBtn"),
       offlineBanner: document.getElementById("offlineBanner"),
       topbarAuthArea: document.getElementById("topbarAuthArea"),
       streakBadge: document.getElementById("streakBadge"),
@@ -1659,6 +1702,28 @@
     };
 
     let lastDialogTrigger = null;
+
+    function syncDarkModeButton() {
+      if (!el.darkModeToggleBtn) return;
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      el.darkModeToggleBtn.textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
+      el.darkModeToggleBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+      el.darkModeToggleBtn.title = isDark ? "Switch to light mode" : "Switch to dark mode";
+    }
+
+    function setDarkMode(isDark) {
+      if (isDark) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+      }
+      try {
+        localStorage.setItem("insightplay-theme", isDark ? "dark" : "light");
+      } catch (err) {
+        // localStorage not available; the choice just won't persist across reloads.
+      }
+      syncDarkModeButton();
+    }
 
     function syncOfflineBanner() {
       const isOnline = navigator.onLine !== false;
@@ -3412,6 +3477,14 @@
     });
 
     syncOfflineBanner();
+
+    if (el.darkModeToggleBtn) {
+      syncDarkModeButton();
+      el.darkModeToggleBtn.addEventListener("click", () => {
+        const isCurrentlyDark = document.documentElement.getAttribute("data-theme") === "dark";
+        setDarkMode(!isCurrentlyDark);
+      });
+    }
 
     auth.onAuthStateChanged((user) => {
       clearTimer();
