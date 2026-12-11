@@ -23,7 +23,7 @@ jobs:
           echo "ANDROID_HOME=$SDK_ROOT" >> $GITHUB_ENV
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> $GITHUB_ENV
           echo "$SDK_ROOT/cmdline-tools/latest/bin:$SDK_ROOT/platform-tools" >> $GITHUB_PATH
-          yes | sdkmanager --sdk_root=$SDK_ROOT "platforms;android-34" "build-tools;34.0.0" "platform-tools" || true
+          yes | sdkmanager --sdk_root=$SDK_ROOT "platforms;android-35" "build-tools;35.0.0" "platform-tools" || true
 
       - name: Decode Keystore from Secret bilal1
         run: |
@@ -111,7 +111,7 @@ jobs:
 
           cat << 'EOF' > android-project/build.gradle
           plugins {
-              id 'com.android.application' version '8.2.2' apply false
+              id 'com.android.application' version '8.7.2' apply false
               id 'com.google.gms.google-services' version '4.4.2' apply false
           }
           EOF
@@ -134,12 +134,12 @@ jobs:
 
           android {
               namespace 'Com.knowledge.for.kids'
-              compileSdk 34
+              compileSdk 35
 
               defaultConfig {
                   applicationId "Com.knowledge.for.kids"
                   minSdk 21
-                  targetSdk 34
+                  targetSdk 35
                   versionCode 1
                   versionName "1.0"
               }
@@ -162,8 +162,8 @@ jobs:
           }
 
           dependencies {
-              implementation 'androidx.appcompat:appcompat:1.6.1'
-              implementation 'androidx.webkit:webkit:1.9.0'
+              implementation 'androidx.appcompat:appcompat:1.7.0'
+              implementation 'androidx.webkit:webkit:1.12.1'
           }
           EOF
 
@@ -303,7 +303,8 @@ jobs:
       - name: Build Release APK
         run: |
           cd android-project
-          gradle assembleRelease --no-daemon
+          gradle wrapper --gradle-version 8.9 --distribution-type bin --no-daemon
+          ./gradlew assembleRelease --no-daemon
 
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
