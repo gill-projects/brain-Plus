@@ -1891,8 +1891,12 @@
       }
     }
 
+    function isQuestionActive(q) {
+      return Boolean(q) && q.isActive !== false;
+    }
+
     function getAvailableNewQuestions() {
-      return state.questions.filter((q) => !isQuestionSeenOrHandled(q.id));
+      return state.questions.filter((q) => isQuestionActive(q) && !isQuestionSeenOrHandled(q.id));
     }
 
     function getCategoryMilestoneBadge(percent) {
@@ -1902,13 +1906,53 @@
       return `<span class="badge badge-neutral">Fresh</span>`;
     }
 
+    const CATEGORY_ID_DISPLAY_NAMES = {
+      general: "General Knowledge",
+      geography: "Geography",
+      islamic: "Islamic Studies",
+      science: "Science",
+      computer: "Computer",
+      history: "History",
+      math_logic: "Math & Logic",
+      literature: "Literature",
+      current_affair: "Current Affairs",
+      sports: "Sports",
+      health: "Health",
+      civics_government: "Civics & Government",
+      economics_finance: "Economics & Finance",
+      environment_ecology: "Environment & Ecology",
+      arts_music: "Arts & Music",
+      language_grammar: "Language & Grammar",
+      psychology_sociology: "Psychology & Sociology",
+      inventions_discoveries: "Inventions & Discoveries",
+      mythology: "Mythology",
+      space_astronomy: "Space & Astronomy",
+      agriculture: "Agriculture",
+      business: "Business",
+      technology: "Technology",
+      transportation: "Transportation",
+      law: "Law"
+    };
+
+    function categoryIdToDisplayName(categoryId) {
+      const id = String(categoryId).trim();
+      if (CATEGORY_ID_DISPLAY_NAMES[id]) return CATEGORY_ID_DISPLAY_NAMES[id];
+      return id
+        .split(/[_-]+/)
+        .filter(Boolean)
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+    }
+
     function getQuizCategories() {
       const totalByCat = new Map();
       const handledByCat = new Map();
       const availableByCat = new Map();
 
       state.questions.forEach((q) => {
+        if (!isQuestionActive(q)) return;
         const cat = (
+          (typeof q.categoryId === "string" && q.categoryId.trim() && categoryIdToDisplayName(q.categoryId)) ||
           (typeof q.value === "string" && q.value.trim()) ||
           (typeof q.category === "string" && q.category.trim()) ||
           (typeof q.quizTitle === "string" && q.quizTitle.trim()) ||
@@ -1946,12 +1990,12 @@
 
     function getUnsolvedQuestionIds() {
       const uq = state.userData.unresolvedQuestions || {};
-      return Object.keys(uq).filter((qid) => Boolean(uq[qid]));
+      return Object.keys(uq).filter((qid) => Boolean(uq[qid]) && isQuestionActive(getQuestionById(qid)));
     }
 
     function getBookmarkedQuestionIds() {
       const bq = state.userData.bookmarkedQuestions || {};
-      return Object.keys(bq).filter((qid) => Boolean(bq[qid]));
+      return Object.keys(bq).filter((qid) => Boolean(bq[qid]) && isQuestionActive(getQuestionById(qid)));
     }
 
     function getCreditedQuestionIds() {
