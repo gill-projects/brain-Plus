@@ -1908,7 +1908,12 @@
       const availableByCat = new Map();
 
       state.questions.forEach((q) => {
-        const cat = (q.category || q.quizTitle || "General Quiz").trim();
+        const cat = (
+          (typeof q.value === "string" && q.value.trim()) ||
+          (typeof q.category === "string" && q.category.trim()) ||
+          (typeof q.quizTitle === "string" && q.quizTitle.trim()) ||
+          "General Quiz"
+        );
         totalByCat.set(cat, (totalByCat.get(cat) || 0) + 1);
         if (isQuestionSeenOrHandled(q.id)) {
           handledByCat.set(cat, (handledByCat.get(cat) || 0) + 1);
@@ -2123,7 +2128,11 @@
       }
 
       if (quizzes.length === 0) {
-        el.quizCardsGrid.innerHTML = `<p class="list-row-meta">No categories match your search/filter.</p>`;
+        const allNames = allQuizzes.map((q) => q.title).filter(Boolean);
+        const namesList = allNames.length
+          ? `<br/><span style="display:block;margin-top:6px;">Categories currently in the data: ${allNames.map((n) => escapeHtml(n)).join(", ")}</span>`
+          : `<br/><span style="display:block;margin-top:6px;">No categories exist in the data at all right now.</span>`;
+        el.quizCardsGrid.innerHTML = `<p class="list-row-meta">No categories match your search/filter.${namesList}</p>`;
         return;
       }
 
