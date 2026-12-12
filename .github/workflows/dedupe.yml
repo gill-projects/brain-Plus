@@ -1,0 +1,103 @@
+import json
+from pathlib import Path
+
+
+def normalize_text(value: str) -> str:
+    return " ".join(str(value or "").strip().lower().split())
+
+
+def extract_question_text(item: dict) -> str:
+    for key in ("question", "text", "title", "prompt", "q"):
+        if key in item and item[key]:
+            return str(item[key])
+    return ""
+
+
+def find_data_files() -> tuple[Path | None, Path | None]:
+    json_files = sorted(Path(".").glob("*.json"))
+    questions_file = None
+    answers_file = None
+
+    for path in json_files:
+        name = path.name.lower()
+        if "answer" in name or "key" in name:
+            answers_file = path
+        elif "question" in name or "quiz" in name:
+            questions_file = path
+
+    return questions_file, answers_file
+
+
+def main() -> None:
+    questions_file, answers_file = find_data_files()
+    if not questions_file:
+        print("No questions JSON file found in repository root.")
+        return
+
+    with questions_file.open("r", encoding="utf-8") as f:
+        raw_questions = json.load(f)
+
+    seen_texts: set[str] = set()
+    seen_ids: set[str] = set()
+    kept_ids: set[str] = set()
+
+    if isinstance(raw_questions, dict):
+        cleaned_questions: dict = {}
+        for key, item in raw_questions.items():
+            if not isinstance(item, dict):
+                cleaned_questions[key] = item
+                continue
+            qid = str(item.get("id") or key).strip()
+            norm_q = normalize_text(extract_question_text(item))
+            if not norm_q or norm_q in seen_texts or (qid and qid in seen_ids):
+                continue
+            seen_texts.add(norm_q)
+            if qid:
+                seen_ids.add(qid)
+                kept_ids.add(qid)
+            cleaned_questions[key] = item
+    else:
+        cleaned_questions = []
+        for idx, item in enumerate(raw_questions):
+            if not isinstance(item, dict):
+                cleaned_questions.append(item)
+                continue
+            qid = str(item.get("id") or idx).strip()
+            norm_q = normalize_text(extract_question_text(item))
+            if not norm_q or norm_q in seen_texts or (qid and qid in seen_ids):
+                continue
+            seen_texts.add(norm_q)
+            if qid:
+                seen_ids.add(qid)
+                kept_ids.add(qid)
+            cleaned_questions.append(item)
+
+    with questions_file.open("w", encoding="utf-8") as f:
+        json.dump(cleaned_questions, f, ensure_ascii=False, indent=2)
+
+    if answers_file:
+        with answers_file.open("r", encoding="utf-8") as f:
+            raw_answers = json.load(f)
+
+        if isinstance(raw_answers, dict):
+            cleaned_answers = {
+                k: v for k, v in raw_answers.items() if str(k).strip() in kept_ids
+            }
+        elif isinstance(raw_answers, list):
+            cleaned_answers = [
+                a
+                for a in raw_answers
+                if isinstance(a, dict)
+                and str(a.get("id") or a.get("questionId") or "").strip() in kept_ids
+            ]
+        else:
+            cleaned_answers = raw_answers
+
+        with answers_file.open("w", encoding="utf-8") as f:
+            json.dump(cleaned_answers, f, ensure_ascii=False, indent=2)
+
+    print(f"Cleaned {questions_file.name}: {len(kept_ids)} unique questions kept.")
+
+
+if __name__ == "__main__":
+    main()
