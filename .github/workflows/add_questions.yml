@@ -37,20 +37,21 @@ jobs:
       - name: Run Gemini question generator
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          QUESTIONS_FILE: questions_3925_2.json
+          QUESTIONS_FILE: questions_3925.json
+          ANSWERS_FILE: answerkeys_3925.json
           QUESTIONS_PER_CATEGORY: ${{ inputs.questions_per_category || '3' }}
           TARGET_CATEGORIES: ${{ inputs.target_categories || '' }}
         run: |
           python add_questions.py
 
-      - name: Commit and push updated JSON
+      - name: Commit and push updated JSON files
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add questions_3925_2.json
+          git add questions_3925.json answerkeys_3925.json
           if git diff --staged --quiet; then
             echo "No new questions to commit."
           else
-            git commit -m "chore: add new quiz questions via Gemini"
+            git commit -m "chore: add new quiz questions and answers via Gemini"
             git push
           fi
