@@ -1,12 +1,13 @@
 import json
 import os
 import re
-from typing import Dict, List, Optional
+from typing import Dict, List, Literal, Optional
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 
-JSON_FILE_PATH = os.getenv("QUESTIONS_FILE", "questions_3925_2.json")
+QUESTIONS_FILE_PATH = os.getenv("QUESTIONS_FILE", "questions_3925.json")
+ANSWERS_FILE_PATH = os.getenv("ANSWERS_FILE", "answerkeys_3925.json")
 
 CATEGORY_PREFIXES: Dict[str, str] = {
     "geography": "g",
@@ -33,6 +34,7 @@ class OptionsModel(BaseModel):
 class GeneratedQuestion(BaseModel):
     question: str = Field(..., min_length=5)
     options: OptionsModel
+    answer: Literal["a", "b", "c", "d"]
 
 
 class QuestionBatch(BaseModel):
@@ -82,10 +84,11 @@ Use Google Search when needed so facts, figures, and recent events (up to Decemb
 
 Rules:
 1. Every question must have exactly 4 options: "a", "b", "c", "d".
-2. Make sure the questions are distinct and DO NOT duplicate or closely paraphrase any of these existing questions:
+2. Include "answer" as one of "a", "b", "c", or "d" indicating the single correct option.
+3. Make sure the questions are distinct and DO NOT duplicate or closely paraphrase any of these existing questions:
 {sample_preview}
-3. Keep questions concise, factual, and unambiguous.
-4. Return ONLY valid JSON matching this exact schema (no markdown explanation):
+4. Keep questions concise, factual, and unambiguous.
+5. Return ONLY valid JSON matching this exact schema (no markdown explanation):
 {{
   "questions": [
     {{
@@ -95,7 +98,8 @@ Rules:
         "b": "Option B",
         "c": "Option C",
         "d": "Option D"
-      }}
+      }},
+      "answer": "a"
     }}
   ]
 }}
@@ -119,7 +123,8 @@ Rules:
 
 
 def add_new_questions(
-    json_path: str = JSON_FILE_PATH,
+    questions_path: str = QUESTIONS_FILE_PATH,
+    answers_path: str = ANSWERS_FILE_PATH,
     questions_per_category: int = 3,
     categories: Optional[List[str]] = None,
 ) -> int:
@@ -127,27 +132,33 @@ def add_new_questions(
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY environment variable is missing.")
 
-    if not os.path.exists(json_path):
-        raise FileNotFoundError(f"JSON file not found: {json_path}")
+    if not os.path.exists(questions_path):
+        raise FileNotFoundError(f"Questions JSON file not found: {questions_path}")
 
-    with open(json_path, "r", encoding="utf-8") as f:
-        data: Dict[str, dict] = json.load(f)
+    with open(questions_path, "r", encoding="utf-8") as f:
+        questions_data: Dict[str, dict] = json.load(f)
+
+    if os.path.exists(answers_path):
+        with open(answers_path, "r", encoding="utf-8") as f:
+            answers_data: Dict[str, str] = json.load(f)
+    else:
+        answers_data = {}
 
     existing_normalized = {
         normalize_text(item.get("question", ""))
-        for item in data.values()
+        for item in questions_data.values()
         if isinstance(item, dict) and item.get("question")
     }
 
     existing_by_cat: Dict[str, List[str]] = {}
-    for item in data.values():
+    for item in questions_data.values():
         if isinstance(item, dict):
             cat = item.get("categoryId", "general")
             q_text = item.get("question", "")
             if q_text:
                 existing_by_cat.setdefault(cat, []).append(q_text)
 
-    next_nums = get_next_key_numbers(data)
+    next_nums = get_next_key_numbers(questions_data)
     target_categories = categories or list(CATEGORY_PREFIXES.keys())
 
     client = genai.Client(api_key=api_key)
@@ -177,7 +188,7 @@ def add_new_questions(
             next_nums[prefix] = next_nums.get(prefix, 0) + 1
             new_key = f"{prefix}{next_nums[prefix]}"
 
-            data[new_key] = {
+            questions_data[new_key] = {
                 "categoryId": cat,
                 "isActive": True,
                 "options": {
@@ -188,14 +199,19 @@ def add_new_questions(
                 },
                 "question": q_obj.question.strip(),
             }
+            answers_data[new_key] = q_obj.answer
 
             existing_normalized.add(norm_q)
             existing_by_cat.setdefault(cat, []).append(q_obj.question.strip())
             added_count += 1
-            print(f"[ADDED {new_key}] ({cat}) {q_obj.question.strip()}")
+            print(f"[ADDED {new_key}] ({cat}) ans={q_obj.answer} | {q_obj.question.strip()}")
 
-    with open(json_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
+    with open(questions_path, "w", encoding="utf-8") as f:
+        json.dump(questions_data, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+    with open(answers_path, "w", encoding="utf-8") as f:
+        json.dump(answers_data, f, indent=2, ensure_ascii=False)
         f.write("\n")
 
     print(f"\nTotal new questions added: {added_count}")
@@ -207,7 +223,8 @@ if __name__ == "__main__":
     cats_env = os.getenv("TARGET_CATEGORIES", "").strip()
     selected_cats = [c.strip() for c in cats_env.split(",") if c.strip()] if cats_env else None
     add_new_questions(
-        json_path=JSON_FILE_PATH,
+        questions_path=QUESTIONS_FILE_PATH,
+        answers_path=ANSWERS_FILE_PATH,
         questions_per_category=per_cat,
         categories=selected_cats,
     )
