@@ -1,102 +1,106 @@
 import json
+import re
 from pathlib import Path
 
 
 def normalize_text(value: str) -> str:
-    return " ".join(str(value or "").strip().lower().split())
+    cleaned = re.sub(r"\s+", " ", str(value or "")).strip()
+    return cleaned
 
 
 def extract_question_text(item: dict) -> str:
-    for key in ("question", "text", "title", "prompt", "q"):
+    if not isinstance(item, dict):
+        return ""
+    for key in ("question", "text", "title", "prompt"):
         if key in item and item[key]:
-            return str(item[key])
+            return normalize_text(item[key]).lower()
     return ""
 
 
-def find_data_files() -> tuple[Path | None, Path | None]:
-    json_files = sorted(Path(".").glob("*.json"))
-    questions_file = None
-    answers_file = None
+def clean_item(item: dict) -> dict:
+    if not isinstance(item, dict):
+        return item
+    new_item = {}
+    for k, v in item.items():
+        if isinstance(v, str):
+            new_item[k] = normalize_text(v)
+        elif isinstance(v, list):
+            new_item[k] = [normalize_text(x) if isinstance(x, str) else x for x in v]
+        else:
+            new_item[k] = v
+    return new_item
 
-    for path in json_files:
-        name = path.name.lower()
-        if "answer" in name or "key" in name:
-            answers_file = path
-        elif "question" in name or "quiz" in name:
-            questions_file = path
 
-    return questions_file, answers_file
+def process_json_file(path: Path) -> bool:
+    try:
+        raw = path.read_text(encoding="utf-8")
+        data = json.loads(raw)
+    except Exception as e:
+        print(f"Skipping {path} (invalid JSON): {e}")
+        return False
+
+    # اگر JSON کی روٹ ایک لسٹ ہے (مثلاً سوالوں کی لسٹ)
+    if isinstance(data, list):
+        seen = set()
+        deduped = []
+        for entry in data:
+            cleaned = clean_item(entry)
+            q_key = extract_question_text(cleaned)
+            if q_key:
+                if q_key in seen:
+                    continue
+                seen.add(q_key)
+            deduped.append(cleaned)
+
+        new_text = json.dumps(deduped, ensure_ascii=False, indent=2) + "\n"
+        if new_text != raw:
+            path.write_text(new_text, encoding="utf-8")
+            print(f"Updated {path}: {len(data)} -> {len(deduped)} items")
+            return True
+        return False
+
+    # اگر JSON کی روٹ ایک ڈکشنری ہے جس کے اندر لسٹ موجود ہے
+    if isinstance(data, dict):
+        changed = False
+        for k, v in data.items():
+            if isinstance(v, list) and v and isinstance(v[0], dict):
+                seen = set()
+                deduped = []
+                for entry in v:
+                    cleaned = clean_item(entry)
+                    q_key = extract_question_text(cleaned)
+                    if q_key:
+                        if q_key in seen:
+                            continue
+                        seen.add(q_key)
+                    deduped.append(cleaned)
+                if len(deduped) != len(v):
+                    changed = True
+                data[k] = deduped
+            elif isinstance(v, str):
+                cleaned_str = normalize_text(v)
+                if cleaned_str != v:
+                    changed = True
+                data[k] = cleaned_str
+
+        new_text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+        if changed or new_text != raw:
+            path.write_text(new_text, encoding="utf-8")
+            print(f"Updated {path}")
+            return True
+    return False
 
 
 def main() -> None:
-    questions_file, answers_file = find_data_files()
-    if not questions_file:
-        print("No questions JSON file found in repository root.")
-        return
+    updated_count = 0
+    for path in sorted(Path(".").rglob("*.json")):
+        parts = set(path.parts)
+        if ".git" in parts or ".github" in parts or "node_modules" in parts or "build" in parts:
+            continue
+        if process_json_file(path):
+            updated_count += 1
 
-    with questions_file.open("r", encoding="utf-8") as f:
-        raw_questions = json.load(f)
-
-    seen_texts: set[str] = set()
-    seen_ids: set[str] = set()
-    kept_ids: set[str] = set()
-
-    if isinstance(raw_questions, dict):
-        cleaned_questions: dict = {}
-        for key, item in raw_questions.items():
-            if not isinstance(item, dict):
-                cleaned_questions[key] = item
-                continue
-            qid = str(item.get("id") or key).strip()
-            norm_q = normalize_text(extract_question_text(item))
-            if not norm_q or norm_q in seen_texts or (qid and qid in seen_ids):
-                continue
-            seen_texts.add(norm_q)
-            if qid:
-                seen_ids.add(qid)
-                kept_ids.add(qid)
-            cleaned_questions[key] = item
-    else:
-        cleaned_questions = []
-        for idx, item in enumerate(raw_questions):
-            if not isinstance(item, dict):
-                cleaned_questions.append(item)
-                continue
-            qid = str(item.get("id") or idx).strip()
-            norm_q = normalize_text(extract_question_text(item))
-            if not norm_q or norm_q in seen_texts or (qid and qid in seen_ids):
-                continue
-            seen_texts.add(norm_q)
-            if qid:
-                seen_ids.add(qid)
-                kept_ids.add(qid)
-            cleaned_questions.append(item)
-
-    with questions_file.open("w", encoding="utf-8") as f:
-        json.dump(cleaned_questions, f, ensure_ascii=False, indent=2)
-
-    if answers_file:
-        with answers_file.open("r", encoding="utf-8") as f:
-            raw_answers = json.load(f)
-
-        if isinstance(raw_answers, dict):
-            cleaned_answers = {
-                k: v for k, v in raw_answers.items() if str(k).strip() in kept_ids
-            }
-        elif isinstance(raw_answers, list):
-            cleaned_answers = [
-                a
-                for a in raw_answers
-                if isinstance(a, dict)
-                and str(a.get("id") or a.get("questionId") or "").strip() in kept_ids
-            ]
-        else:
-            cleaned_answers = raw_answers
-
-        with answers_file.open("w", encoding="utf-8") as f:
-            json.dump(cleaned_answers, f, ensure_ascii=False, indent=2)
-
-    print(f"Cleaned {questions_file.name}: {len(kept_ids)} unique questions kept.")
+    print(f"Done. Total updated JSON files: {updated_count}")
 
 
 if __name__ == "__main__":
