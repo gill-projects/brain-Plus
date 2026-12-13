@@ -1,0 +1,45 @@
+name: Fix Quiz Answer Keys
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-answers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          else
+            pip install google-genai
+          fi
+
+      - name: Audit and fix answer keys with Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python fix_answers.py
+
+      - name: Commit and push only questions and answer keys
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add questions_3925.json answerKeys_3925.json
+          if git diff --staged --quiet; then
+            echo "No answer key updates in questions_3925.json or answerKeys_3925.json to commit."
+          else
+            git commit -m "fix: audit and update answer keys via Gemini"
+            git push
+          fi
