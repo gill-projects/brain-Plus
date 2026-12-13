@@ -8,11 +8,14 @@ on:
         required: false
         default: "3"
       target_categories:
-        description: "Optional comma-separated categories (leave empty for all)"
+        description: "Optional comma-separated categories (leave empty for automatic state batch)"
         required: false
         default: ""
   schedule:
-    - cron: "0 6 * * *"
+    # 06:00 AM PKT (Asia/Karachi = UTC+5) -> 01:00 UTC
+    - cron: "0 1 * * *"
+    # 06:00 PM PKT (Asia/Karachi = UTC+5) -> 13:00 UTC
+    - cron: "0 13 * * *"
 
 permissions:
   contents: write
@@ -39,6 +42,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           QUESTIONS_FILE: questions_3925.json
           ANSWERS_FILE: answerkeys_3925.json
+          STATE_FILE: state.json
           QUESTIONS_PER_CATEGORY: ${{ inputs.questions_per_category || '3' }}
           TARGET_CATEGORIES: ${{ inputs.target_categories || '' }}
         run: |
@@ -48,10 +52,10 @@ jobs:
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add questions_3925.json answerkeys_3925.json
+          git add questions_3925.json answerkeys_3925.json state.json
           if git diff --staged --quiet; then
-            echo "No new questions to commit."
+            echo "No new questions or state changes to commit."
           else
-            git commit -m "chore: add new quiz questions and answers via Gemini"
+            git commit -m "chore: add new quiz questions, answers, and update state via Gemini"
             git push
           fi
