@@ -6,7 +6,7 @@ from google.genai import types
 
 QUESTIONS_FILE = "questions_3925.json"
 ANSWERS_FILE = "answerKeys_3925.json"
-MODEL_NAME = "gemini-2.5-flash"
+MODEL_NAME = "gemini-4-hydrogen"
 
 
 def load_json(path):
