@@ -2,105 +2,101 @@ import json
 import re
 from pathlib import Path
 
+QUESTIONS_PATH = Path("questions_3925.json")
+ANSWERS_PATH = Path("answerKeys_3925.json")
+
 
 def normalize_text(value: str) -> str:
-    cleaned = re.sub(r"\s+", " ", str(value or "")).strip()
-    return cleaned
+    return re.sub(r"\s+", " ", str(value or "")).strip()
 
 
-def extract_question_text(item: dict) -> str:
-    if not isinstance(item, dict):
-        return ""
-    for key in ("question", "text", "title", "prompt"):
-        if key in item and item[key]:
-            return normalize_text(item[key]).lower()
-    return ""
+def normalize_compare_key(text: str) -> str:
+    cleaned = re.sub(r"\s+", " ", str(text or "").strip().lower())
+    return re.sub(r"[^\w\s]", "", cleaned)
 
 
-def clean_item(item: dict) -> dict:
-    if not isinstance(item, dict):
-        return item
-    new_item = {}
-    for k, v in item.items():
-        if isinstance(v, str):
-            new_item[k] = normalize_text(v)
-        elif isinstance(v, list):
-            new_item[k] = [normalize_text(x) if isinstance(x, str) else x for x in v]
-        else:
-            new_item[k] = v
-    return new_item
+def clean_options(options: dict) -> dict:
+    cleaned_opts = {}
+    for k, v in options.items():
+        cleaned_opts[k] = normalize_text(v) if isinstance(v, str) else v
+    return cleaned_opts
 
 
-def process_json_file(path: Path) -> bool:
-    try:
-        raw = path.read_text(encoding="utf-8")
-        data = json.loads(raw)
-    except Exception as e:
-        print(f"Skipping {path} (invalid JSON): {e}")
+def clean_questions_and_answers(q_path: Path = QUESTIONS_PATH, a_path: Path = ANSWERS_PATH) -> bool:
+    if not q_path.exists():
+        print(f"Skipping: {q_path} not found.")
         return False
 
-    # اگر JSON کی روٹ ایک لسٹ ہے (مثلاً سوالوں کی لسٹ)
-    if isinstance(data, list):
-        seen = set()
-        deduped = []
-        for entry in data:
-            cleaned = clean_item(entry)
-            q_key = extract_question_text(cleaned)
-            if q_key:
-                if q_key in seen:
-                    continue
-                seen.add(q_key)
-            deduped.append(cleaned)
-
-        new_text = json.dumps(deduped, ensure_ascii=False, indent=2) + "\n"
-        if new_text != raw:
-            path.write_text(new_text, encoding="utf-8")
-            print(f"Updated {path}: {len(data)} -> {len(deduped)} items")
-            return True
+    q_raw = q_path.read_text(encoding="utf-8")
+    q_data = json.loads(q_raw)
+    if not isinstance(q_data, dict):
+        print(f"Skipping: {q_path} is not a JSON object.")
         return False
 
-    # اگر JSON کی روٹ ایک ڈکشنری ہے جس کے اندر لسٹ موجود ہے
-    if isinstance(data, dict):
-        changed = False
-        for k, v in data.items():
-            if isinstance(v, list) and v and isinstance(v[0], dict):
-                seen = set()
-                deduped = []
-                for entry in v:
-                    cleaned = clean_item(entry)
-                    q_key = extract_question_text(cleaned)
-                    if q_key:
-                        if q_key in seen:
-                            continue
-                        seen.add(q_key)
-                    deduped.append(cleaned)
-                if len(deduped) != len(v):
-                    changed = True
-                data[k] = deduped
-            elif isinstance(v, str):
-                cleaned_str = normalize_text(v)
-                if cleaned_str != v:
-                    changed = True
-                data[k] = cleaned_str
+    a_data = {}
+    a_raw = ""
+    if a_path.exists():
+        a_raw = a_path.read_text(encoding="utf-8")
+        parsed_a = json.loads(a_raw)
+        if isinstance(parsed_a, dict):
+            a_data = parsed_a
 
-        new_text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
-        if changed or new_text != raw:
-            path.write_text(new_text, encoding="utf-8")
-            print(f"Updated {path}")
-            return True
-    return False
+    seen_questions = set()
+    new_q_data = {}
+    new_a_data = {}
+    changed = False
+
+    for q_key, item in q_data.items():
+        if not isinstance(item, dict):
+            new_q_data[q_key] = item
+            continue
+
+        q_text = normalize_text(item.get("question", ""))
+        comp_key = normalize_compare_key(q_text)
+
+        if comp_key and comp_key in seen_questions:
+            changed = True
+            continue
+
+        if comp_key:
+            seen_questions.add(comp_key)
+
+        cleaned_item = dict(item)
+        if "question" in cleaned_item and isinstance(cleaned_item["question"], str):
+            if cleaned_item["question"] != q_text:
+                changed = True
+            cleaned_item["question"] = q_text
+
+        if isinstance(cleaned_item.get("options"), dict):
+            cleaned_opts = clean_options(cleaned_item["options"])
+            if cleaned_opts != cleaned_item["options"]:
+                changed = True
+            cleaned_item["options"] = cleaned_opts
+
+        new_q_data[q_key] = cleaned_item
+        if q_key in a_data:
+            new_a_data[q_key] = a_data[q_key]
+
+    if len(new_a_data) != len(a_data):
+        changed = True
+
+    new_q_text = json.dumps(new_q_data, ensure_ascii=False, indent=2) + "\n"
+    if changed or new_q_text != q_raw:
+        q_path.write_text(new_q_text, encoding="utf-8")
+        print(f"Updated {q_path}: {len(q_data)} -> {len(new_q_data)} questions")
+
+    if a_path.exists():
+        new_a_text = json.dumps(new_a_data, ensure_ascii=False, indent=2) + "\n"
+        if changed or new_a_text != a_raw:
+            a_path.write_text(new_a_text, encoding="utf-8")
+            print(f"Updated {a_path}: {len(a_data)} -> {len(new_a_data)} answers")
+
+    return changed or (new_q_text != q_raw)
 
 
 def main() -> None:
-    updated_count = 0
-    for path in sorted(Path(".").rglob("*.json")):
-        parts = set(path.parts)
-        if ".git" in parts or ".github" in parts or "node_modules" in parts or "build" in parts:
-            continue
-        if process_json_file(path):
-            updated_count += 1
-
-    print(f"Done. Total updated JSON files: {updated_count}")
+    updated = clean_questions_and_answers(QUESTIONS_PATH, ANSWERS_PATH)
+    print(f"Done. Updated: {updated}")
 
 
 if __name__ == "__main__":
