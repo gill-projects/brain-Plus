@@ -2,6 +2,15 @@ name: Fix Quiz Answer Keys
 
 on:
   workflow_dispatch:
+    inputs:
+      batch_size:
+        description: "Number of questions per batch"
+        required: false
+        default: "5"
+      batches_per_run:
+        description: "How many batches to process in one workflow run"
+        required: false
+        default: "1"
 
 permissions:
   contents: write
@@ -30,16 +39,18 @@ jobs:
       - name: Audit and fix answer keys with Gemini
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BATCH_SIZE: ${{ github.event.inputs.batch_size || '5' }}
+          BATCHES_PER_RUN: ${{ github.event.inputs.batches_per_run || '1' }}
         run: python fix_answers.py
 
-      - name: Commit and push only questions and answer keys
+      - name: Commit and push updated quiz files and progress
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add questions_3925.json answerKeys_3925.json
+          git add questions_3925.json answerKeys_3925.json audit_progress.json
           if git diff --staged --quiet; then
-            echo "No answer key updates in questions_3925.json or answerKeys_3925.json to commit."
+            echo "No updates in questions_3925.json, answerKeys_3925.json, or audit_progress.json to commit."
           else
-            git commit -m "fix: audit and update answer keys via Gemini"
+            git commit -m "fix: audit batch of answer keys and update progress"
             git push
           fi
