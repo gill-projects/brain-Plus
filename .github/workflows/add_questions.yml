@@ -41,7 +41,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           QUESTIONS_FILE: questions_3925.json
-          ANSWERS_FILE: answerkeys_3925.json
+          ANSWERS_FILE: answerKeys_3925.json
           STATE_FILE: state.json
           QUESTIONS_PER_CATEGORY: ${{ inputs.questions_per_category || '3' }}
           TARGET_CATEGORIES: ${{ inputs.target_categories || '' }}
@@ -52,7 +52,7 @@ jobs:
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add questions_3925.json answerkeys_3925.json state.json
+          git add questions_3925.json answerKeys_3925.json state.json
           if git diff --staged --quiet; then
             echo "No new questions or state changes to commit."
           else
