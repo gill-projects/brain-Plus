@@ -12,6 +12,7 @@ MODEL_NAME = "gemini-4-hydrogen"
 BATCH_SIZE = int(os.environ.get("BATCH_SIZE", "5"))
 BATCHES_PER_RUN = int(os.environ.get("BATCHES_PER_RUN", "1"))
 SLEEP_SECONDS = float(os.environ.get("SLEEP_SECONDS", "2.0"))
+NEED_SEARCH_TAG = "NEED_SEARCH"
 
 
 def load_json(path, default=None):
@@ -27,7 +28,6 @@ def save_json(path, data):
 
 
 def normalize_questions(questions_data):
-    """Return a list of (qid, question_obj) pairs."""
     items = []
     if isinstance(questions_data, dict):
         for k, v in questions_data.items():
@@ -65,11 +65,20 @@ def set_answer(answers_data, qid, new_val):
     return False
 
 
-def audit_batch(client, batch_entries):
-    """
-    batch_entries: list of dicts with keys: id, question, current_answer
-    Returns dict mapping id -> verified_answer
-    """
+def parse_json_map(raw_text):
+    cleaned = (raw_text or "").strip()
+    if cleaned.startswith("```"):
+        lines = cleaned.splitlines()
+        lines = [line for line in lines if not line.strip().startswith("```")]
+        cleaned = "\n".join(lines).strip()
+    try:
+        parsed = json.loads(cleaned)
+        return parsed if isinstance(parsed, dict) else {}
+    except json.JSONDecodeError:
+        return {}
+
+
+def audit_batch_without_search(client, batch_entries):
     payload = [
         {
             "id": item["id"],
@@ -80,34 +89,23 @@ def audit_batch(client, batch_entries):
     ]
 
     prompt = (
-        "Verify the correct answer for each quiz question in the batch below. "
-        "Return ONLY a valid JSON object mapping each question 'id' to its exact "
-        "verified answer value matching the existing answer format "
-        "(for example \"a\", \"b\", \"c\", \"d\" or exact option text). "
-        "Do not include markdown fences or extra explanation.\n\n"
+        "Verify the correct answer for each quiz question in the batch below using your own knowledge only. "
+        "Do NOT use external search. "
+        "If a question requires recent/live facts or you are not confident without search, "
+        f'set its value to "{NEED_SEARCH_TAG}". '
+        "Otherwise return the exact verified answer value matching the existing answer format "
+        '(for example "a", "b", "c", "d" or exact option text). '
+        "Return ONLY a valid JSON object mapping each question 'id' to its value, "
+        "with no markdown fences or extra explanation.\n\n"
         f"{json.dumps(payload, ensure_ascii=False)}"
     )
 
     response = client.models.generate_content(
         model=MODEL_NAME,
         contents=prompt,
-        config=types.GenerateContentConfig(
-            tools=[types.Tool(google_search=types.GoogleSearch())],
-            temperature=0,
-        ),
+        config=types.GenerateContentConfig(temperature=0),
     )
-
-    raw_text = (response.text or "").strip()
-    if raw_text.startswith("```"):
-        lines = raw_text.splitlines()
-        lines = [line for line in lines if not line.strip().startswith("```")]
-        raw_text = "\n".join(lines).strip()
-
-    try:
-        parsed = json.loads(raw_text)
-        return parsed if isinstance(parsed, dict) else {}
-    except json.JSONDecodeError:
-        return {}
+    return parse_json_map(response.text)
 
 
 def main():
@@ -121,10 +119,16 @@ def main():
     answers_data = load_json(ANSWERS_FILE, default={})
     progress = load_json(
         PROGRESS_FILE,
-        default={"checked_ids": [], "updated_keys": {}, "last_updated": None},
+        default={
+            "checked_ids": [],
+            "need_search_ids": [],
+            "updated_keys": {},
+            "last_updated": None,
+        },
     )
 
     checked_set = set(str(x) for x in progress.get("checked_ids", []))
+    need_search_set = set(str(x) for x in progress.get("need_search_ids", []))
     updated_keys = progress.get("updated_keys", {})
 
     all_questions = normalize_questions(questions_data)
@@ -144,17 +148,16 @@ def main():
         if not chunk:
             break
 
-        batch_entries = []
-        for qid, q_obj in chunk:
-            batch_entries.append(
-                {
-                    "id": qid,
-                    "question": q_obj,
-                    "current_answer": get_current_answer(answers_data, qid),
-                }
-            )
+        batch_entries = [
+            {
+                "id": qid,
+                "question": q_obj,
+                "current_answer": get_current_answer(answers_data, qid),
+            }
+            for qid, q_obj in chunk
+        ]
 
-        verified_map = audit_batch(client, batch_entries)
+        verified_map = audit_batch_without_search(client, batch_entries)
 
         for entry in batch_entries:
             qid = entry["id"]
@@ -164,16 +167,27 @@ def main():
             checked_set.add(qid)
             processed_count += 1
 
-            if new_val is not None and str(new_val).strip() != "":
-                new_clean = str(new_val).strip()
-                if str(old_val) != new_clean and set_answer(answers_data, qid, new_clean):
-                    updated_keys[qid] = {"old": old_val, "new": new_clean}
+            if new_val is None or str(new_val).strip() == "":
+                continue
+
+            new_clean = str(new_val).strip()
+
+            if new_clean.upper() == NEED_SEARCH_TAG:
+                need_search_set.add(qid)
+                if str(old_val) != NEED_SEARCH_TAG and set_answer(answers_data, qid, NEED_SEARCH_TAG):
                     answers_changed = True
+                continue
+
+            need_search_set.discard(qid)
+            if str(old_val) != new_clean and set_answer(answers_data, qid, new_clean):
+                updated_keys[qid] = {"old": old_val, "new": new_clean}
+                answers_changed = True
 
         if b_idx < BATCHES_PER_RUN - 1 and SLEEP_SECONDS > 0:
             time.sleep(SLEEP_SECONDS)
 
     progress["checked_ids"] = list(checked_set)
+    progress["need_search_ids"] = list(need_search_set)
     progress["updated_keys"] = updated_keys
     progress["last_updated"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
@@ -184,7 +198,10 @@ def main():
         print(f"Audited {processed_count} questions; no answer key corrections needed.")
 
     save_json(PROGRESS_FILE, progress)
-    print(f"Saved progress to {PROGRESS_FILE}. Total checked: {len(checked_set)}")
+    print(
+        f"Saved progress to {PROGRESS_FILE}. "
+        f"Total checked: {len(checked_set)}, Need search: {len(need_search_set)}"
+    )
 
 
 if __name__ == "__main__":
