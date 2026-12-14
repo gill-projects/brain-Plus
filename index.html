@@ -1301,6 +1301,17 @@
               Start Unsolved Session
             </button>
           </div>
+
+          <div class="mode-bar" style="gap: 10px;">
+            <label for="unsolvedSearchInput" class="list-row-meta" style="font-weight:700;color:var(--text);">Search Unsolved:</label>
+            <input
+              id="unsolvedSearchInput"
+              type="search"
+              placeholder="Filter unresolved questions..."
+              style="flex: 1; min-width: 180px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13px;"
+            />
+          </div>
+
           <div id="unsolvedList" class="list-stack"></div>
         </div>
 
@@ -1315,6 +1326,17 @@
               Start Bookmarked Session
             </button>
           </div>
+
+          <div class="mode-bar" style="gap: 10px;">
+            <label for="bookmarkedSearchInput" class="list-row-meta" style="font-weight:700;color:var(--text);">Search Bookmarked:</label>
+            <input
+              id="bookmarkedSearchInput"
+              type="search"
+              placeholder="Filter bookmarked questions..."
+              style="flex: 1; min-width: 180px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13px;"
+            />
+          </div>
+
           <div id="bookmarkedList" class="list-stack"></div>
         </div>
 
@@ -1327,6 +1349,14 @@
             </div>
           </div>
           <div id="creditedList" class="list-stack"></div>
+
+          <div class="section-header" style="margin-top: 28px;">
+            <div>
+              <h3 class="section-title">Under Review (Pending)</h3>
+              <p class="section-desc">Submitted answers waiting for review. Once approved, they move to Credited.</p>
+            </div>
+          </div>
+          <div id="pendingReviewUserList" class="list-stack"></div>
         </div>
 
         <!-- TAB 5: ADMIN REVIEW PANEL -->
@@ -1364,6 +1394,22 @@
             </div>
           </div>
 
+          <div class="mode-bar" style="gap: 10px; flex-wrap: wrap;">
+            <input
+              id="adminSubSearchInput"
+              type="search"
+              placeholder="Search player or question..."
+              aria-label="Search pending submissions by player or question"
+              style="flex: 1; min-width: 200px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13px;"
+            />
+            <select id="adminSubFilterSelect" aria-label="Filter pending submissions by answer key status">
+              <option value="all">All Pending</option>
+              <option value="correct">Key Match (Eligible for Credit)</option>
+              <option value="wrong">Key Mismatch (Wrong)</option>
+              <option value="pending">Answer Key Missing</option>
+            </select>
+          </div>
+
           <div id="adminSubmissionsList" class="list-stack"></div>
         </div>
 
@@ -1377,6 +1423,17 @@
             <button id="usersTabInactiveBtn" class="btn-danger-outline btn-sm" type="button">
               Inactive (90d+): <span id="usersTabInactiveCount">0</span>
             </button>
+          </div>
+
+          <div class="mode-bar" style="gap: 10px; flex-wrap: wrap;">
+            <label for="userSearchInput" class="list-row-meta" style="font-weight:700;color:var(--text);">Search Users:</label>
+            <input
+              id="userSearchInput"
+              type="search"
+              placeholder="Search by name, email or UID..."
+              aria-label="Search users by name, email or UID"
+              style="flex: 1; min-width: 200px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13px;"
+            />
           </div>
 
           <div id="adminUsersList" class="list-stack"></div>
@@ -1488,6 +1545,11 @@
       sessionMode: "timed",
       categorySearchText: "",
       categoryStatusFilter: "all",
+      unsolvedSearchText: "",
+      bookmarkedSearchText: "",
+      adminSubSearchText: "",
+      adminSubFilter: "all",
+      userSearchText: "",
       modalDoc: "about",
       modalLang: "en",
       questions: [],
@@ -1559,15 +1621,21 @@
       quizCardsGrid: document.getElementById("quizCardsGrid"),
       quizSessionView: document.getElementById("quizSessionView"),
       unsolvedList: document.getElementById("unsolvedList"),
+      unsolvedSearchInput: document.getElementById("unsolvedSearchInput"),
       startUnsolvedSessionBtn: document.getElementById("startUnsolvedSessionBtn"),
       bookmarkedList: document.getElementById("bookmarkedList"),
+      bookmarkedSearchInput: document.getElementById("bookmarkedSearchInput"),
       startBookmarkedSessionBtn: document.getElementById("startBookmarkedSessionBtn"),
       creditedList: document.getElementById("creditedList"),
+      pendingReviewUserList: document.getElementById("pendingReviewUserList"),
       adminSummaryText: document.getElementById("adminSummaryText"),
       smartAutoReviewBtn: document.getElementById("smartAutoReviewBtn"),
       creditAllBtn: document.getElementById("creditAllBtn"),
       unresolvedAllBtn: document.getElementById("unresolvedAllBtn"),
       adminSubmissionsList: document.getElementById("adminSubmissionsList"),
+      adminSubSearchInput: document.getElementById("adminSubSearchInput"),
+      adminSubFilterSelect: document.getElementById("adminSubFilterSelect"),
+      userSearchInput: document.getElementById("userSearchInput"),
       inactiveIndicatorBtn: document.getElementById("inactiveIndicatorBtn"),
       inactiveCountBadge: document.getElementById("inactiveCountBadge"),
       inactiveUsersBox: document.getElementById("inactiveUsersBox"),
@@ -1876,6 +1944,115 @@
 
     function isQuestionBookmarked(qid) {
       return Boolean(state.userData && state.userData.bookmarkedQuestions && state.userData.bookmarkedQuestions[qid]);
+    }
+
+    function trackTimedOutQuestion(sessionObj, questionId) {
+      if (!sessionObj || !questionId) return;
+      sessionObj.timedOutQuestionIds = sessionObj.timedOutQuestionIds || [];
+      if (!sessionObj.timedOutQuestionIds.includes(questionId)) {
+        sessionObj.timedOutQuestionIds.push(questionId);
+      }
+    }
+
+    function trackSessionBookmark(sessionObj, questionId, wasBookmarked) {
+      if (!sessionObj || !questionId) return;
+      sessionObj.sessionBookmarkedIds = sessionObj.sessionBookmarkedIds || [];
+      if (!wasBookmarked && !sessionObj.sessionBookmarkedIds.includes(questionId)) {
+        sessionObj.sessionBookmarkedIds.push(questionId);
+      } else if (wasBookmarked) {
+        sessionObj.sessionBookmarkedIds = sessionObj.sessionBookmarkedIds.filter((id) => id !== questionId);
+      }
+    }
+
+    function getSessionEndExtraHtml(s) {
+      if (!s) return "";
+      const timedOutListHtml = (s.timedOutQuestionIds && s.timedOutQuestionIds.length > 0)
+        ? `<div class="feedback-banner feedback-warning"><strong>Timed Out Questions:</strong> ${
+            s.timedOutQuestionIds.map((qid) => escapeHtml((getQuestionById(qid)?.question || getQuestionById(qid)?.text) || qid)).join(" • ")
+          }</div>`
+        : "";
+
+      const sessionBookmarkedHtml = (s.sessionBookmarkedIds && s.sessionBookmarkedIds.length > 0)
+        ? `<div class="feedback-banner feedback-info"><strong>Bookmarked in This Session:</strong> ${
+            s.sessionBookmarkedIds.map((qid) => escapeHtml((getQuestionById(qid)?.question || getQuestionById(qid)?.text) || qid)).join(" • ")
+          }</div>`
+        : "";
+
+      return timedOutListHtml + sessionBookmarkedHtml;
+    }
+
+    function renderUserPendingQuestions() {
+      if (state.isOwner || !el.pendingReviewUserList) return;
+      const pq = (state.userData && state.userData.pendingQuestions) || {};
+      const pendingIds = Object.keys(pq).filter((qid) => Boolean(pq[qid]));
+
+      if (pendingIds.length === 0) {
+        el.pendingReviewUserList.innerHTML = `<div class="empty-state">No answers currently waiting in review.</div>`;
+        return;
+      }
+
+      el.pendingReviewUserList.innerHTML = pendingIds
+        .map((qid) => {
+          const q = getQuestionById(qid);
+          const text = q ? q.question || q.text || qid : `Question (${qid})`;
+          return `
+            <div class="list-row">
+              <div>
+                <div class="list-row-title" dir="auto">${escapeHtml(text)}</div>
+                <div class="list-row-meta">ID: ${escapeHtml(qid)}</div>
+              </div>
+              <span class="badge badge-warning">Under Review</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function filterQuestionIdsBySearch(ids, searchText) {
+      const query = (searchText || "").trim().toLowerCase();
+      if (!query) return ids;
+      return ids.filter((qid) => {
+        const q = getQuestionById(qid);
+        const text = (q ? q.question || q.text || "" : "").toLowerCase();
+        return text.includes(query) || String(qid).toLowerCase().includes(query);
+      });
+    }
+
+    function getAdminReviewSummaryText(pendingList, filteredPendingList) {
+      const totalPending = Array.isArray(pendingList) ? pendingList.length : 0;
+      const shownPending = Array.isArray(filteredPendingList) ? filteredPendingList.length : totalPending;
+      const withKeyCount = (Array.isArray(pendingList) ? pendingList : [])
+        .filter((item) => getSubmissionAnswerStatus(item) !== "pending").length;
+
+      return `${shownPending} shown of ${totalPending} pending (${withKeyCount} with answer key)`;
+    }
+
+    function getFilteredUsersList(usersList) {
+      const q = (state.userSearchText || "").trim().toLowerCase();
+      if (!q) return usersList;
+      return usersList.filter((u) => {
+        const name = String(u.name || "").toLowerCase();
+        const email = String(u.email || "").toLowerCase();
+        const uid = String(u.uid || "").toLowerCase();
+        return name.includes(q) || email.includes(q) || uid.includes(q);
+      });
+    }
+
+    function getFilteredAdminPending(pendingList) {
+      const searchQ = (state.adminSubSearchText || "").trim().toLowerCase();
+      const filterStatus = state.adminSubFilter || "all";
+
+      return pendingList.filter((item) => {
+        const ansStatus = getSubmissionAnswerStatus(item);
+        if (filterStatus !== "all" && ansStatus !== filterStatus) return false;
+        if (searchQ) {
+          const q = getQuestionById(item.questionId);
+          const qText = (item.questionText || (q ? q.question || q.text : "") || item.questionId || "").toLowerCase();
+          const playerName = (item.name || item.uid || "").toLowerCase();
+          if (!qText.includes(searchQ) && !playerName.includes(searchQ)) return false;
+        }
+        return true;
+      });
     }
 
     async function toggleBookmarkQuestion(qid) {
@@ -2420,6 +2597,7 @@
         const succeeded = await toggleBookmarkQuestion(q.id);
         if (succeeded) {
           s.bookmarkedInSessionCount = Math.max(0, (s.bookmarkedInSessionCount || 0) + (wasBookmarked ? -1 : 1));
+          trackSessionBookmark(s, q.id, wasBookmarked);
           renderSessionQuestion();
           if (s.timed && !s.submittedCurrent) startQuestionTimer(false);
         }
@@ -2541,6 +2719,8 @@
 
       s.submittedCurrent = true;
       s.timedOutCount += 1;
+      const timedOutQ = s.questions[s.index];
+      if (timedOutQ) trackTimedOutQuestion(s, timedOutQ.id);
       const fb = document.getElementById("sessionFeedback");
       if (fb) {
         fb.className = "feedback-banner feedback-warning";
@@ -2665,6 +2845,8 @@
             Answer keys are restricted to review only. Once reviewed, approved items move to Credited and missed ones appear in Unsolved.
           </div>
 
+          ${getSessionEndExtraHtml(s)}
+
           <div class="session-footer">
             <button id="backToQuizzesBtn" class="btn-primary" type="button">
               Back to Quizzes
@@ -2691,7 +2873,13 @@
         return;
       }
 
-      el.unsolvedList.innerHTML = ids
+      const filteredIds = filterQuestionIdsBySearch(ids, state.unsolvedSearchText);
+      if (filteredIds.length === 0) {
+        el.unsolvedList.innerHTML = `<div class="empty-state">No unsolved questions match your search.</div>`;
+        return;
+      }
+
+      el.unsolvedList.innerHTML = filteredIds
         .map((qid) => {
           const q = getQuestionById(qid);
           const text = q ? q.question || q.text || qid : `Question (${qid})`;
@@ -2726,7 +2914,13 @@
         return;
       }
 
-      el.bookmarkedList.innerHTML = ids
+      const filteredIds = filterQuestionIdsBySearch(ids, state.bookmarkedSearchText);
+      if (filteredIds.length === 0) {
+        el.bookmarkedList.innerHTML = `<div class="empty-state">No bookmarked questions match your search.</div>`;
+        return;
+      }
+
+      el.bookmarkedList.innerHTML = filteredIds
         .map((qid) => {
           const q = getQuestionById(qid);
           const text = q ? q.question || q.text || qid : `Question (${qid})`;
@@ -2751,6 +2945,7 @@
 
     function renderCreditedTab() {
       if (state.isOwner) return;
+      renderUserPendingQuestions();
       const ids = getCreditedQuestionIds();
 
       if (ids.length === 0) {
@@ -2898,7 +3093,6 @@
       renderInactiveUsersBox();
 
       const pending = getPendingSubmissions();
-      el.adminSummaryText.textContent = `${pending.length} pending submission${pending.length === 1 ? "" : "s"}`;
 
       const hasPending = pending.length > 0;
       el.smartAutoReviewBtn.disabled = !hasPending;
@@ -2906,11 +3100,20 @@
       el.unresolvedAllBtn.disabled = !hasPending;
 
       if (!hasPending) {
+        el.adminSummaryText.textContent = "0 pending submissions";
         el.adminSubmissionsList.innerHTML = `<div class="empty-state">All submissions have been reviewed.</div>`;
         return;
       }
 
-      el.adminSubmissionsList.innerHTML = pending
+      const filteredPending = getFilteredAdminPending(pending);
+      el.adminSummaryText.textContent = getAdminReviewSummaryText(pending, filteredPending);
+
+      if (filteredPending.length === 0) {
+        el.adminSubmissionsList.innerHTML = `<div class="empty-state">No pending submissions match your search/filter.</div>`;
+        return;
+      }
+
+      el.adminSubmissionsList.innerHTML = filteredPending
         .map((item) => {
           const q = getQuestionById(item.questionId);
           const qText = item.questionText || (q ? q.question || q.text : "") || item.questionId;
@@ -3009,7 +3212,13 @@
         return;
       }
 
-      el.adminUsersList.innerHTML = users
+      const filteredUsers = getFilteredUsersList(users);
+      if (filteredUsers.length === 0) {
+        el.adminUsersList.innerHTML = `<div class="empty-state">No users match your search.</div>`;
+        return;
+      }
+
+      el.adminUsersList.innerHTML = filteredUsers
         .map((u) => {
           let statusBadge = `<span class="badge badge-neutral">Last seen ${escapeHtml(formatRelativeTime(u.lastActiveAt))}</span>`;
           if (u.isOnlineNow) {
@@ -3314,6 +3523,41 @@
         if (!state.isOwner && state.activeTab === "new" && !state.session) {
           renderNewTab();
         }
+      });
+    }
+
+    if (el.unsolvedSearchInput) {
+      el.unsolvedSearchInput.addEventListener("input", (e) => {
+        state.unsolvedSearchText = e.target.value || "";
+        if (!state.isOwner && state.activeTab === "unsolved") renderUnsolvedTab();
+      });
+    }
+
+    if (el.bookmarkedSearchInput) {
+      el.bookmarkedSearchInput.addEventListener("input", (e) => {
+        state.bookmarkedSearchText = e.target.value || "";
+        if (!state.isOwner && state.activeTab === "bookmarked") renderBookmarkedTab();
+      });
+    }
+
+    if (el.adminSubSearchInput) {
+      el.adminSubSearchInput.addEventListener("input", (e) => {
+        state.adminSubSearchText = e.target.value || "";
+        if (state.isOwner && state.activeTab === "admin") renderAdminTab();
+      });
+    }
+
+    if (el.adminSubFilterSelect) {
+      el.adminSubFilterSelect.addEventListener("change", (e) => {
+        state.adminSubFilter = e.target.value || "all";
+        if (state.isOwner && state.activeTab === "admin") renderAdminTab();
+      });
+    }
+
+    if (el.userSearchInput) {
+      el.userSearchInput.addEventListener("input", (e) => {
+        state.userSearchText = e.target.value || "";
+        if (state.isOwner && state.activeTab === "users") renderUsersTab();
       });
     }
 
