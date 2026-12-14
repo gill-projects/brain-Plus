@@ -580,6 +580,83 @@
       gap: 16px;
     }
 
+    .category-collapse-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .category-accordion {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .category-accordion-trigger {
+      width: 100%;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: start;
+      background: var(--surface);
+      transition: background 0.15s ease;
+    }
+
+    .category-accordion-trigger:hover {
+      background: var(--surface-soft);
+    }
+
+    .category-accordion-trigger[aria-expanded="true"] {
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .category-accordion-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .category-accordion-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .category-chevron {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: transform 0.18s ease;
+      display: inline-block;
+    }
+
+    .category-accordion-trigger[aria-expanded="true"] .category-chevron {
+      transform: rotate(90deg);
+    }
+
+    .category-accordion-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mode-bar input[type="search"] {
+      flex: 1 1 180px;
+    }
+
     .quiz-card {
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
@@ -1213,6 +1290,8 @@
 
       <!-- Authenticated Workspace -->
       <section id="appView" class="hidden">
+        <div id="filterStatusAnnouncement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
         <!-- Navigation Tabs -->
         <nav id="navTabs" class="nav-tabs" aria-label="Workspace sections">
           <button id="tabNewBtn" class="nav-tab active" data-tab="new" type="button">
@@ -1284,6 +1363,14 @@
               </div>
             </div>
 
+            <div id="categoryCollapseBar" class="category-collapse-bar">
+              <span id="categoryVisibleCount" class="list-row-meta">Categories shown: 0</span>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button id="expandAllCategoriesBtn" class="btn-ghost btn-sm" type="button">Expand All</button>
+                <button id="collapseAllCategoriesBtn" class="btn-ghost btn-sm" type="button">Collapse All</button>
+              </div>
+            </div>
+
             <div id="quizCardsGrid" class="quiz-grid"></div>
           </div>
 
@@ -1310,6 +1397,7 @@
               placeholder="Filter unresolved questions..."
               style="flex: 1; min-width: 180px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13px;"
             />
+            <button id="clearUnsolvedSearchBtn" class="btn-ghost btn-sm" type="button">Reset</button>
           </div>
 
           <div id="unsolvedList" class="list-stack"></div>
@@ -1335,6 +1423,7 @@
               placeholder="Filter bookmarked questions..."
               style="flex: 1; min-width: 180px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13px;"
             />
+            <button id="clearBookmarkedSearchBtn" class="btn-ghost btn-sm" type="button">Reset</button>
           </div>
 
           <div id="bookmarkedList" class="list-stack"></div>
@@ -1408,6 +1497,7 @@
               <option value="wrong">Key Mismatch (Wrong)</option>
               <option value="pending">Answer Key Missing</option>
             </select>
+            <button id="resetAdminSubFiltersBtn" class="btn-ghost btn-sm" type="button">Reset Filters</button>
           </div>
 
           <div id="adminSubmissionsList" class="list-stack"></div>
@@ -1434,6 +1524,7 @@
               aria-label="Search users by name, email or UID"
               style="flex: 1; min-width: 200px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13px;"
             />
+            <button id="clearUserSearchBtn" class="btn-ghost btn-sm" type="button">Reset</button>
           </div>
 
           <div id="adminUsersList" class="list-stack"></div>
@@ -1550,6 +1641,15 @@
       adminSubSearchText: "",
       adminSubFilter: "all",
       userSearchText: "",
+      expandedCategories: {},
+      categoriesInitialized: false,
+      questionLang: (() => {
+        try {
+          return localStorage.getItem("insightplay_q_lang") || "en";
+        } catch (err) {
+          return "en";
+        }
+      })(),
       modalDoc: "about",
       modalLang: "en",
       questions: [],
@@ -1618,6 +1718,10 @@
       categorySearchInput: document.getElementById("categorySearchInput"),
       clearCategorySearchBtn: document.getElementById("clearCategorySearchBtn"),
       categoryStatusFilterGroup: document.getElementById("categoryStatusFilterGroup"),
+      categoryCollapseBar: document.getElementById("categoryCollapseBar"),
+      categoryVisibleCount: document.getElementById("categoryVisibleCount"),
+      expandAllCategoriesBtn: document.getElementById("expandAllCategoriesBtn"),
+      collapseAllCategoriesBtn: document.getElementById("collapseAllCategoriesBtn"),
       quizCardsGrid: document.getElementById("quizCardsGrid"),
       quizSessionView: document.getElementById("quizSessionView"),
       unsolvedList: document.getElementById("unsolvedList"),
@@ -1636,6 +1740,11 @@
       adminSubSearchInput: document.getElementById("adminSubSearchInput"),
       adminSubFilterSelect: document.getElementById("adminSubFilterSelect"),
       userSearchInput: document.getElementById("userSearchInput"),
+      filterStatusAnnouncement: document.getElementById("filterStatusAnnouncement"),
+      clearUnsolvedSearchBtn: document.getElementById("clearUnsolvedSearchBtn"),
+      clearBookmarkedSearchBtn: document.getElementById("clearBookmarkedSearchBtn"),
+      resetAdminSubFiltersBtn: document.getElementById("resetAdminSubFiltersBtn"),
+      clearUserSearchBtn: document.getElementById("clearUserSearchBtn"),
       inactiveIndicatorBtn: document.getElementById("inactiveIndicatorBtn"),
       inactiveCountBadge: document.getElementById("inactiveCountBadge"),
       inactiveUsersBox: document.getElementById("inactiveUsersBox"),
@@ -1932,6 +2041,44 @@
       return state.questions.find((q) => q.id === qid) || null;
     }
 
+    function normalizeOptionsToArray(rawOptions) {
+      if (Array.isArray(rawOptions)) return rawOptions;
+      if (rawOptions && typeof rawOptions === "object") return Object.values(rawOptions);
+      return [];
+    }
+
+    function getQuestionText(q) {
+      if (!q) return "";
+      if (state.questionLang === "ur" && q.question_ur) {
+        return q.question_ur;
+      }
+      return q.question || q.text || "";
+    }
+
+    function getQuestionOptions(q) {
+      if (!q) return [];
+      const baseOptions = normalizeOptionsToArray(q.options);
+      if (state.questionLang === "ur") {
+        const urOptions = normalizeOptionsToArray(q.options_ur);
+        if (urOptions.length > 0 && urOptions.length === baseOptions.length) {
+          return urOptions;
+        }
+      }
+      return baseOptions;
+    }
+
+    function setQuestionLang(lang) {
+      state.questionLang = lang === "ur" ? "ur" : "en";
+      try {
+        localStorage.setItem("insightplay_q_lang", state.questionLang);
+      } catch (err) {
+        // localStorage not available; the choice just won't persist across reloads.
+      }
+      if (!state.isOwner && state.session && !state.session.finished) {
+        renderSessionQuestion();
+      }
+    }
+
     function isQuestionSeenOrHandled(qid) {
       const ud = state.userData || {};
       return Boolean(
@@ -2006,6 +2153,16 @@
           `;
         })
         .join("");
+    }
+
+    function announceFilterResults(message) {
+      if (!el.filterStatusAnnouncement || !message) return;
+      el.filterStatusAnnouncement.textContent = "";
+      setTimeout(() => {
+        if (el.filterStatusAnnouncement) {
+          el.filterStatusAnnouncement.textContent = message;
+        }
+      }, 30);
     }
 
     function filterQuestionIdsBySearch(ids, searchText) {
@@ -2314,6 +2471,36 @@
       }
     }
 
+    function syncCategoryExpansionDefaults(quizzes) {
+      if (!Array.isArray(quizzes) || quizzes.length === 0) return;
+      if (!state.categoriesInitialized) {
+        // Keep categories collapsed by default so the page stays compact; open the first active category if helpful.
+        quizzes.forEach((quiz, idx) => {
+          if (state.expandedCategories[quiz.id] === undefined) {
+            state.expandedCategories[quiz.id] = idx === 0 && quiz.questions.length > 0;
+          }
+        });
+        state.categoriesInitialized = true;
+      } else {
+        quizzes.forEach((quiz) => {
+          if (state.expandedCategories[quiz.id] === undefined) {
+            state.expandedCategories[quiz.id] = false;
+          }
+        });
+      }
+    }
+
+    function setAllCategoriesExpanded(expanded) {
+      const quizzes = getQuizCategories();
+      quizzes.forEach((quiz) => {
+        state.expandedCategories[quiz.id] = Boolean(expanded);
+      });
+      state.categoriesInitialized = true;
+      if (!state.isOwner && state.activeTab === "new" && !state.session) {
+        renderNewTab();
+      }
+    }
+
     function renderNewTab() {
       if (state.isOwner) return;
 
@@ -2345,9 +2532,15 @@
 
       if (el.categoryStatusFilterGroup) {
         el.categoryStatusFilterGroup.querySelectorAll("[data-status-filter]").forEach((btn) => {
-          btn.classList.toggle("btn-primary", btn.getAttribute("data-status-filter") === statusFilter);
-          btn.classList.toggle("btn-ghost", btn.getAttribute("data-status-filter") !== statusFilter);
+          const isSelected = btn.getAttribute("data-status-filter") === statusFilter;
+          btn.classList.toggle("btn-primary", isSelected);
+          btn.classList.toggle("btn-ghost", !isSelected);
+          btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
         });
+      }
+
+      if (el.categoryVisibleCount) {
+        el.categoryVisibleCount.textContent = `Categories shown: ${quizzes.length} of ${allQuizzes.length}`;
       }
 
       if (quizzes.length === 0) {
@@ -2355,12 +2548,18 @@
         const namesList = allNames.length
           ? `<br/><span style="display:block;margin-top:6px;">Categories currently in the data: ${allNames.map((n) => escapeHtml(n)).join(", ")}</span>`
           : `<br/><span style="display:block;margin-top:6px;">No categories exist in the data at all right now.</span>`;
-        el.quizCardsGrid.innerHTML = `<p class="list-row-meta">No categories match your search/filter.${namesList}</p>`;
+        el.quizCardsGrid.className = "list-stack";
+        el.quizCardsGrid.innerHTML = `<div class="empty-state">No categories match your search/filter.${namesList}</div>`;
+        announceFilterResults(`${quizzes.length} of ${allQuizzes.length} categories shown.`);
         return;
       }
 
+      syncCategoryExpansionDefaults(quizzes);
+      el.quizCardsGrid.className = "list-stack";
+
       el.quizCardsGrid.innerHTML = quizzes
         .map((quiz) => {
+          const isOpen = Boolean(state.expandedCategories[quiz.id]);
           const count = quiz.questions.length;
           const sessionCount = Math.min(QUESTIONS_PER_SESSION, count);
           const disabledAttr = count === 0 ? "disabled" : "";
@@ -2371,40 +2570,59 @@
           const modeNote = state.sessionMode === "practice" ? "Practice mode (no timer)" : `${SECONDS_PER_QUESTION}s per question`;
 
           return `
-            <div class="quiz-card">
-              <div>
-                <div class="quiz-meta">
-                  <span class="badge badge-neutral">${QUESTIONS_PER_SESSION} Q max</span>
+            <div class="category-accordion">
+              <button
+                type="button"
+                class="category-accordion-trigger"
+                data-toggle-category="${escapeHtml(quiz.id)}"
+                aria-expanded="${isOpen ? "true" : "false"}"
+              >
+                <span class="category-accordion-left">
+                  <span class="category-chevron" aria-hidden="true">▶</span>
+                  <span class="quiz-name" style="margin-bottom:0;">${escapeHtml(quiz.title)}</span>
+                  <span class="badge badge-neutral">${quiz.handledCount}/${quiz.totalCount} (${quiz.percent}%)</span>
+                </span>
+                <span class="category-accordion-right">
                   ${getCategoryMilestoneBadge(quiz.percent)}
                   ${statusBadge}
-                </div>
-                <div class="quiz-name">${escapeHtml(quiz.title)}</div>
+                </span>
+              </button>
+              <div class="category-accordion-body ${isOpen ? "" : "hidden"}">
                 <div class="quiz-sub">
                   ${
                     count > 0
-                      ? `Start a session with ${sessionCount} question${sessionCount === 1 ? "" : "s"} (${modeNote}).`
-                      : "All questions in this category have been attempted."
+                      ? `Start a session with up to ${sessionCount} question${sessionCount === 1 ? "" : "s"} (${modeNote}).`
+                      : "All questions in this category have already been attempted."
                   }
                 </div>
-                <div class="list-row-meta" style="margin-top:6px;">Progress: ${quiz.handledCount} of ${quiz.totalCount} (${quiz.percent}%)</div>
-                <div class="progress-track" aria-hidden="true">
+                <div class="progress-track" aria-hidden="true" style="margin-top:0;">
                   <div class="progress-fill" style="width:${quiz.percent}%;"></div>
                 </div>
-              </div>
-              <div>
-                <button
-                  class="btn-primary start-quiz-btn"
-                  data-quiz-id="${escapeHtml(quiz.id)}"
-                  type="button"
-                  ${disabledAttr}
-                >
-                  Start ${escapeHtml(quiz.title)} Quiz
-                </button>
+                <div>
+                  <button
+                    class="btn-primary start-quiz-btn"
+                    data-quiz-id="${escapeHtml(quiz.id)}"
+                    type="button"
+                    ${disabledAttr}
+                  >
+                    Start ${escapeHtml(quiz.title)} Quiz
+                  </button>
+                </div>
               </div>
             </div>
           `;
         })
         .join("");
+
+      el.quizCardsGrid.querySelectorAll("[data-toggle-category]").forEach((trigger) => {
+        trigger.addEventListener("click", () => {
+          const catId = trigger.getAttribute("data-toggle-category");
+          if (!catId) return;
+          state.expandedCategories[catId] = !state.expandedCategories[catId];
+          state.categoriesInitialized = true;
+          renderNewTab();
+        });
+      });
 
       el.quizCardsGrid.querySelectorAll(".start-quiz-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -2419,6 +2637,8 @@
           }
         });
       });
+
+      announceFilterResults(`${quizzes.length} of ${allQuizzes.length} categories shown.`);
     }
 
     function startSession({ mode, title, questions }) {
@@ -2430,6 +2650,7 @@
         questions,
         index: 0,
         selectedOption: null,
+        selectedOptionIndex: null,
         submittedCurrent: false,
         submissionRefKey: null,
         submissionQuestionId: null,
@@ -2503,19 +2724,25 @@
         return;
       }
 
-      const options = Array.isArray(q.options)
-        ? q.options
-        : q.options && typeof q.options === "object"
-        ? Object.values(q.options)
-        : [];
+      const options = getQuestionOptions(q);
 
       const optionTexts = options.map((opt) =>
         typeof opt === "string" ? opt : opt.text || opt.label || String(opt)
       );
 
+      // The answer key always matches against the English option text, so keep a parallel
+      // English array (same index order) to submit/grade from, even when Urdu text is shown.
+      const baseOptionTexts = normalizeOptionsToArray(q.options).map((opt) =>
+        typeof opt === "string" ? opt : opt.text || opt.label || String(opt)
+      );
+
+      const displayQuestion = getQuestionText(q);
+      const useUrduRtl = state.questionLang === "ur" && Boolean(q.question_ur);
+
       const letters = ["A", "B", "C", "D", "E", "F"];
       const modeLabel = s.mode === "unsolved" ? "Unsolved Retry" : s.mode === "bookmarked" ? "Bookmarked Practice" : s.title;
       const isBookmarked = isQuestionBookmarked(q.id);
+      const isUrLang = state.questionLang === "ur";
 
       el.quizSessionView.innerHTML = `
         <div class="session-box">
@@ -2544,12 +2771,20 @@
             </div>
           </div>
 
-          <h2 id="currentQuestionText" class="question-text" dir="auto" tabindex="-1">${escapeHtml(q.question || q.text || "Untitled Question")}</h2>
+          <div id="questionLangBar" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <span class="list-row-meta" style="font-weight:700;color:var(--text);">Question Language:</span>
+            <div style="display:flex;gap:6px;">
+              <button id="qLangEnBtn" type="button" class="${isUrLang ? "btn-ghost" : "btn-primary"} btn-sm" aria-pressed="${isUrLang ? "false" : "true"}">EN</button>
+              <button id="qLangUrBtn" type="button" class="${isUrLang ? "btn-primary" : "btn-ghost"} btn-sm" aria-pressed="${isUrLang ? "true" : "false"}">UR</button>
+            </div>
+          </div>
 
-          <div class="options-list" role="group" aria-label="Answer options">
+          <h2 id="currentQuestionText" class="question-text" dir="${useUrduRtl ? "rtl" : "auto"}" tabindex="-1">${escapeHtml(displayQuestion || "Untitled Question")}</h2>
+
+          <div class="options-list" role="group" aria-label="Answer options" dir="${useUrduRtl ? "rtl" : "auto"}">
             ${optionTexts
               .map((optText, idx) => {
-                const isSelected = s.selectedOption === optText;
+                const isSelected = s.selectedOptionIndex === idx;
                 const disabled = s.submittedCurrent ? "disabled" : "";
                 return `
                   <button
@@ -2592,6 +2827,11 @@
       const questionHeading = document.getElementById("currentQuestionText");
       if (questionHeading) questionHeading.focus();
 
+      const qLangEnBtn = document.getElementById("qLangEnBtn");
+      const qLangUrBtn = document.getElementById("qLangUrBtn");
+      if (qLangEnBtn) qLangEnBtn.addEventListener("click", () => setQuestionLang("en"));
+      if (qLangUrBtn) qLangUrBtn.addEventListener("click", () => setQuestionLang("ur"));
+
       document.getElementById("toggleBookmarkBtn").addEventListener("click", async () => {
         const wasBookmarked = isQuestionBookmarked(q.id);
         const succeeded = await toggleBookmarkQuestion(q.id);
@@ -2613,11 +2853,12 @@
         btn.addEventListener("click", () => {
           if (s.submittedCurrent || s.submissionInFlight) return;
           const idx = Number(btn.getAttribute("data-opt-index"));
-          const chosen = optionTexts[idx];
+          const chosen = baseOptionTexts[idx];
           if (chosen === undefined) return;
 
           clearTimer();
           s.selectedOption = chosen;
+          s.selectedOptionIndex = idx;
           optionBtns.forEach((otherBtn) => {
             const isMatch = otherBtn === btn;
             otherBtn.classList.toggle("selected", isMatch);
@@ -2744,6 +2985,7 @@
       if (s.index + 1 < s.questions.length) {
         s.index += 1;
         s.selectedOption = null;
+        s.selectedOptionIndex = null;
         s.submittedCurrent = false;
         s.submissionRefKey = null;
         s.submissionQuestionId = null;
@@ -2842,7 +3084,7 @@
           </div>
 
           <div class="feedback-banner feedback-info">
-            Answer keys are restricted to review only. Once reviewed, approved items move to Credited and missed ones appear in Unsolved.
+            Your answers are queued for review. Approved answers move to Credited, and missed ones appear in Unsolved.
           </div>
 
           ${getSessionEndExtraHtml(s)}
@@ -3558,6 +3800,52 @@
       el.userSearchInput.addEventListener("input", (e) => {
         state.userSearchText = e.target.value || "";
         if (state.isOwner && state.activeTab === "users") renderUsersTab();
+      });
+    }
+
+    if (el.expandAllCategoriesBtn) {
+      el.expandAllCategoriesBtn.addEventListener("click", () => setAllCategoriesExpanded(true));
+    }
+
+    if (el.collapseAllCategoriesBtn) {
+      el.collapseAllCategoriesBtn.addEventListener("click", () => setAllCategoriesExpanded(false));
+    }
+
+    if (el.clearUnsolvedSearchBtn) {
+      el.clearUnsolvedSearchBtn.addEventListener("click", () => {
+        state.unsolvedSearchText = "";
+        if (el.unsolvedSearchInput) el.unsolvedSearchInput.value = "";
+        if (!state.isOwner && state.activeTab === "unsolved") renderUnsolvedTab();
+        announceFilterResults("Unsolved search cleared.");
+      });
+    }
+
+    if (el.clearBookmarkedSearchBtn) {
+      el.clearBookmarkedSearchBtn.addEventListener("click", () => {
+        state.bookmarkedSearchText = "";
+        if (el.bookmarkedSearchInput) el.bookmarkedSearchInput.value = "";
+        if (!state.isOwner && state.activeTab === "bookmarked") renderBookmarkedTab();
+        announceFilterResults("Bookmarked search cleared.");
+      });
+    }
+
+    if (el.resetAdminSubFiltersBtn) {
+      el.resetAdminSubFiltersBtn.addEventListener("click", () => {
+        state.adminSubSearchText = "";
+        state.adminSubFilter = "all";
+        if (el.adminSubSearchInput) el.adminSubSearchInput.value = "";
+        if (el.adminSubFilterSelect) el.adminSubFilterSelect.value = "all";
+        if (state.isOwner && state.activeTab === "admin") renderAdminTab();
+        announceFilterResults("Pending submission filters reset.");
+      });
+    }
+
+    if (el.clearUserSearchBtn) {
+      el.clearUserSearchBtn.addEventListener("click", () => {
+        state.userSearchText = "";
+        if (el.userSearchInput) el.userSearchInput.value = "";
+        if (state.isOwner && state.activeTab === "users") renderUsersTab();
+        announceFilterResults("Users search cleared.");
       });
     }
 
