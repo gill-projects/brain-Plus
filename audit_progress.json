@@ -1,5 +1,12 @@
 {
-  "checked_ids": [],
+  "checked_ids": [
+    "g4",
+    "g1",
+    "g3",
+    "g2",
+    "g5"
+  ],
   "updated_keys": {},
-  "last_updated": null
+  "last_updated": "2026-12-14T01:46:52Z",
+  "need_search_ids": []
 }
