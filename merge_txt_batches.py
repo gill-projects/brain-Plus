@@ -5,6 +5,7 @@ import re
 
 QUESTIONS_FILE = "questions_3925.json"
 ANSWERS_FILE = "answerKeys_3925.json"
+UNMERGED_JSON_FILE = "rejected_or_unmerged.json"
 BATCHES_DIR = "batches"
 
 
@@ -25,9 +26,9 @@ def parse_txt_file(txt_path):
         content = f.read()
 
     updates = {}
+    parse_issues = []
     blocks = [b for b in re.split(r"\n\s*\n+", content.strip()) if b.strip()]
     total_blocks = len(blocks)
-    skipped_in_parse = 0
 
     for idx, block in enumerate(blocks, start=1):
         id_match = re.search(
@@ -36,8 +37,13 @@ def parse_txt_file(txt_path):
             re.IGNORECASE,
         )
         if not id_match:
-            print(f"[WARN] {txt_path} block #{idx}: missing ID, skipped.")
-            skipped_in_parse += 1
+            print(f"[WARN] {txt_path} block #{idx}: missing ID, saved to {UNMERGED_JSON_FILE}.")
+            parse_issues.append({
+                "key": f"block_{idx}_no_id",
+                "reason": "missing ID",
+                "source_file": os.path.basename(txt_path),
+                "raw_block": block.strip(),
+            })
             continue
 
         qid = id_match.group(1).strip()
@@ -66,19 +72,29 @@ def parse_txt_file(txt_path):
             entry["options_ur"] = opts_ur
 
         if not entry:
-            print(f"[WARN] {txt_path} ID '{qid}': no valid Urdu question or options found, skipped.")
-            skipped_in_parse += 1
+            print(f"[WARN] {txt_path} ID '{qid}': no valid Urdu question/options, saved to {UNMERGED_JSON_FILE}.")
+            parse_issues.append({
+                "key": qid,
+                "reason": "no valid Urdu question or options",
+                "source_file": os.path.basename(txt_path),
+                "raw_block": block.strip(),
+            })
             continue
 
+        entry["_source_file"] = os.path.basename(txt_path)
         updates[qid] = entry
 
-    return updates, total_blocks, skipped_in_parse
+    return updates, total_blocks, parse_issues
 
 
 def main():
     questions_data = load_json(QUESTIONS_FILE, {})
     answers_data = load_json(ANSWERS_FILE, {})
-    protected_keys = (
+    unmerged_data = load_json(UNMERGED_JSON_FILE, {})
+    if not isinstance(unmerged_data, dict):
+        unmerged_data = {}
+
+    answer_only_keys = (
         set(answers_data.keys()) - set(questions_data.keys())
         if isinstance(answers_data, dict) and isinstance(questions_data, dict)
         else set()
@@ -92,27 +108,39 @@ def main():
         return
 
     grand_total_blocks = 0
-    grand_parse_skipped = 0
     total_updated = 0
+    total_added_new_ids = 0
     skipped_already_done = 0
-    skipped_missing_id = 0
-    skipped_protected = 0
+    saved_unmerged = 0
 
     for txt_path in txt_files:
-        file_updates, file_blocks, file_parse_skipped = parse_txt_file(txt_path)
+        file_updates, file_blocks, parse_issues = parse_txt_file(txt_path)
         grand_total_blocks += file_blocks
-        grand_parse_skipped += file_parse_skipped
+
+        for issue in parse_issues:
+            unmerged_data[issue["key"]] = {
+                "reason": issue["reason"],
+                "source_file": issue["source_file"],
+                "raw_block": issue["raw_block"],
+            }
+            saved_unmerged += 1
 
         for qid, patch in file_updates.items():
-            if qid in protected_keys:
-                print(f"[SKIP] '{qid}' is protected by answer keys.")
-                skipped_protected += 1
+            # کسی بھی صورت answer keys کو نہیں چھیڑنا
+            if qid in answer_only_keys:
+                print(f"[PROTECTED] '{qid}' is answer-only, saved to {UNMERGED_JSON_FILE}.")
+                unmerged_data[qid] = {
+                    "reason": "protected answer key",
+                    "source_file": patch.get("_source_file", os.path.basename(txt_path)),
+                    "question_ur": patch.get("question_ur", ""),
+                    "options_ur": patch.get("options_ur", {}),
+                }
+                saved_unmerged += 1
                 continue
 
-            if qid not in questions_data or not isinstance(questions_data[qid], dict):
-                print(f"[WARN] '{qid}' not found in {QUESTIONS_FILE}, skipped.")
-                skipped_missing_id += 1
-                continue
+            is_new_id = qid not in questions_data or not isinstance(questions_data[qid], dict)
+            if is_new_id:
+                questions_data[qid] = {}
 
             existing_item = questions_data[qid]
 
@@ -151,14 +179,20 @@ def main():
                     item_changed = True
 
             if item_changed:
-                total_updated += 1
+                if is_new_id:
+                    total_added_new_ids += 1
+                else:
+                    total_updated += 1
 
     save_json(QUESTIONS_FILE, questions_data)
+    if saved_unmerged > 0 or os.path.exists(UNMERGED_JSON_FILE):
+        save_json(UNMERGED_JSON_FILE, unmerged_data)
+
     print(
         f"Files: {len(txt_files)} | Total blocks: {grand_total_blocks} | "
-        f"Newly updated: {total_updated} | "
-        f"Skipped (already had Urdu): {skipped_already_done} | "
-        f"Skipped (parse/invalid/missing ID): {grand_parse_skipped + skipped_missing_id + skipped_protected}"
+        f"Updated existing: {total_updated} | Added new IDs: {total_added_new_ids} | "
+        f"Saved to {UNMERGED_JSON_FILE}: {saved_unmerged} | "
+        f"Skipped (already had Urdu): {skipped_already_done}"
     )
 
 
