@@ -25,7 +25,10 @@ def parse_txt_file(txt_path):
         content = f.read()
 
     updates = {}
-    blocks = re.split(r"\n\s*\n+", content.strip())
+    blocks = [b for b in re.split(r"\n\s*\n+", content.strip()) if b.strip()]
+    total_blocks = len(blocks)
+    skipped_in_parse = 0
+
     for idx, block in enumerate(blocks, start=1):
         id_match = re.search(
             r"(?:^|\n)\s*(?:ID|Q_ID|Question\s*ID)\s*[:\-]\s*([^\n]+)",
@@ -34,6 +37,7 @@ def parse_txt_file(txt_path):
         )
         if not id_match:
             print(f"[WARN] {txt_path} block #{idx}: missing ID, skipped.")
+            skipped_in_parse += 1
             continue
 
         qid = id_match.group(1).strip()
@@ -63,11 +67,12 @@ def parse_txt_file(txt_path):
 
         if not entry:
             print(f"[WARN] {txt_path} ID '{qid}': no valid Urdu question or options found, skipped.")
+            skipped_in_parse += 1
             continue
 
         updates[qid] = entry
 
-    return updates
+    return updates, total_blocks, skipped_in_parse
 
 
 def main():
@@ -86,15 +91,22 @@ def main():
         print(f"No .txt files found in '{BATCHES_DIR}/'.")
         return
 
+    grand_total_blocks = 0
+    grand_parse_skipped = 0
     total_updated = 0
     skipped_already_done = 0
     skipped_missing_id = 0
+    skipped_protected = 0
 
     for txt_path in txt_files:
-        file_updates = parse_txt_file(txt_path)
+        file_updates, file_blocks, file_parse_skipped = parse_txt_file(txt_path)
+        grand_total_blocks += file_blocks
+        grand_parse_skipped += file_parse_skipped
+
         for qid, patch in file_updates.items():
             if qid in protected_keys:
                 print(f"[SKIP] '{qid}' is protected by answer keys.")
+                skipped_protected += 1
                 continue
 
             if qid not in questions_data or not isinstance(questions_data[qid], dict):
@@ -143,10 +155,10 @@ def main():
 
     save_json(QUESTIONS_FILE, questions_data)
     print(
-        f"Processed {len(txt_files)} TXT file(s). "
-        f"Newly updated: {total_updated}, "
-        f"Skipped (already had Urdu): {skipped_already_done}, "
-        f"Skipped (ID not in {QUESTIONS_FILE}): {skipped_missing_id}"
+        f"Files: {len(txt_files)} | Total blocks: {grand_total_blocks} | "
+        f"Newly updated: {total_updated} | "
+        f"Skipped (already had Urdu): {skipped_already_done} | "
+        f"Skipped (parse/invalid/missing ID): {grand_parse_skipped + skipped_missing_id + skipped_protected}"
     )
 
 
