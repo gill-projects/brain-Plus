@@ -1,0 +1,42 @@
+name: Manual JSON Batch Generator
+
+on:
+  workflow_dispatch:
+    inputs:
+      category_id:
+        description: "Category ID (e.g., math_logic)"
+        required: true
+        default: "math_logic"
+      prefix:
+        description: "ID Prefix letter (e.g., M, I, J, G, H, S)"
+        required: true
+        default: "M"
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run manual batch generator
+        env:
+          CATEGORY_ID: ${{ inputs.category_id }}
+          PREFIX: ${{ inputs.prefix }}
+        run: python generate_batch.py
+
+      - name: Commit new batch files safely
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add batch_*.json seen_questions.json
+          git commit -m "Add manual batch (${{ inputs.prefix }} / ${{ inputs.category_id }})" || echo "No changes"
+          git push
