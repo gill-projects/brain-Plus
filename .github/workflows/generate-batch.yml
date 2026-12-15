@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       category_id:
-        description: "Category ID (e.g., math_logic)"
-        required: true
-        default: "math_logic"
+        description: "Optional Category ID override (leave empty to use batch_state.json)"
+        required: false
+        default: ""
       prefix:
-        description: "ID Prefix letter (e.g., M, I, J, G, H, S)"
-        required: true
-        default: "M"
+        description: "Optional ID Prefix override (leave empty for automatic prefix)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -33,10 +33,10 @@ jobs:
           PREFIX: ${{ inputs.prefix }}
         run: python generate_batch.py
 
-      - name: Commit new batch files safely
+      - name: Commit new batch files and state safely
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add batch_*.json seen_questions.json
+          git add batch_*.json seen_questions.json batch_state.json
           git commit -m "Add manual batch (${{ inputs.prefix }} / ${{ inputs.category_id }})" || echo "No changes"
           git push
