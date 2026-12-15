@@ -1,0 +1,902 @@
+{
+  "g51": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Madagascar",
+      "b": "Greenland",
+      "c": "Borneo",
+      "d": "New Guinea"
+    },
+    "question": "Which is the largest island in the world?",
+    "question_ur": "دنیا کا سب سے بڑا جزیرہ کون سا ہے؟",
+    "options_ur": {
+      "a": "مڈغاسکر",
+      "b": "گرین لینڈ",
+      "c": "بورنیو",
+      "d": "نیو گنی"
+    }
+  },
+  "g52": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Mombasa",
+      "b": "Kisumu",
+      "c": "Nairobi",
+      "d": "Nakuru"
+    },
+    "question": "Which city is the capital of Kenya?",
+    "question_ur": "کینیا کا دارالحکومت کون سا شہر ہے؟",
+    "options_ur": {
+      "a": "ممباسا",
+      "b": "کیسومو",
+      "c": "نیروبی",
+      "d": "ناکورو"
+    }
+  },
+  "g53": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Lake Superior",
+      "b": "Lake Tanganyika",
+      "c": "Lake Baikal",
+      "d": "Lake Victoria"
+    },
+    "question": "Which is the deepest lake in the world?",
+    "question_ur": "دنیا کی سب سے گہری جھیل کون سی ہے؟",
+    "options_ur": {
+      "a": "جھیل سپیریئر",
+      "b": "جھیل ٹانگانیکا",
+      "c": "جھیل بیکال",
+      "d": "جھیل وکٹوریہ"
+    }
+  },
+  "g54": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Niagara Falls",
+      "b": "Victoria Falls",
+      "c": "Iguazu Falls",
+      "d": "Angel Falls"
+    },
+    "question": "Which is the highest waterfall in the world?",
+    "question_ur": "دنیا کی سب سے اونچی آبشار کون سی ہے؟",
+    "options_ur": {
+      "a": "نیاگرا فالز",
+      "b": "وکٹوریہ فالز",
+      "c": "ایگوازو فالز",
+      "d": "اینجل فالز"
+    }
+  },
+  "g55": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Danube",
+      "b": "Rhine",
+      "c": "Volga",
+      "d": "Seine"
+    },
+    "question": "Which is the longest river in Europe?",
+    "question_ur": "یورپ کا سب سے طویل دریا کون سا ہے؟",
+    "options_ur": {
+      "a": "ڈینیوب",
+      "b": "رائن",
+      "c": "وولگا",
+      "d": "سین"
+    }
+  },
+  "g56": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Egypt",
+      "b": "Jordan",
+      "c": "Lebanon",
+      "d": "Syria"
+    },
+    "question": "In which country is the ancient city of Petra located?",
+    "question_ur": "قدیم شہر پیٹرا (Petra) کس ملک میں واقع ہے؟",
+    "options_ur": {
+      "a": "مصر",
+      "b": "اردن",
+      "c": "لبنان",
+      "d": "شام"
+    }
+  },
+  "g57": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Bergen",
+      "b": "Trondheim",
+      "c": "Oslo",
+      "d": "Stavanger"
+    },
+    "question": "What is the capital of Norway?",
+    "question_ur": "ناروے کا دارالحکومت کیا ہے؟",
+    "options_ur": {
+      "a": "برگن",
+      "b": "ٹرونڈہائیم",
+      "c": "اوسلو",
+      "d": "اسٹاوانگر"
+    }
+  },
+  "g58": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Kalahari Desert",
+      "b": "Gobi Desert",
+      "c": "Mojave Desert",
+      "d": "Atacama Desert"
+    },
+    "question": "Which desert covers much of Botswana and Namibia?",
+    "question_ur": "کون سا صحرا بوٹسوانا اور نمیبیا کے بڑے حصے پر پھیلا ہوا ہے؟",
+    "options_ur": {
+      "a": "کالاہاری صحرا",
+      "b": "گوبی صحرا",
+      "c": "موجاوے صحرا",
+      "d": "اتاکاما صحرا"
+    }
+  },
+  "g59": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Bulgaria",
+      "b": "Hungary",
+      "c": "Romania",
+      "d": "Serbia"
+    },
+    "question": "The region of Transylvania is located in which country?",
+    "question_ur": "ٹرانسلوینیا (Transylvania) کا علاقہ کس ملک میں ہے؟",
+    "options_ur": {
+      "a": "بلغاریہ",
+      "b": "ہنگری",
+      "c": "رومانیہ",
+      "d": "سربیا"
+    }
+  },
+  "g60": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Bosphorus",
+      "b": "Strait of Gibraltar",
+      "c": "Strait of Dover",
+      "d": "Bering Strait"
+    },
+    "question": "Which strait separates Spain from Morocco?",
+    "question_ur": "کون سی آبنائے اسپین کو مراکش سے الگ کرتی ہے؟",
+    "options_ur": {
+      "a": "باسفورس",
+      "b": "آبنائے جبرالٹر",
+      "c": "آبنائے ڈوور",
+      "d": "آبنائے بیرنگ"
+    }
+  },
+  "g61": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Amazon",
+      "b": "Nile",
+      "c": "Danube",
+      "d": "Yangtze"
+    },
+    "question": "Which river flows through Egypt and is closely tied to its ancient civilization?",
+    "question_ur": "کون سا دریا مصر سے بہتا ہے اور اس کی قدیم تہذیب سے گہرا تعلق رکھتا ہے؟",
+    "options_ur": {
+      "a": "ایمیزون",
+      "b": "نیل",
+      "c": "ڈینیوب",
+      "d": "یانگتسی"
+    }
+  },
+  "g62": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Kyoto",
+      "b": "Osaka",
+      "c": "Tokyo",
+      "d": "Nagoya"
+    },
+    "question": "Which city is the capital of Japan?",
+    "question_ur": "جاپان کا دارالحکومت کون سا شہر ہے؟",
+    "options_ur": {
+      "a": "کیوٹو",
+      "b": "اوساکا",
+      "c": "ٹوکیو",
+      "d": "ناگویا"
+    }
+  },
+  "g63": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Morocco",
+      "b": "Tunisia",
+      "c": "Jordan",
+      "d": "Turkey"
+    },
+    "question": "Marrakesh is located in which country?",
+    "question_ur": "مراکش (شہر ماری کیش) کس ملک میں واقع ہے؟",
+    "options_ur": {
+      "a": "مراکش (Morocco)",
+      "b": "تیونس",
+      "c": "اردن",
+      "d": "ترکی"
+    }
+  },
+  "g64": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Kenya",
+      "b": "Tanzania",
+      "c": "Uganda",
+      "d": "Ethiopia"
+    },
+    "question": "Mount Kilimanjaro is located in which country?",
+    "question_ur": "ماؤنٹ کلیمنجارو کس ملک میں واقع ہے؟",
+    "options_ur": {
+      "a": "کینیا",
+      "b": "تنزانیہ",
+      "c": "یوگنڈا",
+      "d": "ایتھوپیا"
+    }
+  },
+  "g65": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Europe",
+      "b": "Antarctica",
+      "c": "Australia",
+      "d": "South America"
+    },
+    "question": "Which is the smallest continent by land area?",
+    "question_ur": "خشکی کے رقبے کے لحاظ سے سب سے چھوٹا براعظم کون سا ہے؟",
+    "options_ur": {
+      "a": "یورپ",
+      "b": "انٹارکٹیکا",
+      "c": "آسٹریلیا",
+      "d": "جنوبی امریکا"
+    }
+  },
+  "g66": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Caribbean Sea",
+      "b": "Mediterranean Sea",
+      "c": "Baltic Sea",
+      "d": "Black Sea"
+    },
+    "question": "Which sea separates Europe and Africa?",
+    "question_ur": "کون سا سمندر یورپ اور افریقہ کو الگ کرتا ہے؟",
+    "options_ur": {
+      "a": "بحیرہ کیریبین",
+      "b": "بحیرہ روم (Mediterranean Sea)",
+      "c": "بحیرہ بالٹک",
+      "d": "بحیرہ اسود"
+    }
+  },
+  "g67": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Toronto",
+      "b": "Vancouver",
+      "c": "Ottawa",
+      "d": "Montreal"
+    },
+    "question": "What is the capital of Canada?",
+    "question_ur": "کینیڈا کا دارالحکومت کیا ہے؟",
+    "options_ur": {
+      "a": "ٹورنٹو",
+      "b": "وینکوور",
+      "c": "اوٹاوا",
+      "d": "مونٹریال"
+    }
+  },
+  "g68": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Asia",
+      "b": "South America",
+      "c": "Europe",
+      "d": "Africa"
+    },
+    "question": "The Andes mountains are primarily located in which continent?",
+    "question_ur": "اینڈیز (Andes) پہاڑ بنیادی طور پر کس براعظم میں واقع ہیں؟",
+    "options_ur": {
+      "a": "ایشیا",
+      "b": "جنوبی امریکا",
+      "c": "یورپ",
+      "d": "افریقہ"
+    }
+  },
+  "g69": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Canada",
+      "b": "China",
+      "c": "United States",
+      "d": "Russia"
+    },
+    "question": "Which country has the largest land area in the world?",
+    "question_ur": "دنیا میں سب سے بڑا زمینی رقبہ کس ملک کا ہے؟",
+    "options_ur": {
+      "a": "کینیڈا",
+      "b": "چین",
+      "c": "ریاستہائے متحدہ امریکا",
+      "d": "روس"
+    }
+  },
+  "g70": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Gobi",
+      "b": "Sahara",
+      "c": "Kalahari",
+      "d": "Atacama"
+    },
+    "question": "Which desert spans much of North Africa?",
+    "question_ur": "کون سا صحرا شمالی افریقہ کے بڑے حصے پر پھیلا ہوا ہے؟",
+    "options_ur": {
+      "a": "گوبی",
+      "b": "صحرائے اعظم (Sahara)",
+      "c": "کالاہاری",
+      "d": "اتاکاما"
+    }
+  },
+  "g71": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Jeddah",
+      "b": "Mecca",
+      "c": "Riyadh",
+      "d": "Dammam"
+    },
+    "question": "What is the capital of Saudi Arabia?",
+    "question_ur": "سعودی عرب کا دارالحکومت کیا ہے؟",
+    "options_ur": {
+      "a": "جدہ",
+      "b": "مکہ مکرمہ",
+      "c": "ریاض",
+      "d": "دمام"
+    }
+  },
+  "g72": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Norway",
+      "b": "Hungary",
+      "c": "Portugal",
+      "d": "Greece"
+    },
+    "question": "Which European country is famous for its fjords?",
+    "question_ur": "کون سا یورپی ملک اپنے فیورڈز (fjords) کے لیے مشہور ہے؟",
+    "options_ur": {
+      "a": "ناروے",
+      "b": "ہنگری",
+      "c": "پرتگال",
+      "d": "یونان"
+    }
+  },
+  "g73": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Atlantic Ocean",
+      "b": "Indian Ocean",
+      "c": "Pacific Ocean",
+      "d": "Arctic Ocean"
+    },
+    "question": "Which ocean is the largest by surface area?",
+    "question_ur": "رقبے کے لحاظ سے سب سے بڑا بحر (اوشن) کون سا ہے؟",
+    "options_ur": {
+      "a": "بحر اوقیانوس",
+      "b": "بحر ہند",
+      "c": "بحر الکاہل (Pacific)",
+      "d": "بحر منجمد شمالی"
+    }
+  },
+  "g74": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Australia",
+      "b": "Mexico",
+      "c": "South Africa",
+      "d": "India"
+    },
+    "question": "The Great Barrier Reef lies off the coast of which country?",
+    "question_ur": "گریٹ بیریئر ریف (Great Barrier Reef) کس ملک کے ساحل کے قریب واقع ہے؟",
+    "options_ur": {
+      "a": "آسٹریلیا",
+      "b": "میکسیکو",
+      "c": "جنوبی افریقہ",
+      "d": "بھارت"
+    }
+  },
+  "g75": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Spain",
+      "b": "Italy",
+      "c": "Croatia",
+      "d": "France"
+    },
+    "question": "Which country is shaped like a boot?",
+    "question_ur": "کون سا ملک بوٹ (جوتے) کی شکل جیسا ہے؟",
+    "options_ur": {
+      "a": "اسپین",
+      "b": "اٹلی",
+      "c": "کروشیا",
+      "d": "فرانس"
+    }
+  },
+  "g76": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Busan",
+      "b": "Incheon",
+      "c": "Seoul",
+      "d": "Daegu"
+    },
+    "question": "What is the capital of South Korea?",
+    "question_ur": "جنوبی کوریا کا دارالحکومت کیا ہے؟",
+    "options_ur": {
+      "a": "بسان",
+      "b": "انچیون",
+      "c": "سیول",
+      "d": "ڈائیگو"
+    }
+  },
+  "g77": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Alaska",
+      "b": "Florida",
+      "c": "Hawaii",
+      "d": "California"
+    },
+    "question": "Which U.S. state is known as the Aloha State?",
+    "question_ur": "امریکا کی کس ریاست کو 'الوہا اسٹیٹ' (Aloha State) کہا جاتا ہے؟",
+    "options_ur": {
+      "a": "الاسکا",
+      "b": "فلوریڈا",
+      "c": "ہوائی",
+      "d": "کیلیفورنیا"
+    }
+  },
+  "g78": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Strait of Gibraltar",
+      "b": "Strait of Hormuz",
+      "c": "Bering Strait",
+      "d": "Strait of Malacca"
+    },
+    "question": "Which strait connects the Persian Gulf to the Gulf of Oman?",
+    "question_ur": "کون سی آبنائے خلیج فارس کو خلیج عمان سے ملاتی ہے؟",
+    "options_ur": {
+      "a": "آبنائے جبرالٹر",
+      "b": "آبنائے ہرمز",
+      "c": "آبنائے بیرنگ",
+      "d": "آبنائے ملاکا"
+    }
+  },
+  "g79": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Lebanon",
+      "b": "Jordan",
+      "c": "Egypt",
+      "d": "Iraq"
+    },
+    "question": "In which country is the ancient city of Petra?",
+    "question_ur": "قدیم شہر پیٹرا کس ملک میں ہے؟",
+    "options_ur": {
+      "a": "لبنان",
+      "b": "اردن",
+      "c": "مصر",
+      "d": "عراق"
+    }
+  },
+  "g80": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Tropic of Cancer",
+      "b": "Arctic Circle",
+      "c": "Equator",
+      "d": "Prime Meridian"
+    },
+    "question": "Which line of latitude is at 0 degrees?",
+    "question_ur": "کون سا خطِ عرض (latitude) 0 ڈگری پر ہے؟",
+    "options_ur": {
+      "a": "خطِ سرطان",
+      "b": "آرکٹک سرکل",
+      "c": "خطِ استوا (Equator)",
+      "d": "پرائم میریڈیئن"
+    }
+  },
+  "g81": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Nile",
+      "b": "Congo",
+      "c": "Niger",
+      "d": "Zambezi"
+    },
+    "question": "Which is the longest river in Africa?",
+    "question_ur": "افریقہ کا سب سے طویل دریا کون سا ہے؟",
+    "options_ur": {
+      "a": "نیل",
+      "b": "کانگو",
+      "c": "نائجر",
+      "d": "زمبیزی"
+    }
+  },
+  "g82": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Yangtze",
+      "b": "Yellow River",
+      "c": "Mekong",
+      "d": "Pearl River"
+    },
+    "question": "Which is the longest river in Asia?",
+    "question_ur": "ایشیا کا سب سے طویل دریا کون سا ہے؟",
+    "options_ur": {
+      "a": "یانگتسی",
+      "b": "دریائے زرد (Yellow River)",
+      "c": "میکونگ",
+      "d": "پرل ریور"
+    }
+  },
+  "g83": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "New Delhi",
+      "b": "Mumbai",
+      "c": "Kolkata",
+      "d": "Chennai"
+    },
+    "question": "Which city is the capital of India?",
+    "question_ur": "بھارت کا دارالحکومت کون سا شہر ہے؟",
+    "options_ur": {
+      "a": "نئی دہلی",
+      "b": "ممبئی",
+      "c": "کولکتہ",
+      "d": "چنئی"
+    }
+  },
+  "g84": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Wellington",
+      "b": "Auckland",
+      "c": "Christchurch",
+      "d": "Hamilton"
+    },
+    "question": "Which city is the capital of New Zealand?",
+    "question_ur": "نیوزی لینڈ کا دارالحکومت کون سا شہر ہے؟",
+    "options_ur": {
+      "a": "ویلنگٹن",
+      "b": "آکلینڈ",
+      "c": "کرائسٹ چرچ",
+      "d": "ہیملٹن"
+    }
+  },
+  "g85": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Lisbon",
+      "b": "Porto",
+      "c": "Madrid",
+      "d": "Barcelona"
+    },
+    "question": "Which city is the capital of Portugal?",
+    "question_ur": "پرتگال کا دارالحکومت کون سا شہر ہے؟",
+    "options_ur": {
+      "a": "لزبن",
+      "b": "پورٹو",
+      "c": "میڈرڈ",
+      "d": "بارسلونا"
+    }
+  },
+  "g86": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Mongolia",
+      "b": "Nepal",
+      "c": "Bhutan",
+      "d": "Tibet"
+    },
+    "question": "Which landlocked country lies between Russia and China?",
+    "question_ur": "کون سا خشکی سے گھرا (landlocked) ملک روس اور چین کے درمیان واقع ہے؟",
+    "options_ur": {
+      "a": "منگولیا",
+      "b": "نیپال",
+      "c": "بھوٹان",
+      "d": "تبت"
+    }
+  },
+  "g87": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Caspian Sea",
+      "b": "Lake Superior",
+      "c": "Lake Victoria",
+      "d": "Black Sea"
+    },
+    "question": "Which is the largest lake in the world by surface area?",
+    "question_ur": "سطح کے رقبے کے لحاظ سے دنیا کی سب سے بڑی جھیل کون سی ہے؟",
+    "options_ur": {
+      "a": "بحیرہ کیسپین (Caspian Sea)",
+      "b": "جھیل سپیریئر",
+      "c": "جھیل وکٹوریہ",
+      "d": "بحیرہ اسود"
+    }
+  },
+  "g88": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Philippines",
+      "b": "Indonesia",
+      "c": "Malaysia",
+      "d": "Vietnam"
+    },
+    "question": "Which Southeast Asian country consists of more than 7,000 islands and has Manila as its capital?",
+    "question_ur": "جنوب مشرقی ایشیا کا کون سا ملک 7,000 سے زائد جزیروں پر مشتمل ہے اور اس کا دارالحکومت منیلا ہے؟",
+    "options_ur": {
+      "a": "فلپائن",
+      "b": "انڈونیشیا",
+      "c": "ملائیشیا",
+      "d": "ویت نام"
+    }
+  },
+  "g89": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Athens",
+      "b": "Thessaloniki",
+      "c": "Sparta",
+      "d": "Patras"
+    },
+    "question": "Which city is the capital of Greece?",
+    "question_ur": "یونان کا دارالحکومت کون سا شہر ہے؟",
+    "options_ur": {
+      "a": "ایتھنز",
+      "b": "تھیسالونیکی",
+      "c": "اسپارٹا",
+      "d": "پاتراس"
+    }
+  },
+  "g90": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Dublin",
+      "b": "Belfast",
+      "c": "Cork",
+      "d": "Galway"
+    },
+    "question": "Which city is the capital of Ireland?",
+    "question_ur": "آئرلینڈ کا دارالحکومت کون سا شہر ہے؟",
+    "options_ur": {
+      "a": "ڈبلن",
+      "b": "بیلفاسٹ",
+      "c": "کورک",
+      "d": "گالوے"
+    }
+  },
+  "g91": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Nile",
+      "b": "Amazon",
+      "c": "Mississippi",
+      "d": "Yangtze"
+    },
+    "question": "Which is the longest river in South America?",
+    "question_ur": "جنوبی امریکا کا سب سے طویل دریا کون سا ہے؟",
+    "options_ur": {
+      "a": "نیل",
+      "b": "ایمیزون",
+      "c": "مسیسیپی",
+      "d": "یانگتسی"
+    }
+  },
+  "g92": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Hanoi",
+      "b": "Ho Chi Minh City",
+      "c": "Da Nang",
+      "d": "Hue"
+    },
+    "question": "Which city is the capital of Vietnam?",
+    "question_ur": "ویت نام کا دارالحکومت کون سا شہر ہے؟",
+    "options_ur": {
+      "a": "ہنوئی",
+      "b": "ہو چی من سٹی",
+      "c": "دا نانگ",
+      "d": "ہوئے"
+    }
+  },
+  "g93": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Switzerland",
+      "b": "Austria",
+      "c": "Liechtenstein",
+      "d": "Luxembourg"
+    },
+    "question": "Which small landlocked country is famous for chocolate and the Alps?",
+    "question_ur": "کون سا چھوٹا ملک خشکی سے گھرا ہونے کے علاوہ چاکلیٹ اور الپس پہاڑوں کے لیے مشہور ہے؟",
+    "options_ur": {
+      "a": "سوئٹزرلینڈ",
+      "b": "آسٹریا",
+      "c": "لخٹنشٹائن",
+      "d": "لکسمبرگ"
+    }
+  },
+  "g94": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Gobi Desert",
+      "b": "Sahara Desert",
+      "c": "Kalahari Desert",
+      "d": "Thar Desert"
+    },
+    "question": "Which desert lies primarily in Mongolia and northern China?",
+    "question_ur": "کون سا صحرا بنیادی طور پر منگولیا اور شمالی چین میں واقع ہے؟",
+    "options_ur": {
+      "a": "صحرائے گوبی (Gobi Desert)",
+      "b": "صحرائے اعظم",
+      "c": "کالاہاری صحرا",
+      "d": "تھر کا صحرا"
+    }
+  },
+  "g95": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Lima",
+      "b": "Bogota",
+      "c": "Quito",
+      "d": "Santiago"
+    },
+    "question": "Which city is the capital of Peru?",
+    "question_ur": "پیرو کا دارالحکومت کون سا شہر ہے؟",
+    "options_ur": {
+      "a": "لیما",
+      "b": "بوگوٹا",
+      "c": "کوئٹو",
+      "d": "سینٹیاگو"
+    }
+  },
+  "g96": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Lisbon",
+      "b": "Vienna",
+      "c": "Prague",
+      "d": "Budapest"
+    },
+    "question": "Which city is the capital of Austria?",
+    "question_ur": "آسٹریا کا دارالحکومت کون سا شہر ہے؟",
+    "options_ur": {
+      "a": "لزبن",
+      "b": "ویانا",
+      "c": "پراگ",
+      "d": "بوداپسٹ"
+    }
+  },
+  "g97": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Nile",
+      "b": "Volga",
+      "c": "Danube",
+      "d": "Rhine"
+    },
+    "question": "Which is the longest river in Russia and Europe?",
+    "question_ur": "روس اور یورپ کا سب سے طویل دریا کون سا ہے؟",
+    "options_ur": {
+      "a": "نیل",
+      "b": "وولگا",
+      "c": "ڈینیوب",
+      "d": "رائن"
+    }
+  },
+  "g98": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Myanmar",
+      "b": "Vietnam",
+      "c": "Cambodia",
+      "d": "Laos"
+    },
+    "question": "Which country was formerly known as Burma?",
+    "question_ur": "کس ملک کا پرانا نام برما تھا؟",
+    "options_ur": {
+      "a": "میانمار",
+      "b": "ویت نام",
+      "c": "کمبوڈیا",
+      "d": "لاؤس"
+    }
+  },
+  "g99": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Madagascar",
+      "b": "Borneo",
+      "c": "Sumatra",
+      "d": "New Guinea"
+    },
+    "question": "Which is the fourth-largest island in the world, located off the southeastern coast of Africa?",
+    "question_ur": "دنیا کا چوتھا بڑا جزیرہ کون سا ہے جو افریقہ کے جنوب مشرقی ساحل کے قریب واقع ہے؟",
+    "options_ur": {
+      "a": "مڈغاسکر",
+      "b": "بورنیو",
+      "c": "سماٹرا",
+      "d": "نیو گنی"
+    }
+  },
+  "g100": {
+    "categoryId": "geography",
+    "isActive": true,
+    "options": {
+      "a": "Equator",
+      "b": "Tropic of Cancer",
+      "c": "Prime Meridian",
+      "d": "Arctic Circle"
+    },
+    "question": "What is the name of the imaginary line of 0 degrees longitude passing through Greenwich in London?",
+    "question_ur": "0 ڈگری طولِ بلد (longitude) کی اس فرضی لکیر کا نام کیا ہے جو لندن کے گرین وچ سے گزرتی ہے؟",
+    "options_ur": {
+      "a": "خطِ استوا",
+      "b": "خطِ سرطان",
+      "c": "پرائم میریڈیئن (Prime Meridian)",
+      "d": "آرکٹک سرکل"
+    }
+  }
+}
