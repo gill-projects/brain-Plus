@@ -9,8 +9,8 @@ QUESTIONS_FILE = "questions_3925.json"
 ANSWERS_FILE = "answerKeys_3925.json"
 REVIEW_FILE = "needs_api_review.json"
 
-MAX_ITEMS_PER_RUN = int(os.environ.get("MAX_ITEMS_PER_RUN", "50"))
-REQUEST_DELAY = float(os.environ.get("REQUEST_DELAY", "0.5"))
+MAX_ITEMS_PER_RUN = int(os.environ.get("MAX_ITEMS_PER_RUN", "20"))
+REQUEST_DELAY = float(os.environ.get("REQUEST_DELAY", "1.5"))
 
 
 def now_pkt_iso() -> str:
@@ -68,28 +68,55 @@ def is_pure_number_or_symbol(text: str) -> bool:
     return bool(re.fullmatch(r"[0-9\.\+\-\×\*\/\=\(\)\s%°]+", text.strip()))
 
 
-def translate_to_urdu(text: str, translator: GoogleTranslator, label: str = "text"):
-    cleaned = str(text).strip()
-    if not cleaned:
-        print(f"[OFFLINE WARN] Empty {label}, skipping.")
-        return None, False
-    if is_pure_number_or_symbol(cleaned):
-        return cleaned, True
+def translate_texts_batch(texts: list, translator: GoogleTranslator, label: str = "batch"):
+    if not texts:
+        return []
+
+    cleaned_list = [str(t).strip() for t in texts]
+    results = [None] * len(cleaned_list)
+    to_translate_indices = []
+    to_translate_payload = []
+
+    for idx, txt in enumerate(cleaned_list):
+        if not txt:
+            print(f"[OFFLINE WARN] Empty item in {label} at index {idx}.")
+            return None
+        if is_pure_number_or_symbol(txt):
+            results[idx] = txt
+        else:
+            to_translate_indices.append(idx)
+            to_translate_payload.append(txt)
+
+    if not to_translate_payload:
+        return results
 
     for attempt in range(1, 3):
         try:
-            translated = translator.translate(cleaned)
+            if hasattr(translator, "translate_batch"):
+                translated_items = translator.translate_batch(to_translate_payload)
+            else:
+                translated_items = [translator.translate(x) for x in to_translate_payload]
+
             if REQUEST_DELAY > 0:
                 time.sleep(REQUEST_DELAY)
-            if isinstance(translated, str) and translated.strip():
-                return translated.strip(), True
-            print(f"[OFFLINE WARN] Empty translation returned for {label}: {cleaned[:60]!r}")
-            return None, False
+
+            if not isinstance(translated_items, list) or len(translated_items) != len(to_translate_payload):
+                print(f"[OFFLINE WARN] Batch size mismatch on {label}.")
+                return None
+
+            for idx, tr in zip(to_translate_indices, translated_items):
+                if not isinstance(tr, str) or not tr.strip():
+                    print(f"[OFFLINE WARN] Empty translation in {label} for item {idx}.")
+                    return None
+                results[idx] = tr.strip()
+
+            return results
         except Exception as exc:
             print(f"[OFFLINE ERROR] Attempt {attempt} failed on {label}: {type(exc).__name__}: {exc}")
             if attempt < 2:
-                time.sleep(1.5)
-    return None, False
+                time.sleep(3.0)
+
+    return None
 
 
 def main() -> None:
@@ -130,24 +157,22 @@ def main() -> None:
         q_en = str(item.get("question", "")).strip()
         opts_en = item.get("options", {})
 
-        q_ur, q_ok = translate_to_urdu(q_en, translator, label=f"{q_id}:question")
-        opts_ur = {}
-        all_opts_ok = isinstance(opts_en, dict) and len(opts_en) > 0
-
-        if not all_opts_ok:
+        if not isinstance(opts_en, dict) or len(opts_en) == 0:
             print(f"[OFFLINE WARN] {q_id} has invalid or empty options.")
+            pending_set.add(q_id)
+            queued_for_api += 1
+            print(f"[OFFLINE QUEUED] Sent {q_id} to {REVIEW_FILE}")
+            continue
 
-        if q_ok and all_opts_ok:
-            for k, v in opts_en.items():
-                v_ur, v_ok = translate_to_urdu(str(v), translator, label=f"{q_id}:option:{k}")
-                if not v_ok:
-                    all_opts_ok = False
-                    break
-                opts_ur[k] = v_ur
+        opt_keys = list(opts_en.keys())
+        bundle = [q_en] + [str(opts_en[k]).strip() for k in opt_keys]
 
-        if q_ok and all_opts_ok and q_ur:
-            item["question_ur"] = q_ur
-            item["options_ur"] = opts_ur
+        translated_bundle = translate_texts_batch(bundle, translator, label=q_id)
+        if translated_bundle and len(translated_bundle) == len(bundle):
+            item["question_ur"] = translated_bundle[0]
+            item["options_ur"] = {
+                k: translated_bundle[i + 1] for i, k in enumerate(opt_keys)
+            }
             questions_modified = True
             offline_done += 1
             pending_set.discard(q_id)
