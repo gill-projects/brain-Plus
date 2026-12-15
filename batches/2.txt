@@ -1,0 +1,902 @@
+{
+  "s51": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Nucleus",
+      "b": "Mitochondrion",
+      "c": "Ribosome",
+      "d": "Vacuole"
+    },
+    "question": "Which organelle is often called the powerhouse of the cell?",
+    "question_ur": "خلیے (سیل) کا کون سا عضو (آرگنل) اکثر 'پاور ہاؤس آف دی سیل' کہلاتا ہے؟",
+    "options_ur": {
+      "a": "نیوکلیئس",
+      "b": "مائٹوکونڈریا (Mitochondrion)",
+      "c": "رائبوسوم",
+      "d": "ویکیول"
+    }
+  },
+  "s52": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Venus",
+      "b": "Earth",
+      "c": "Mercury",
+      "d": "Mars"
+    },
+    "question": "Which planet is closest to the Sun?",
+    "question_ur": "سورج کے سب سے قریب سیارہ کون سا ہے؟",
+    "options_ur": {
+      "a": "زہرہ",
+      "b": "زمین",
+      "c": "عطارد (مرکری)",
+      "d": "مریخ"
+    }
+  },
+  "s53": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Magnetism",
+      "b": "Friction",
+      "c": "Gravity",
+      "d": "Electricity"
+    },
+    "question": "What force pulls objects toward Earth?",
+    "question_ur": "کون سی قوت اجسام کو زمین کی طرف کھینچتی ہے؟",
+    "options_ur": {
+      "a": "مقناطیسیت",
+      "b": "رگڑ (فرکشن)",
+      "c": "کششِ ثقل (گریویٹی)",
+      "d": "برقی قوت"
+    }
+  },
+  "s54": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Lungs",
+      "b": "Liver",
+      "c": "Heart",
+      "d": "Kidney"
+    },
+    "question": "Which organ pumps blood around the human body?",
+    "question_ur": "انسانی جسم میں خون پمپ کرنے والا عضو کون سا ہے؟",
+    "options_ur": {
+      "a": "پھیپھڑے",
+      "b": "جگر",
+      "c": "دل",
+      "d": "گردہ"
+    }
+  },
+  "s55": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "50°C",
+      "b": "75°C",
+      "c": "100°C",
+      "d": "150°C"
+    },
+    "question": "What is the boiling point of pure water at sea level?",
+    "question_ur": "سطح سمندر پر خالص پانی کا نقطۂ کھولاؤ کیا ہے؟",
+    "options_ur": {
+      "a": "50°C",
+      "b": "75°C",
+      "c": "100°C",
+      "d": "150°C"
+    }
+  },
+  "s56": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Vitamin A",
+      "b": "Vitamin B12",
+      "c": "Vitamin C",
+      "d": "Vitamin D"
+    },
+    "question": "Which vitamin can the human body produce when skin is exposed to sunlight?",
+    "question_ur": "جب جلد سورج کی روشنی کے سامنے آئے تو انسانی جسم کون سا وٹامن پیدا کر سکتا ہے؟",
+    "options_ur": {
+      "a": "وٹامن A",
+      "b": "وٹامن B12",
+      "c": "وٹامن C",
+      "d": "وٹامن D"
+    }
+  },
+  "s57": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Richter scale",
+      "b": "Mohs scale",
+      "c": "Celsius scale",
+      "d": "Beaufort scale"
+    },
+    "question": "Which scale is commonly used to measure mineral hardness?",
+    "question_ur": "معدنیات (منرلز) کی سختی ناپنے کے لیے عام طور پر کون سا پیمانہ استعمال ہوتا ہے؟",
+    "options_ur": {
+      "a": "ریکٹر اسکیل",
+      "b": "موز اسکیل (Mohs scale)",
+      "c": "سیلسیس اسکیل",
+      "d": "بیوفورٹ اسکیل"
+    }
+  },
+  "s58": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Oxygen",
+      "b": "Carbon dioxide",
+      "c": "Nitrogen",
+      "d": "Hydrogen"
+    },
+    "question": "Which gas makes up most of Earth’s atmosphere?",
+    "question_ur": "زمین کے کرۂ ہوائی کا بڑا حصہ کون سی گیس بناتی ہے؟",
+    "options_ur": {
+      "a": "آکسیجن",
+      "b": "کاربن ڈائی آکسائیڈ",
+      "c": "نائٹروجن",
+      "d": "ہائیڈروجن"
+    }
+  },
+  "s59": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Atom",
+      "b": "Cell",
+      "c": "Tissue",
+      "d": "Organ"
+    },
+    "question": "What is the basic structural and functional unit of life?",
+    "question_ur": "حیات کی بنیادی ساختی اور فعلی اکائی کیا ہے؟",
+    "options_ur": {
+      "a": "ایٹم",
+      "b": "خلیہ (سیل)",
+      "c": "ٹشو",
+      "d": "عضو"
+    }
+  },
+  "s60": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Red blood cells",
+      "b": "White blood cells",
+      "c": "Platelets",
+      "d": "Plasma"
+    },
+    "question": "Which blood cells help the body fight infection?",
+    "question_ur": "خون کے کون سے خلیے جسم کو انفیکشن سے لڑنے میں مدد دیتے ہیں؟",
+    "options_ur": {
+      "a": "سرخ خون کے خلیے",
+      "b": "سفید خون کے خلیے",
+      "c": "پلیٹ لیٹس",
+      "d": "پلازما"
+    }
+  },
+  "s61": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Chemical energy",
+      "b": "Sound energy",
+      "c": "Light energy",
+      "d": "Nuclear energy"
+    },
+    "question": "What type of energy is stored in food?",
+    "question_ur": "خوراک میں کس قسم کی توانائی محفوظ ہوتی ہے؟",
+    "options_ur": {
+      "a": "کیمیائی توانائی",
+      "b": "صوتی توانائی",
+      "c": "روشنی کی توانائی",
+      "d": "جوہری توانائی"
+    }
+  },
+  "s62": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Retina",
+      "b": "Iris",
+      "c": "Cornea",
+      "d": "Lens"
+    },
+    "question": "Which part of the human eye controls the amount of light entering?",
+    "question_ur": "انسانی آنکھ کا کون سا حصہ اندر داخل ہونے والی روشنی کی مقدار کو کنٹرول کرتا ہے؟",
+    "options_ur": {
+      "a": "ریٹنا",
+      "b": "آئرس (Iris)",
+      "c": "قرنیہ (Cornea)",
+      "d": "لینس"
+    }
+  },
+  "s63": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Sirius",
+      "b": "Proxima Centauri",
+      "c": "The Sun",
+      "d": "Polaris"
+    },
+    "question": "What is the nearest star to Earth?",
+    "question_ur": "زمین کے سب سے قریب ستارہ کون سا ہے؟",
+    "options_ur": {
+      "a": "سیریئس",
+      "b": "پروکسیما سینٹوری",
+      "c": "سورج",
+      "d": "پولاریس (قطب ستارہ)"
+    }
+  },
+  "s64": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Voltmeter",
+      "b": "Ammeter",
+      "c": "Thermometer",
+      "d": "Hygrometer"
+    },
+    "question": "Which instrument is used to measure electric current?",
+    "question_ur": "برقی رو (الیکٹرک کرنٹ) ناپنے کے لیے کون سا آلہ استعمال ہوتا ہے؟",
+    "options_ur": {
+      "a": "ولٹ میٹر",
+      "b": "ایم میٹر (Ammeter)",
+      "c": "تھرمامیٹر",
+      "d": "ہائیگرومیٹر"
+    }
+  },
+  "s65": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Helium",
+      "b": "Oxygen",
+      "c": "Chlorine",
+      "d": "Carbon dioxide"
+    },
+    "question": "Which gas is commonly used to fill party balloons so they float safely?",
+    "question_ur": "غباروں میں محفوظ طریقے سے تیرنے کے لیے عام طور پر کون سی گیس بھری جاتی ہے؟",
+    "options_ur": {
+      "a": "ہیلیم",
+      "b": "آکسیجن",
+      "c": "کلورین",
+      "d": "کاربن ڈائی آکسائیڈ"
+    }
+  },
+  "s66": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Respiration",
+      "b": "Photosynthesis",
+      "c": "Fermentation",
+      "d": "Digestion"
+    },
+    "question": "Which process do plants use to make food using sunlight?",
+    "question_ur": "پودے سورج کی روشنی استعمال کر کے خوراک بنانے کے لیے کون سا عمل کرتے ہیں؟",
+    "options_ur": {
+      "a": "تنفس (ریسپائریشن)",
+      "b": "ضیائی تالیف (فوٹو سنتھیسز)",
+      "c": "تخمیر (فرمینٹیشن)",
+      "d": "ہاضمہ"
+    }
+  },
+  "s67": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Rib cage",
+      "b": "Spine",
+      "c": "Skull",
+      "d": "Pelvis"
+    },
+    "question": "Which part of the skeleton protects the brain?",
+    "question_ur": "ڈھانچے (اسکیلیٹن) کا کون سا حصہ دماغ کی حفاظت کرتا ہے؟",
+    "options_ur": {
+      "a": "پسلیوں کا پنجرہ",
+      "b": "ریڑھ کی ہڈی",
+      "c": "کھوپڑی (Skull)",
+      "d": "شرونی / کولہے کی ہڈی (Pelvis)"
+    }
+  },
+  "s68": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "0",
+      "b": "5",
+      "c": "7",
+      "d": "14"
+    },
+    "question": "What is the pH value of a neutral solution at room temperature?",
+    "question_ur": "کمرے کے درجہ حرارت پر غیر جانبدار (نیوٹرل) محلول کی pH قدر کیا ہوتی ہے؟",
+    "options_ur": {
+      "a": "0",
+      "b": "5",
+      "c": "7",
+      "d": "14"
+    }
+  },
+  "s69": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Solid",
+      "b": "Liquid",
+      "c": "Gas",
+      "d": "Plasma"
+    },
+    "question": "Which state of matter has a fixed volume but no fixed shape?",
+    "question_ur": "مادے کی کس حالت کا حجم طے شدہ ہوتا ہے مگر شکل طے شدہ نہیں ہوتی؟",
+    "options_ur": {
+      "a": "ٹھوس",
+      "b": "مائع",
+      "c": "گیس",
+      "d": "پلازما"
+    }
+  },
+  "s70": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Oxygen",
+      "b": "Nitrogen",
+      "c": "Methane",
+      "d": "Helium"
+    },
+    "question": "What is the main gas released by plants during photosynthesis?",
+    "question_ur": "ضیائی تالیف کے دوران پودے بنیادی طور پر کون سی گیس خارج کرتے ہیں؟",
+    "options_ur": {
+      "a": "آکسیجن",
+      "b": "نائٹروجن",
+      "c": "میتھین",
+      "d": "ہیلیم"
+    }
+  },
+  "s71": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Proton",
+      "b": "Neutron",
+      "c": "Electron",
+      "d": "Photon"
+    },
+    "question": "Which subatomic particle has no electric charge?",
+    "question_ur": "کون سا ذیلی ایٹمی ذرہ کوئی برقی چارج نہیں رکھتا؟",
+    "options_ur": {
+      "a": "پروٹان",
+      "b": "نیوٹران",
+      "c": "الیکٹران",
+      "d": "فوٹون"
+    }
+  },
+  "s72": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Proton",
+      "b": "Neutron",
+      "c": "Electron",
+      "d": "Quark"
+    },
+    "question": "Which subatomic particle carries a positive electric charge?",
+    "question_ur": "کون سا ذیلی ایٹمی ذرہ مثبت برقی چارج رکھتا ہے؟",
+    "options_ur": {
+      "a": "پروٹان",
+      "b": "نیوٹران",
+      "c": "الیکٹران",
+      "d": "کوارک"
+    }
+  },
+  "s73": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Sedimentary",
+      "b": "Igneous",
+      "c": "Metamorphic",
+      "d": "Mineral"
+    },
+    "question": "What type of rock is formed from cooled and solidified magma or lava?",
+    "question_ur": "ٹھنڈے اور منجمد ہوئے میگما یا لاوے سے کس قسم کی چٹان بنتی ہے؟",
+    "options_ur": {
+      "a": "تلچھٹی (Sedimentary)",
+      "b": "آتش فشانی / آتشی (Igneous)",
+      "c": "متغیر (Metamorphic)",
+      "d": "معدنی (Mineral)"
+    }
+  },
+  "s74": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Sedimentary",
+      "b": "Igneous",
+      "c": "Metamorphic",
+      "d": "Volcanic"
+    },
+    "question": "What type of rock is formed by the compaction and cementation of layers of sediment?",
+    "question_ur": "تلچھٹ کی تہوں کے دبنے اور جمنے سے کس قسم کی چٹان بنتی ہے؟",
+    "options_ur": {
+      "a": "تلچھٹی (Sedimentary)",
+      "b": "آتشی (Igneous)",
+      "c": "متغیر (Metamorphic)",
+      "d": "آتش فشانی (Volcanic)"
+    }
+  },
+  "s75": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Newton",
+      "b": "Joule",
+      "c": "Watt",
+      "d": "Pascal"
+    },
+    "question": "What is the SI unit of energy?",
+    "question_ur": "توانائی کی ایس آئی (SI) اکائی کیا ہے؟",
+    "options_ur": {
+      "a": "نیوٹن",
+      "b": "جول",
+      "c": "واٹ",
+      "d": "پاسکل"
+    }
+  },
+  "s76": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Watt",
+      "b": "Joule",
+      "c": "Volt",
+      "d": "Ohm"
+    },
+    "question": "What is the SI unit of power?",
+    "question_ur": "طاقت (پاور) کی ایس آئی (SI) اکائی کیا ہے؟",
+    "options_ur": {
+      "a": "واٹ",
+      "b": "جول",
+      "c": "ولٹ",
+      "d": "اوہم"
+    }
+  },
+  "s77": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Mercury",
+      "b": "Venus",
+      "c": "Mars",
+      "d": "Jupiter"
+    },
+    "question": "Which planet is known as the hottest planet in our solar system due to its thick atmosphere?",
+    "question_ur": "گنجان کرۂ ہوائی کی وجہ سے کس سیارے کو ہمارے نظامِ شمسی کا گرم ترین سیارہ کہا جاتا ہے؟",
+    "options_ur": {
+      "a": "عطارد",
+      "b": "زہرہ",
+      "c": "مریخ",
+      "d": "مشتری"
+    }
+  },
+  "s78": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Saturn",
+      "b": "Jupiter",
+      "c": "Uranus",
+      "d": "Neptune"
+    },
+    "question": "Which planet is famous for its large and easily visible ring system?",
+    "question_ur": "کون سا سیارہ اپنے بڑے اور آسانی سے نظر آنے والے حلقوں کے نظام کے لیے مشہور ہے؟",
+    "options_ur": {
+      "a": "زحل (Saturn)",
+      "b": "مشتری",
+      "c": "یورینس",
+      "d": "نیپچون"
+    }
+  },
+  "s79": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Jupiter",
+      "b": "Saturn",
+      "c": "Neptune",
+      "d": "Earth"
+    },
+    "question": "Which is the largest planet in our solar system?",
+    "question_ur": "ہمارے نظامِ شمسی کا سب سے بڑا سیارہ کون سا ہے؟",
+    "options_ur": {
+      "a": "مشتری",
+      "b": "زحل",
+      "c": "نیپچون",
+      "d": "زمین"
+    }
+  },
+  "s80": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Mitochondria",
+      "b": "Nucleus",
+      "c": "Ribosome",
+      "d": "Golgi body"
+    },
+    "question": "Which part of a cell contains most of its genetic material (DNA)?",
+    "question_ur": "خلیے کے کس حصے میں اس کا بیشتر جینیاتی مواد (DNA) ہوتا ہے؟",
+    "options_ur": {
+      "a": "مائٹوکونڈریا",
+      "b": "نیوکلیئس",
+      "c": "رائبوسوم",
+      "d": "گولجی باڈی"
+    }
+  },
+  "s81": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Ribosome",
+      "b": "Nucleus",
+      "c": "Mitochondria",
+      "d": "Lysosome"
+    },
+    "question": "Which cell structure is responsible for making proteins?",
+    "question_ur": "خلیے کا کون سا ڈھانچہ پروٹین بنانے کا ذمہ دار ہے؟",
+    "options_ur": {
+      "a": "رائبوسوم",
+      "b": "نیوکلیئس",
+      "c": "مائٹوکونڈریا",
+      "d": "لائسوسوم"
+    }
+  },
+  "s82": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Cell wall",
+      "b": "Cell membrane",
+      "c": "Vacuole",
+      "d": "Chloroplast"
+    },
+    "question": "Which rigid structure gives plant cells their shape and is not found in animal cells?",
+    "question_ur": "کون سا سخت ڈھانچہ پودوں کے خلیوں کو شکل دیتا ہے اور جانوروں کے خلیوں میں نہیں پایا جاتا؟",
+    "options_ur": {
+      "a": "سیل وال (خلیاتی دیوار)",
+      "b": "سیل ممبرین",
+      "c": "ویکیول",
+      "d": "کلوروپلاسٹ"
+    }
+  },
+  "s83": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Arteries",
+      "b": "Veins",
+      "c": "Capillaries",
+      "d": "Nerves"
+    },
+    "question": "Which blood vessels carry blood away from the heart?",
+    "question_ur": "کون سی خون کی نالیاں خون کو دل سے دور لے جاتی ہیں؟",
+    "options_ur": {
+      "a": "شریانیں (Arteries)",
+      "b": "وریدیں (Veins)",
+      "c": "کیپیلریز (Capillaries)",
+      "d": "اعصاب (Nerves)"
+    }
+  },
+  "s84": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Veins",
+      "b": "Arteries",
+      "c": "Capillaries",
+      "d": "Nerves"
+    },
+    "question": "Which blood vessels carry blood back toward the heart?",
+    "question_ur": "کون سی خون کی نالیاں خون کو واپس دل کی طرف لے جاتی ہیں؟",
+    "options_ur": {
+      "a": "وریدیں (Veins)",
+      "b": "شریانیں (Arteries)",
+      "c": "کیپیلریز (Capillaries)",
+      "d": "اعصاب (Nerves)"
+    }
+  },
+  "s85": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Lungs",
+      "b": "Heart",
+      "c": "Kidneys",
+      "d": "Liver"
+    },
+    "question": "Which organ is primarily responsible for filtering waste products from the blood and producing urine?",
+    "question_ur": "کون سا عضو بنیادی طور پر خون سے فاضل مواد چھاننے اور پیشاب بنانے کا ذمہ دار ہے؟",
+    "options_ur": {
+      "a": "پھیپھڑے",
+      "b": "دل",
+      "c": "گردے",
+      "d": "جگر"
+    }
+  },
+  "s86": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Liver",
+      "b": "Stomach",
+      "c": "Pancreas",
+      "d": "Spleen"
+    },
+    "question": "Which organ is the largest internal organ in the human body and helps detoxify chemicals?",
+    "question_ur": "کون سا عضو انسانی جسم کا سب سے بڑا اندرونی عضو ہے اور کیمیکلز کو زائل کرنے میں مدد دیتا ہے؟",
+    "options_ur": {
+      "a": "جگر",
+      "b": "معدہ",
+      "c": "لبلبہ",
+      "d": "تلی"
+    }
+  },
+  "s87": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Herbivore",
+      "b": "Carnivore",
+      "c": "Omnivore",
+      "d": "Decomposer"
+    },
+    "question": "What term describes an animal that eats only meat?",
+    "question_ur": "صرف گوشت کھانے والے جانور کے لیے کیا اصطلاح استعمال ہوتی ہے؟",
+    "options_ur": {
+      "a": "نباتات خور (Herbivore)",
+      "b": "گوشت خور (Carnivore)",
+      "c": "ہمہ خور (Omnivore)",
+      "d": "تجزیہ کار (Decomposer)"
+    }
+  },
+  "s88": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Condensation",
+      "b": "Evaporation",
+      "c": "Precipitation",
+      "d": "Sublimation"
+    },
+    "question": "What is the process called when water vapor changes directly into liquid water, such as forming clouds?",
+    "question_ur": "اس عمل کو کیا کہتے ہیں جب آبی بخارات براہِ راست مائع پانی میں تبدیل ہوتے ہیں، جیسے بادل بننا؟",
+    "options_ur": {
+      "a": "تکثیف (Condensation)",
+      "b": "تبخیر (Evaporation)",
+      "c": "بارش / ترسیب (Precipitation)",
+      "d": "تصعید (Sublimation)"
+    }
+  },
+  "s89": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Sublimation",
+      "b": "Condensation",
+      "c": "Melting",
+      "d": "Evaporation"
+    },
+    "question": "What is the process called when a solid changes directly into a gas without passing through a liquid state?",
+    "question_ur": "اس عمل کو کیا کہتے ہیں جب کوئی ٹھوس مائع حالت میں جائے بغیر براہِ راست گیس میں تبدیل ہو جائے؟",
+    "options_ur": {
+      "a": "تصعید (Sublimation)",
+      "b": "تکثیف (Condensation)",
+      "c": "پگھلنا (Melting)",
+      "d": "تبخیر (Evaporation)"
+    }
+  },
+  "s90": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Solid, liquid, gas",
+      "b": "Solid, liquid, plasma",
+      "c": "Liquid, gas, plasma",
+      "d": "Solid, gas, plasma"
+    },
+    "question": "What are the three most common states of matter encountered in everyday life?",
+    "question_ur": "روزمرہ زندگی میں مادے کی سب سے عام تین حالتیں کون سی ہیں؟",
+    "options_ur": {
+      "a": "ٹھوس، مائع، گیس",
+      "b": "ٹھوس، مائع، پلازما",
+      "c": "مائع، گیس، پلازما",
+      "d": "ٹھوس، گیس، پلازما"
+    }
+  },
+  "s91": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Newton's First Law",
+      "b": "Newton's Second Law",
+      "c": "Newton's Third Law",
+      "d": "Law of Gravity"
+    },
+    "question": "Which law of motion states that for every action there is an equal and opposite reaction?",
+    "question_ur": "حرکت کا کون سا قانون بیان کرتا ہے کہ ہر عمل کے لیے مساوی اور مخالف ردِ عمل ہوتا ہے؟",
+    "options_ur": {
+      "a": "نیوٹن کا پہلا قانون",
+      "b": "نیوٹن کا دوسرا قانون",
+      "c": "نیوٹن کا تیسرا قانون",
+      "d": "قانونِ کششِ ثقل"
+    }
+  },
+  "s92": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Isaac Newton",
+      "b": "Albert Einstein",
+      "c": "Galileo Galilei",
+      "d": "Charles Darwin"
+    },
+    "question": "Who formulated the laws of motion and universal gravitation?",
+    "question_ur": "حرکت کے قوانین اور عالمگیر کششِ ثقل کس نے وضع کیے؟",
+    "options_ur": {
+      "a": "آئزک نیوٹن",
+      "b": "البرٹ آئن اسٹائن",
+      "c": "گیلیلیو گیلیلی",
+      "d": "چارلس ڈارون"
+    }
+  },
+  "s93": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Charles Darwin",
+      "b": "Gregor Mendel",
+      "c": "Louis Pasteur",
+      "d": "Alexander Fleming"
+    },
+    "question": "Who proposed the theory of evolution by natural selection?",
+    "question_ur": "قدرتی انتخاب کے ذریعے ارتقا کا نظریہ کس نے پیش کیا؟",
+    "options_ur": {
+      "a": "چارلس ڈارون",
+      "b": "گریگور مینڈل",
+      "c": "لوئس پاسچر",
+      "d": "الیگزینڈر فلیمنگ"
+    }
+  },
+  "s94": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Gregor Mendel",
+      "b": "Charles Darwin",
+      "c": "Louis Pasteur",
+      "d": "Watson and Crick"
+    },
+    "question": "Who is known as the father of modern genetics for his work on pea plants?",
+    "question_ur": "مٹر کے پودوں پر اپنے کام کے باعث جدید جینیات (وراثیات) کا بانی کسے کہا جاتا ہے؟",
+    "options_ur": {
+      "a": "گریگور مینڈل",
+      "b": "چارلس ڈارون",
+      "c": "لوئس پاسچر",
+      "d": "واٹسن اور کرک"
+    }
+  },
+  "s95": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Alexander Fleming",
+      "b": "Louis Pasteur",
+      "c": "Edward Jenner",
+      "d": "Jonas Salk"
+    },
+    "question": "Who discovered penicillin, the first widely used antibiotic?",
+    "question_ur": "عام استعمال ہونے والی پہلی اینٹی بائیوٹک پینسلین کس نے دریافت کی؟",
+    "options_ur": {
+      "a": "الیگزینڈر فلیمنگ",
+      "b": "لوئس پاسچر",
+      "c": "ایڈورڈ جینر",
+      "d": "جوناس سالک"
+    }
+  },
+  "s96": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Oxygen",
+      "b": "Carbon dioxide",
+      "c": "Nitrogen",
+      "d": "Hydrogen"
+    },
+    "question": "Which gas do humans and animals exhale as a waste product of respiration?",
+    "question_ur": "انسان اور جانور تنفس (سانس لینے) کے فضلے کے طور پر کون سی گیس خارج کرتے ہیں؟",
+    "options_ur": {
+      "a": "آکسیجن",
+      "b": "کاربن ڈائی آکسائیڈ",
+      "c": "نائٹروجن",
+      "d": "ہائیڈروجن"
+    }
+  },
+  "s97": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Argon",
+      "b": "Neon",
+      "c": "Krypton",
+      "d": "Xenon"
+    },
+    "question": "Which noble gas is most commonly used to fill ordinary incandescent and fluorescent light bulbs?",
+    "question_ur": "عام تاپدیپت (انکانڈیسنٹ) اور فلوروسینٹ بلب بھرنے کے لیے سب سے زیادہ کون سی نوبل گیس استعمال ہوتی ہے؟",
+    "options_ur": {
+      "a": "آرگون",
+      "b": "نیون",
+      "c": "کرپٹون",
+      "d": "زینون"
+    }
+  },
+  "s98": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Ozone layer",
+      "b": "Troposphere",
+      "c": "Ionosphere",
+      "d": "Stratosphere"
+    },
+    "question": "Which layer of the atmosphere absorbs most of the Sun's harmful ultraviolet radiation?",
+    "question_ur": "کرۂ ہوائی کی کون سی تہ سورج کی مضر بالائے بنفشی (الٹرا وائلٹ) شعاعوں کا بڑا حصہ جذب کرتی ہے؟",
+    "options_ur": {
+      "a": "اوزون تہہ",
+      "b": "ٹروپوسفیئر",
+      "c": "آئنواسفیئر",
+      "d": "اسٹریٹوسفیئر"
+    }
+  },
+  "s99": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Earthquake",
+      "b": "Tsunami",
+      "c": "Volcano",
+      "d": "Hurricane"
+    },
+    "question": "What is the term for a large ocean wave caused by underwater earthquakes or volcanic activity?",
+    "question_ur": "زیرِ سمندر زلزلوں یا آتش فشانی سرگرمی سے پیدا ہونے والی بڑی سمندری لہر کے لیے کیا اصطلاح ہے؟",
+    "options_ur": {
+      "a": "زلزلہ",
+      "b": "سونامی",
+      "c": "آتش فشاں",
+      "d": "طوفان (ہریکین)"
+    }
+  },
+  "s100": {
+    "categoryId": "science",
+    "isActive": true,
+    "options": {
+      "a": "Seismograph",
+      "b": "Barometer",
+      "c": "Thermometer",
+      "d": "Anemometer"
+    },
+    "question": "Which instrument is used to detect and measure the intensity of earthquakes?",
+    "question_ur": "زلزلوں کا سراغ لگانے اور شدت ناپنے کے لیے کون سا آلہ استعمال ہوتا ہے؟",
+    "options_ur": {
+      "a": "سیسموگراف",
+      "b": "بیرومیٹر",
+      "c": "تھرمامیٹر",
+      "d": "انیومومیٹر"
+    }
+  }
+}
