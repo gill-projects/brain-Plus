@@ -13,7 +13,8 @@ REVIEW_FILE = "needs_api_review.json"
 MAX_API_ITEMS = int(os.environ.get("MAX_API_ITEMS", "10"))
 REQUEST_DELAY = float(os.environ.get("REQUEST_DELAY", "1.0"))
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip()
+RAW_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+GEMINI_MODEL = RAW_MODEL.removeprefix("models/").strip() or "gemini-3.5-flash-lite"
 
 
 def now_pkt_iso() -> str:
@@ -90,7 +91,7 @@ def call_gemini_for_question(question_text: str, options_dict: dict):
             body = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         err_body = exc.read().decode("utf-8", errors="ignore")
-        print(f"HTTP error from Gemini API ({exc.code}): {err_body[:400]}")
+        print(f"HTTP error from Gemini API ({exc.code}) using model '{GEMINI_MODEL}': {err_body[:400]}")
         return None
     except Exception as exc:
         print(f"Network/API error calling Gemini: {exc}")
