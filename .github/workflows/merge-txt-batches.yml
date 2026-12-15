@@ -1,0 +1,30 @@
+name: Merge TXT Urdu Batches
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  merge-batches:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Merge TXT files into questions_3925.json
+        run: python merge_txt_batches.py
+
+      - name: Commit updated questions_3925.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add questions_3925.json
+          git commit -m "Merge TXT Urdu batches into questions_3925.json" || echo "No changes"
+          git push
