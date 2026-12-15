@@ -23,6 +23,9 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install offline translator dependency
+        run: pip install deep-translator
+
       - name: Run offline Urdu pass
         env:
           MAX_ITEMS_PER_RUN: ${{ inputs.max_items }}
