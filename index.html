@@ -404,7 +404,7 @@
       max-width: 1040px;
       width: 100%;
       margin: 0 auto;
-      padding: 28px 20px 48px;
+      padding: 28px 20px 104px;
     }
 
     .login-view {
@@ -474,49 +474,108 @@
       font-size: 13px;
     }
 
-    .nav-tabs {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      border-bottom: 1px solid var(--border-strong);
-      margin-bottom: 24px;
-      overflow-x: auto;
-      padding-bottom: 2px;
+    .home-hero-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 24px;
+      background: var(--surface);
+      box-shadow: var(--shadow-md);
+      text-align: center;
+      max-width: 640px;
+      margin: 12px auto 24px;
     }
 
-    .nav-tab {
-      padding: 10px 14px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-muted);
-      border-bottom: 2px solid transparent;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .nav-tab:hover {
+    .home-hero-title {
+      font-size: 26px;
+      font-weight: 700;
       color: var(--text);
+      letter-spacing: -0.025em;
+      margin-top: 10px;
+      margin-bottom: 10px;
     }
 
-    .nav-tab.active, .nav-tab[aria-current="page"] {
+    .home-hero-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+      line-height: 1.65;
+    }
+
+    .home-play-btn {
+      min-height: 50px;
+      padding: 12px 28px;
+      font-size: 15px;
+      border-radius: var(--radius-md);
+    }
+
+    .home-bottom-links {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-strong);
+      box-shadow: 0 -4px 18px rgba(20, 43, 58, 0.07);
+    }
+
+    .bottom-nav-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+    }
+
+    .bottom-nav-tab {
+      min-height: 58px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-top: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .bottom-nav-tab:hover {
+      color: var(--text);
+      background: var(--surface-soft);
+    }
+
+    .bottom-nav-tab.active, .bottom-nav-tab[aria-current="page"] {
       color: var(--accent);
-      border-bottom-color: var(--accent);
+      border-top-color: var(--accent);
+      background: var(--surface-soft);
     }
 
     .tab-count {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
-      padding: 1px 7px;
+      padding: 1px 6px;
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--border-strong);
       color: var(--text);
     }
 
-    .nav-tab.active .tab-count {
+    .bottom-nav-tab.active .tab-count {
       background: var(--accent);
       border-color: var(--accent);
       color: var(--accent-text);
@@ -1033,6 +1092,7 @@
       border-top: 1px solid var(--border);
       background: var(--surface);
       padding: 16px 20px;
+      margin-bottom: 58px;
     }
 
     .footer-inner {
@@ -1178,7 +1238,7 @@
 
     .toast-container {
       position: fixed;
-      bottom: 20px;
+      bottom: 76px;
       left: 16px;
       right: 16px;
       z-index: 80;
@@ -1201,7 +1261,7 @@
     }
 
     .btn-primary, .btn-success, .btn-danger-solid { min-height: 44px; }
-    .btn-ghost, .btn-secondary, .btn-sm, .nav-tab { min-height: 42px; }
+    .btn-ghost, .btn-secondary, .btn-sm, .bottom-nav-tab { min-height: 42px; }
 
     @media (max-width: 640px) {
       .topbar-inner { padding: 12px 14px; align-items: flex-start; }
@@ -1212,11 +1272,12 @@
       .admin-actions button { flex: 1 1 100%; }
       .session-footer > div:last-child { width: 100%; }
       .session-footer #nextQuestionBtn { width: 100%; }
-      .main-container { padding: 20px 14px 40px; }
+      .main-container { padding: 20px 14px 104px; }
       .session-box { padding: 20px 16px; }
       .question-text { font-size: 16px; }
       .modal-body { padding: 16px 18px; }
-      .toast-container { bottom: 12px; }
+      .toast-container { bottom: 72px; }
+      .bottom-nav-tab { font-size: 11px; padding: 6px 4px; }
     }
   </style>
 </head>
@@ -1227,7 +1288,7 @@
   </div>
 
   <div class="app-shell">
-    <!-- Top Navigation Bar -->
+    <!-- Top Navigation Bar (No About / Privacy Policy links) -->
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
@@ -1236,10 +1297,6 @@
         </div>
 
         <div class="topbar-right">
-          <button id="darkModeToggleBtn" class="btn-ghost btn-sm" type="button" aria-label="Toggle dark mode" aria-pressed="false" title="Toggle dark mode">🌙 Dark Mode</button>
-          <button id="topAboutBtn" class="btn-ghost btn-sm" type="button" aria-label="Read about InsightPlay" title="Read about InsightPlay">About</button>
-          <button id="topPrivacyBtn" class="btn-ghost btn-sm" type="button" aria-label="Read the privacy policy" title="Read the privacy policy">Privacy Policy</button>
-
           <div id="topbarAuthArea" class="topbar-right hidden">
             <div id="streakBadge" class="credits-pill streak-pill" role="status" aria-label="Your daily streak">
               <span class="label">Streak</span>
@@ -1255,9 +1312,6 @@
               <div id="userAvatar" class="user-avatar" aria-hidden="true">U</div>
               <span id="userName" class="user-name">Player</span>
             </div>
-
-            <button id="deleteMyDataBtn" class="btn-danger-outline btn-sm" type="button" aria-label="Permanently delete all of your InsightPlay data" title="Permanently delete your quiz progress, credits and submissions">Delete My Data</button>
-            <button id="signOutBtn" class="btn-ghost btn-sm" type="button" aria-label="Sign out of InsightPlay" title="Sign out of your account">Sign out</button>
           </div>
         </div>
       </div>
@@ -1292,148 +1346,121 @@
       <section id="appView" class="hidden">
         <div id="filterStatusAnnouncement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
-        <!-- Navigation Tabs -->
-        <nav id="navTabs" class="nav-tabs" aria-label="Workspace sections">
-          <button id="tabNewBtn" class="nav-tab active" data-tab="new" type="button">
-            <span>New</span>
-            <span id="newCountBadge" class="tab-count">0</span>
-          </button>
-          <button id="tabUnsolvedBtn" class="nav-tab" data-tab="unsolved" type="button">
-            <span>Unsolved</span>
-            <span id="unsolvedCountBadge" class="tab-count">0</span>
-          </button>
-          <button id="tabBookmarkedBtn" class="nav-tab" data-tab="bookmarked" type="button">
-            <span>Bookmarked</span>
-            <span id="bookmarkedCountBadge" class="tab-count">0</span>
-          </button>
-          <button id="tabCreditedBtn" class="nav-tab" data-tab="credited" type="button">
-            <span>Credited</span>
-            <span id="creditedCountBadge" class="tab-count">0</span>
-          </button>
-          <button id="tabAdminBtn" class="nav-tab hidden" data-tab="admin" type="button">
-            <span>Review</span>
-            <span id="pendingCountBadge" class="tab-count">0</span>
-          </button>
-          <button id="tabUsersBtn" class="nav-tab hidden" data-tab="users" type="button">
-            <span>Users</span>
-            <span id="usersCountBadge" class="tab-count">0</span>
-          </button>
-        </nav>
+        <!-- TAB 1: HOME (Quiz Arena + Start Random Category Game + Bottom About/Privacy) -->
+        <div id="tabHomePanel">
+          <div id="homeLobbyView">
+            <div class="home-hero-card">
+              <span class="login-badge">InsightPlay Quiz Arena</span>
+              <h1 class="home-hero-title">Quiz Arena</h1>
+              <p class="home-hero-desc">
+                Jump straight into a 10-question session picked from a random available category. Switch between English and Urdu anytime during play.
+              </p>
 
-        <!-- TAB 1: NEW QUIZZES & SESSION -->
-        <div id="tabNewPanel">
-          <div id="quizLobbyView">
-            <div class="section-header">
-              <div>
-                <h2 class="section-title">Available Quizzes</h2>
-                <p class="section-desc">Each session delivers up to 10 questions. Choose Timed (30s per question) or Practice mode below.</p>
+              <div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+                <label for="homeModeSelect" class="list-row-meta" style="font-weight:700;color:var(--text);">Mode:</label>
+                <select id="homeModeSelect" aria-label="Choose Timed or Practice mode for Home quiz">
+                  <option value="timed">Timed Mode (30s/q)</option>
+                  <option value="practice">Practice Mode (No timer)</option>
+                </select>
               </div>
-              <div id="playerStatsSummary" class="badge badge-info">Sessions: 0 • Best Accuracy: 0%</div>
-            </div>
 
-            <div class="mode-bar" aria-label="Session mode selector">
-              <label for="sessionModeSelect" class="list-row-meta" style="font-weight:700;color:var(--text);">Session Mode:</label>
-              <select id="sessionModeSelect" aria-label="Choose Timed or Practice mode">
-                <option value="timed">Timed Mode (30s per question)</option>
-                <option value="practice">Practice Mode (No timer)</option>
-              </select>
-              <span class="list-row-meta">Bookmark any question during a session to practice it later from the Bookmarked tab.</span>
-            </div>
+              <button id="homeStartGameBtn" class="btn-primary home-play-btn" type="button" aria-label="Start a 10-question quiz from a random category">
+                Play Quiz
+              </button>
 
-            <div class="mode-bar" style="gap: 12px;">
-              <label for="categorySearchInput" class="list-row-meta" style="font-weight:700;color:var(--text);">Search Category:</label>
-              <input
-                id="categorySearchInput"
-                type="search"
-                value=""
-                placeholder="Type category name (e.g., Science, GK)..."
-                aria-label="Search quiz categories by name"
-                style="flex: 1; min-width: 200px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13px;"
-              />
-              <button id="clearCategorySearchBtn" class="btn-ghost btn-sm" type="button">Clear</button>
-            </div>
+              <div style="margin-top:14px;">
+                <span id="playerStatsSummary" class="badge badge-info">Sessions: 0 • Best Accuracy: 0%</span>
+              </div>
 
-            <div class="mode-bar" style="gap: 10px; flex-wrap: wrap;">
-              <span class="list-row-meta" style="font-weight:700;color:var(--text);">Status Filter:</span>
-              <div id="categoryStatusFilterGroup" style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="btn-ghost btn-sm" data-status-filter="all">All</button>
-                <button type="button" class="btn-ghost btn-sm" data-status-filter="fresh">Fresh</button>
-                <button type="button" class="btn-ghost btn-sm" data-status-filter="in_progress">In Progress</button>
-                <button type="button" class="btn-ghost btn-sm" data-status-filter="completed">Completed</button>
+              <div class="home-bottom-links">
+                <button id="homeAboutBtn" class="footer-link" type="button">About</button>
+                <button id="homePrivacyBtn" class="footer-link" type="button">Privacy Policy</button>
               </div>
             </div>
-
-            <div id="categoryCollapseBar" class="category-collapse-bar">
-              <span id="categoryVisibleCount" class="list-row-meta">Categories shown: 0</span>
-              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <button id="expandAllCategoriesBtn" class="btn-ghost btn-sm" type="button">Expand All</button>
-                <button id="collapseAllCategoriesBtn" class="btn-ghost btn-sm" type="button">Collapse All</button>
-              </div>
-            </div>
-
-            <div id="quizCardsGrid" class="quiz-grid"></div>
           </div>
 
           <div id="quizSessionView" class="hidden"></div>
         </div>
 
-        <!-- TAB 2: UNSOLVED QUESTIONS -->
-        <div id="tabUnsolvedPanel" class="hidden">
+        <!-- TAB 2: EXPLORE (Search + Categories + Practice Mode) -->
+        <div id="tabExplorePanel" class="hidden">
           <div class="section-header">
             <div>
-              <h2 class="section-title">Unsolved Questions</h2>
-              <p class="section-desc">Questions marked unresolved after review. Retry them in a focused session.</p>
+              <h2 class="section-title">Explore Categories</h2>
+              <p class="section-desc">Search categories, switch between Timed and Practice mode, and play up to 10 questions per session.</p>
             </div>
-            <button id="startUnsolvedSessionBtn" class="btn-primary" type="button" aria-label="Start a practice session with your unresolved questions" title="Retry questions in your Unsolved list">
-              Start Unsolved Session
-            </button>
           </div>
 
-          <div class="mode-bar" style="gap: 10px;">
-            <label for="unsolvedSearchInput" class="list-row-meta" style="font-weight:700;color:var(--text);">Search Unsolved:</label>
+          <div class="mode-bar" aria-label="Session mode selector">
+            <label for="sessionModeSelect" class="list-row-meta" style="font-weight:700;color:var(--text);">Session Mode:</label>
+            <select id="sessionModeSelect" aria-label="Choose Timed or Practice mode">
+              <option value="timed">Timed Mode (30s per question)</option>
+              <option value="practice">Practice Mode (No timer)</option>
+            </select>
+            <span class="list-row-meta">Practice Mode lets you play any category with no timer.</span>
+          </div>
+
+          <div class="mode-bar" style="gap: 12px;">
+            <label for="categorySearchInput" class="list-row-meta" style="font-weight:700;color:var(--text);">Search Category:</label>
             <input
-              id="unsolvedSearchInput"
+              id="categorySearchInput"
               type="search"
-              placeholder="Filter unresolved questions..."
-              style="flex: 1; min-width: 180px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13px;"
+              value=""
+              placeholder="Type category name (e.g., Science, GK)..."
+              aria-label="Search quiz categories by name"
+              style="flex: 1; min-width: 200px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13px;"
             />
-            <button id="clearUnsolvedSearchBtn" class="btn-ghost btn-sm" type="button">Reset</button>
+            <button id="clearCategorySearchBtn" class="btn-ghost btn-sm" type="button">Clear</button>
           </div>
 
-          <div id="unsolvedList" class="list-stack"></div>
+          <div class="mode-bar" style="gap: 10px; flex-wrap: wrap;">
+            <span class="list-row-meta" style="font-weight:700;color:var(--text);">Status Filter:</span>
+            <div id="categoryStatusFilterGroup" style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-ghost btn-sm" data-status-filter="all">All</button>
+              <button type="button" class="btn-ghost btn-sm" data-status-filter="fresh">Fresh</button>
+              <button type="button" class="btn-ghost btn-sm" data-status-filter="in_progress">In Progress</button>
+              <button type="button" class="btn-ghost btn-sm" data-status-filter="completed">Completed</button>
+            </div>
+          </div>
+
+          <div id="categoryCollapseBar" class="category-collapse-bar">
+            <span id="categoryVisibleCount" class="list-row-meta">Categories shown: 0</span>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button id="expandAllCategoriesBtn" class="btn-ghost btn-sm" type="button">Expand All</button>
+              <button id="collapseAllCategoriesBtn" class="btn-ghost btn-sm" type="button">Collapse All</button>
+            </div>
+          </div>
+
+          <div id="quizCardsGrid" class="quiz-grid"></div>
         </div>
 
-        <!-- TAB 3: BOOKMARKED QUESTIONS -->
-        <div id="tabBookmarkedPanel" class="hidden">
+        <!-- TAB 3: CREDITS (Credits + Credited + Unsolved + Pending + Bookmarked) -->
+        <div id="tabCreditsPanel" class="hidden">
           <div class="section-header">
             <div>
-              <h2 class="section-title">Bookmarked Questions</h2>
-              <p class="section-desc">Saved questions you want to revisit and practice anytime.</p>
+              <h2 class="section-title">Credits &amp; Progress</h2>
+              <p class="section-desc">Track your credits, credited answers, pending review, unsolved retries, and bookmarked questions.</p>
             </div>
-            <button id="startBookmarkedSessionBtn" class="btn-primary" type="button" aria-label="Start a practice session with your bookmarked questions" title="Practice your saved bookmarked questions">
-              Start Bookmarked Session
-            </button>
+            <div id="creditsTabBalanceBadge" class="badge badge-success">Total Credits: 0</div>
           </div>
 
-          <div class="mode-bar" style="gap: 10px;">
-            <label for="bookmarkedSearchInput" class="list-row-meta" style="font-weight:700;color:var(--text);">Search Bookmarked:</label>
-            <input
-              id="bookmarkedSearchInput"
-              type="search"
-              placeholder="Filter bookmarked questions..."
-              style="flex: 1; min-width: 180px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13px;"
-            />
-            <button id="clearBookmarkedSearchBtn" class="btn-ghost btn-sm" type="button">Reset</button>
+          <div class="mode-bar" style="justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div class="list-row-meta">
+              Practice saved bookmarks or retry unsolved questions in a session.
+            </div>
+            <div class="admin-actions">
+              <button id="startUnsolvedSessionBtn" class="btn-secondary btn-sm" type="button" aria-label="Start a practice session with your unresolved questions" title="Retry questions in your Unsolved list">
+                Start Unsolved Session
+              </button>
+              <button id="startBookmarkedSessionBtn" class="btn-primary btn-sm" type="button" aria-label="Start a practice session with your bookmarked questions" title="Practice your saved bookmarked questions">
+                Start Bookmarked Session
+              </button>
+            </div>
           </div>
 
-          <div id="bookmarkedList" class="list-stack"></div>
-        </div>
-
-        <!-- TAB 4: CREDITED QUESTIONS -->
-        <div id="tabCreditedPanel" class="hidden">
-          <div class="section-header">
+          <div class="section-header" style="margin-top: 12px;">
             <div>
-              <h2 class="section-title">Credited Questions</h2>
+              <h3 class="section-title">Credited Questions</h3>
               <p class="section-desc">Questions that earned credits after review.</p>
             </div>
           </div>
@@ -1446,9 +1473,79 @@
             </div>
           </div>
           <div id="pendingReviewUserList" class="list-stack"></div>
+
+          <div class="section-header" style="margin-top: 28px;">
+            <div>
+              <h3 class="section-title">Unsolved Questions</h3>
+              <p class="section-desc">Questions marked unresolved after review. Retry them anytime.</p>
+            </div>
+          </div>
+          <div class="mode-bar" style="gap: 10px;">
+            <label for="unsolvedSearchInput" class="list-row-meta" style="font-weight:700;color:var(--text);">Search Unsolved:</label>
+            <input
+              id="unsolvedSearchInput"
+              type="search"
+              placeholder="Filter unresolved questions..."
+              style="flex: 1; min-width: 180px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13px;"
+            />
+            <button id="clearUnsolvedSearchBtn" class="btn-ghost btn-sm" type="button">Reset</button>
+          </div>
+          <div id="unsolvedList" class="list-stack"></div>
+
+          <div class="section-header" style="margin-top: 28px;">
+            <div>
+              <h3 class="section-title">Bookmarked Questions</h3>
+              <p class="section-desc">Saved questions you want to revisit and practice anytime.</p>
+            </div>
+          </div>
+          <div class="mode-bar" style="gap: 10px;">
+            <label for="bookmarkedSearchInput" class="list-row-meta" style="font-weight:700;color:var(--text);">Search Bookmarked:</label>
+            <input
+              id="bookmarkedSearchInput"
+              type="search"
+              placeholder="Filter bookmarked questions..."
+              style="flex: 1; min-width: 180px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13px;"
+            />
+            <button id="clearBookmarkedSearchBtn" class="btn-ghost btn-sm" type="button">Reset</button>
+          </div>
+          <div id="bookmarkedList" class="list-stack"></div>
         </div>
 
-        <!-- TAB 5: ADMIN REVIEW PANEL -->
+        <!-- TAB 4: ABOUT (Top Dark Mode + Account Info + Privacy Policy + Delete My Data + Sign Out) -->
+        <div id="tabAboutPanel" class="hidden">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Account &amp; About</h2>
+              <p class="section-desc">Manage display theme, account details, privacy policy, data deletion, and sign out.</p>
+            </div>
+            <button id="aboutDarkModeToggleBtn" class="btn-ghost btn-sm" type="button" aria-label="Toggle dark mode" aria-pressed="false" title="Toggle dark mode">🌙 Dark Mode</button>
+          </div>
+
+          <div class="list-row" style="margin-bottom:16px;">
+            <div>
+              <div class="list-row-title" id="aboutAccountName">Player</div>
+              <div class="list-row-meta" id="aboutAccountEmail">Email: —</div>
+              <div class="list-row-meta" id="aboutAccountUid">UID: —</div>
+            </div>
+            <div class="admin-actions">
+              <button id="aboutPrivacyBtn" class="btn-secondary btn-sm" type="button">Privacy Policy</button>
+              <button id="aboutFullInfoBtn" class="btn-ghost btn-sm" type="button">About InsightPlay</button>
+            </div>
+          </div>
+
+          <div class="list-row">
+            <div>
+              <div class="list-row-title">Account Controls</div>
+              <div class="list-row-meta">Permanently erase your InsightPlay data or sign out of your session.</div>
+            </div>
+            <div class="admin-actions">
+              <button id="deleteMyDataBtn" class="btn-danger-outline btn-sm" type="button" aria-label="Permanently delete all of your InsightPlay data" title="Permanently delete your quiz progress, credits and submissions">Delete My Data</button>
+              <button id="signOutBtn" class="btn-ghost btn-sm" type="button" aria-label="Sign out of InsightPlay" title="Sign out of your account">Sign out</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- OWNER TAB 5: ADMIN REVIEW PANEL -->
         <div id="tabAdminPanel" class="hidden">
           <div class="section-header">
             <div>
@@ -1503,7 +1600,7 @@
           <div id="adminSubmissionsList" class="list-stack"></div>
         </div>
 
-        <!-- TAB 6: ADMIN USERS MONITOR -->
+        <!-- OWNER TAB 6: ADMIN USERS MONITOR -->
         <div id="tabUsersPanel" class="hidden">
           <div class="section-header">
             <div>
@@ -1542,6 +1639,34 @@
         </div>
       </div>
     </footer>
+
+    <!-- Bottom Navigation Bar (4 Tabs for Players, 2 Tabs for Owner) -->
+    <nav id="bottomNav" class="bottom-nav hidden" aria-label="Bottom navigation">
+      <div class="bottom-nav-inner">
+        <button id="tabHomeBtn" class="bottom-nav-tab active" data-tab="home" type="button">
+          <span>Home</span>
+        </button>
+        <button id="tabExploreBtn" class="bottom-nav-tab" data-tab="explore" type="button">
+          <span>Explore</span>
+          <span id="newCountBadge" class="tab-count">0</span>
+        </button>
+        <button id="tabCreditsBtn" class="bottom-nav-tab" data-tab="credits" type="button">
+          <span>Credits</span>
+          <span id="creditedCountBadge" class="tab-count">0</span>
+        </button>
+        <button id="tabAboutBtn" class="bottom-nav-tab" data-tab="about" type="button">
+          <span>About</span>
+        </button>
+        <button id="tabAdminBtn" class="bottom-nav-tab hidden" data-tab="admin" type="button">
+          <span>Review</span>
+          <span id="pendingCountBadge" class="tab-count">0</span>
+        </button>
+        <button id="tabUsersBtn" class="bottom-nav-tab hidden" data-tab="users" type="button">
+          <span>Users</span>
+          <span id="usersCountBadge" class="tab-count">0</span>
+        </button>
+      </div>
+    </nav>
   </div>
 
   <!-- Bilingual Info Modal (About & Privacy Policy) -->
@@ -1632,7 +1757,7 @@
     const state = {
       user: null,
       isOwner: false,
-      activeTab: "new",
+      activeTab: "home",
       sessionMode: "timed",
       categorySearchText: "",
       categoryStatusFilter: "all",
@@ -1679,7 +1804,7 @@
     };
 
     const el = {
-      darkModeToggleBtn: document.getElementById("darkModeToggleBtn"),
+      aboutDarkModeToggleBtn: document.getElementById("aboutDarkModeToggleBtn"),
       offlineBanner: document.getElementById("offlineBanner"),
       topbarAuthArea: document.getElementById("topbarAuthArea"),
       streakBadge: document.getElementById("streakBadge"),
@@ -1693,28 +1818,30 @@
       loginView: document.getElementById("loginView"),
       googleSignInBtn: document.getElementById("googleSignInBtn"),
       appView: document.getElementById("appView"),
-      navTabs: document.getElementById("navTabs"),
-      tabNewBtn: document.getElementById("tabNewBtn"),
-      tabUnsolvedBtn: document.getElementById("tabUnsolvedBtn"),
-      tabBookmarkedBtn: document.getElementById("tabBookmarkedBtn"),
-      tabCreditedBtn: document.getElementById("tabCreditedBtn"),
+      bottomNav: document.getElementById("bottomNav"),
+      tabHomeBtn: document.getElementById("tabHomeBtn"),
+      tabExploreBtn: document.getElementById("tabExploreBtn"),
+      tabCreditsBtn: document.getElementById("tabCreditsBtn"),
+      tabAboutBtn: document.getElementById("tabAboutBtn"),
       tabAdminBtn: document.getElementById("tabAdminBtn"),
       tabUsersBtn: document.getElementById("tabUsersBtn"),
       newCountBadge: document.getElementById("newCountBadge"),
-      unsolvedCountBadge: document.getElementById("unsolvedCountBadge"),
-      bookmarkedCountBadge: document.getElementById("bookmarkedCountBadge"),
       creditedCountBadge: document.getElementById("creditedCountBadge"),
       pendingCountBadge: document.getElementById("pendingCountBadge"),
       usersCountBadge: document.getElementById("usersCountBadge"),
-      tabNewPanel: document.getElementById("tabNewPanel"),
-      tabUnsolvedPanel: document.getElementById("tabUnsolvedPanel"),
-      tabBookmarkedPanel: document.getElementById("tabBookmarkedPanel"),
-      tabCreditedPanel: document.getElementById("tabCreditedPanel"),
+      tabHomePanel: document.getElementById("tabHomePanel"),
+      tabExplorePanel: document.getElementById("tabExplorePanel"),
+      tabCreditsPanel: document.getElementById("tabCreditsPanel"),
+      tabAboutPanel: document.getElementById("tabAboutPanel"),
       tabAdminPanel: document.getElementById("tabAdminPanel"),
       tabUsersPanel: document.getElementById("tabUsersPanel"),
+      homeLobbyView: document.getElementById("homeLobbyView"),
+      homeModeSelect: document.getElementById("homeModeSelect"),
+      homeStartGameBtn: document.getElementById("homeStartGameBtn"),
+      homeAboutBtn: document.getElementById("homeAboutBtn"),
+      homePrivacyBtn: document.getElementById("homePrivacyBtn"),
       sessionModeSelect: document.getElementById("sessionModeSelect"),
       playerStatsSummary: document.getElementById("playerStatsSummary"),
-      quizLobbyView: document.getElementById("quizLobbyView"),
       categorySearchInput: document.getElementById("categorySearchInput"),
       clearCategorySearchBtn: document.getElementById("clearCategorySearchBtn"),
       categoryStatusFilterGroup: document.getElementById("categoryStatusFilterGroup"),
@@ -1724,6 +1851,7 @@
       collapseAllCategoriesBtn: document.getElementById("collapseAllCategoriesBtn"),
       quizCardsGrid: document.getElementById("quizCardsGrid"),
       quizSessionView: document.getElementById("quizSessionView"),
+      creditsTabBalanceBadge: document.getElementById("creditsTabBalanceBadge"),
       unsolvedList: document.getElementById("unsolvedList"),
       unsolvedSearchInput: document.getElementById("unsolvedSearchInput"),
       startUnsolvedSessionBtn: document.getElementById("startUnsolvedSessionBtn"),
@@ -1732,6 +1860,11 @@
       startBookmarkedSessionBtn: document.getElementById("startBookmarkedSessionBtn"),
       creditedList: document.getElementById("creditedList"),
       pendingReviewUserList: document.getElementById("pendingReviewUserList"),
+      aboutAccountName: document.getElementById("aboutAccountName"),
+      aboutAccountEmail: document.getElementById("aboutAccountEmail"),
+      aboutAccountUid: document.getElementById("aboutAccountUid"),
+      aboutPrivacyBtn: document.getElementById("aboutPrivacyBtn"),
+      aboutFullInfoBtn: document.getElementById("aboutFullInfoBtn"),
       adminSummaryText: document.getElementById("adminSummaryText"),
       smartAutoReviewBtn: document.getElementById("smartAutoReviewBtn"),
       creditAllBtn: document.getElementById("creditAllBtn"),
@@ -1775,17 +1908,16 @@
           toggleLangLabel: "اردو میں پڑھیں",
           html: `
             <h3>Our Mission &amp; Educational Purpose</h3>
-            <p><strong>InsightPlay</strong> is an interactive, structured quiz and knowledge-building platform created to help learners test their understanding across diverse subjects—including Science, General Knowledge, Islamic Studies, History, Geography, Computer Basics, Mathematics, Literature, and Current Affairs.</p>
+            <p><strong>InsightPlay</strong> is an interactive quiz and knowledge-building platform covering Science, General Knowledge, Islamic Studies, History, Geography, Computer Basics, Mathematics, Literature, and Current Affairs.</p>
 
-            <h3>How Quiz Sessions Work</h3>
+            <h3>4-Tab Navigation &amp; Quiz Experience</h3>
             <ul>
-              <li><strong>Focused 10-Question Sessions:</strong> Every category session delivers up to 10 curated questions so learners can practice in concise, distraction-free rounds.</li>
-              <li><strong>Timed &amp; Practice Modes:</strong> Choose <em>Timed Mode</em> (30 seconds per question) or <em>Practice Mode</em> (no countdown). Selecting an option submits your response for review, followed by a <em>Next Question</em> control.</li>
-              <li><strong>Bookmarks, Streaks &amp; Verified Credits:</strong> Save difficult questions to <em>Bookmarked</em> for focused practice, build daily learning streaks, earn verified credits (+10 per question) after review on approved answers, and retry items in <em>Unsolved</em>.</li>
+              <li><strong>Home:</strong> Quick entry to start a 10-question session from a random available category, with About and Privacy Policy links below.</li>
+              <li><strong>Explore:</strong> Search categories, filter by progress, choose <em>Timed Mode</em> (30s per question) or <em>Practice Mode</em> (no timer), and launch category sessions.</li>
+              <li><strong>Credits:</strong> View your earned credits, <em>Credited</em> questions, <em>Under Review</em> items, <em>Unsolved</em> retries, and <em>Bookmarked</em> practice sessions.</li>
+              <li><strong>About:</strong> Toggle <em>Dark Mode</em> at the top, inspect your account details, read the <em>Privacy Policy</em>, permanently delete your data, or sign out.</li>
+              <li><strong>Bilingual Questions (EN / UR):</strong> Toggle question and option language between English and Urdu during sessions whenever Urdu fields are available, falling back smoothly to English otherwise.</li>
             </ul>
-
-            <h3>Accessibility &amp; Clean User Experience</h3>
-            <p>InsightPlay uses a calm, high-contrast interface, clear button names, semantic landmarks, keyboard-visible focus, and screen-reader (TalkBack) friendly status announcements across mobile and desktop browsers.</p>
 
             <h3>Contact &amp; Support</h3>
             <p>Have feedback, question suggestions, or need support? Contact our team at <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>
@@ -1797,17 +1929,16 @@
           toggleLangLabel: "Read in English",
           html: `
             <h3>ہمارا مقصد اور تعلیمی افادیت</h3>
-            <p><strong>InsightPlay</strong> ایک منظم اور معلوماتی کوئز پلیٹ فارم ہے جس کا مقصد طلبہ اور سیکھنے والوں کو سائنس، جنرل نالج، اسلامیات، تاریخ، جغرافیہ، کمپیوٹر، ریاضی، ادب اور حالاتِ حاضرہ سمیت مختلف موضوعات میں اپنی معلومات جانچنے اور نکھارنے کا موقع فراہم کرنا ہے۔</p>
+            <p><strong>InsightPlay</strong> ایک تعلیمی اور معلوماتی کوئز پلیٹ فارم ہے جس میں سائنس، جنرل نالج، اسلامیات، تاریخ، جغرافیہ، کمپیوٹر، ریاضی، ادب اور حالاتِ حاضرہ سے متعلق سوالات شامل ہیں۔</p>
 
-            <h3>کوئز سیشن کیسے کام کرتا ہے؟</h3>
+            <h3>4 ٹیبز کا ڈھانچہ اور کوئز کی سہولیات</h3>
             <ul>
-              <li><strong>10 سوالات کا مختصر سیشن:</strong> ہر کیٹیگری میں زیادہ سے زیادہ 10 منتخب سوالات دیے جاتے ہیں تاکہ آپ پوری توجہ کے ساتھ مشق کر سکیں۔</li>
-              <li><strong>ٹائمر اور پریکٹس موڈ:</strong> آپ <em>Timed Mode</em> (ہر سوال کے لیے 30 سیکنڈ) یا <em>Practice Mode</em> (بغیر ٹائمر) چن سکتے ہیں۔ آپشن منتخب کرنے کے بعد جواب ریویو کے لیے جمع ہوتا ہے اور <em>Next Question</em> بٹن ظاہر ہوتا ہے۔</li>
-              <li><strong>بک مارکس، ڈیلی اسٹرییک اور کریڈٹس:</strong> مشکل سوالات کو <em>Bookmarked</em> میں محفوظ کر کے بعد میں مشق کریں، روزانہ کے اسٹرییک برقرار رکھیں، ریویو کے بعد درست جواب پر (+10) کریڈٹس پائیں، اور <em>Unsolved</em> سوالات دوبارہ حل کریں۔</li>
+              <li><strong>Home:</strong> کسی بھی رینڈم کیٹیگری سے 10 سوالات کا گیم شروع کرنے کا بٹن، اور نیچے About و Privacy Policy لنکس۔</li>
+              <li><strong>Explore:</strong> کیٹیگریز سرچ کریں، اسٹیٹس فلٹر دیکھیں، <em>Timed Mode</em> (ہر سوال 30 سیکنڈ) یا <em>Practice Mode</em> (بغیر ٹائمر) چنیں، اور کیٹیگری کوئز شروع کریں۔</li>
+              <li><strong>Credits:</strong> اپنے کریڈٹس، <em>Credited</em> سوالات، <em>Under Review</em> جوابات، <em>Unsolved</em> ری ٹرائی، اور <em>Bookmarked</em> پریکٹس سیشنز کا ریکارڈ۔</li>
+              <li><strong>About:</strong> اوپر <em>Dark Mode</em> بٹن، اکاؤنٹ کی تفصیلات، <em>Privacy Policy</em>، مستقل ڈیٹا حذف کرنے کا آپشن (<em>Delete My Data</em>) اور <em>Sign Out</em>۔</li>
+              <li><strong>اردو اور انگریزی سوال سوئچ (EN / UR):</strong> سیشن کے دوران سوالات اور آپشنز کو اردو یا انگریزی میں تبدیل کریں؛ اردو متن موجود نہ ہو تو خود بخود انگریزی دکھائی جاتی ہے۔</li>
             </ul>
-
-            <h3>آسان رسائی اور صاف انٹرفیس</h3>
-            <p>InsightPlay میں واضح بٹن نام، مناسب رنگوں کا تضاد، کی بورڈ فوکس، اور اسکرین ریڈر / ٹاک بیک (TalkBack) کے لیے اسٹیٹس اعلانات شامل ہیں تاکہ موبائل اور کمپیوٹر دونوں پر استعمال آسان ہو۔</p>
 
             <h3>رابطہ اور معاونت</h3>
             <p>کسی بھی مشورے، سوال یا رہنمائی کے لیے ہم سے <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> پر رابطہ کریں۔</p>
@@ -1836,7 +1967,7 @@
             <p>InsightPlay uses Google Firebase for authentication and database hosting. In the future, this app or website may display advertisements served by Google AdSense or AdMob in accordance with Google's policies.</p>
 
             <h3>4. User Control &amp; "Delete My Data"</h3>
-            <p>You remain in full control of your data. With confirmation, <strong>Delete My Data</strong> removes your quiz progress, bookmarks, streak stats, credits, profile/presence record, and all of your quiz submissions, then signs you out.</p>
+            <p>You remain in full control of your data inside the <strong>About</strong> tab. With confirmation, <strong>Delete My Data</strong> removes your quiz progress, bookmarks, streak stats, credits, profile/presence record, and all of your quiz submissions, then signs you out.</p>
 
             <h3>5. 90-Day (3-Month) Inactivity Retention Policy</h3>
             <p>To keep user records clean and minimize data storage, accounts that remain inactive (no login or quiz session activity) for <strong>90 days (3 months)</strong> or longer are flagged as inactive and their stored quiz data may be permanently deleted by the administrator.</p>
@@ -1866,7 +1997,7 @@
             <p>InsightPlay لاگ ان اور ڈیٹا بیس کے لیے Google Firebase استعمال کرتا ہے۔ مستقبل میں اس ایپ یا ویب سائٹ پر گوگل کی پالیسیوں کے مطابق اشتہارات دکھائے جا سکتے ہیں۔</p>
 
             <h3>4. یوزر کا اختیار اور Delete My Data</h3>
-            <p>آپ کو اپنے ڈیٹا پر مکمل اختیار حاصل ہے۔ تصدیق کے بعد <strong>Delete My Data</strong> آپ کی کوئز پیش رفت، بک مارکس، اسٹرییک ریکارڈ، کریڈٹس، پروفائل/حاضری ریکارڈ اور تمام جمع کرائے گئے جوابات حذف کرتا ہے، پھر آپ کو سائن آؤٹ کر دیتا ہے۔</p>
+            <p>آپ کو اپنے ڈیٹا پر مکمل اختیار حاصل ہے۔ <strong>About</strong> ٹیب میں تصدیق کے بعد <strong>Delete My Data</strong> آپ کی کوئز پیش رفت، بک مارکس، اسٹرییک ریکارڈ، کریڈٹس، پروفائل/حاضری ریکارڈ اور تمام جمع کرائے گئے جوابات حذف کرتا ہے، پھر آپ کو سائن آؤٹ کر دیتا ہے۔</p>
 
             <h3>5. تین ماہ (90 دن) کی غیر فعال (Inactive) ڈیٹا پالیسی</h3>
             <p>ڈیٹا بیس کو صاف اور محفوظ رکھنے کے لیے اگر کوئی صارف مسلسل <strong>3 ماہ (90 دن)</strong> تک لاگ ان یا کوئز میں سرگرم نہ رہے تو اس کا اکاؤنٹ غیر فعال شمار کیا جائے گا اور ایڈمن کی جانب سے اس کا پرانا کوئز ڈیٹا حذف کیا جا سکتا ہے۔</p>
@@ -1881,11 +2012,11 @@
     let lastDialogTrigger = null;
 
     function syncDarkModeButton() {
-      if (!el.darkModeToggleBtn) return;
+      if (!el.aboutDarkModeToggleBtn) return;
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-      el.darkModeToggleBtn.textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
-      el.darkModeToggleBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
-      el.darkModeToggleBtn.title = isDark ? "Switch to light mode" : "Switch to dark mode";
+      el.aboutDarkModeToggleBtn.textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
+      el.aboutDarkModeToggleBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+      el.aboutDarkModeToggleBtn.title = isDark ? "Switch to light mode" : "Switch to dark mode";
     }
 
     function setDarkMode(isDark) {
@@ -1900,6 +2031,12 @@
         // localStorage not available
       }
       syncDarkModeButton();
+    }
+
+    function syncSessionModeSelectors() {
+      const val = state.sessionMode === "practice" ? "practice" : "timed";
+      if (el.sessionModeSelect) el.sessionModeSelect.value = val;
+      if (el.homeModeSelect) el.homeModeSelect.value = val;
     }
 
     function syncOfflineBanner() {
@@ -2072,7 +2209,7 @@
       try {
         localStorage.setItem("insightplay_q_lang", state.questionLang);
       } catch (err) {
-        // localStorage not available; the choice just won't persist across reloads.
+        // localStorage not available
       }
       if (!state.isOwner && state.session && !state.session.finished) {
         renderSessionQuestion();
@@ -2324,6 +2461,20 @@
       });
     }
 
+    function startRandomCategoryGame() {
+      const categoriesWithQuestions = getQuizCategories().filter((c) => c.questions.length > 0);
+      if (categoriesWithQuestions.length === 0) {
+        showToast("No new questions available right now.");
+        return;
+      }
+      const randomCat = categoriesWithQuestions[Math.floor(Math.random() * categoriesWithQuestions.length)];
+      startSession({
+        mode: "new",
+        title: randomCat.title,
+        questions: shuffleArray(randomCat.questions).slice(0, QUESTIONS_PER_SESSION)
+      });
+    }
+
     function getUnsolvedQuestionIds() {
       const uq = state.userData.unresolvedQuestions || {};
       return Object.keys(uq).filter((qid) => Boolean(uq[qid]) && isQuestionActive(getQuestionById(qid)));
@@ -2385,20 +2536,51 @@
 
     function syncOwnerInterface() {
       const isOwner = state.isOwner;
+      el.bottomNav.classList.remove("hidden");
       el.streakBadge.classList.toggle("hidden", isOwner);
       el.creditsBadge.classList.toggle("hidden", isOwner);
-      el.deleteMyDataBtn.classList.toggle("hidden", isOwner);
-      el.tabNewBtn.classList.toggle("hidden", isOwner);
-      el.tabUnsolvedBtn.classList.toggle("hidden", isOwner);
-      el.tabBookmarkedBtn.classList.toggle("hidden", isOwner);
-      el.tabCreditedBtn.classList.toggle("hidden", isOwner);
+
+      el.tabHomeBtn.classList.toggle("hidden", isOwner);
+      el.tabExploreBtn.classList.toggle("hidden", isOwner);
+      el.tabCreditsBtn.classList.toggle("hidden", isOwner);
+      el.tabAboutBtn.classList.toggle("hidden", isOwner);
       el.tabAdminBtn.classList.toggle("hidden", !isOwner);
       el.tabUsersBtn.classList.toggle("hidden", !isOwner);
 
       if (isOwner && state.activeTab !== "admin" && state.activeTab !== "users") {
         state.activeTab = "admin";
       } else if (!isOwner && (state.activeTab === "admin" || state.activeTab === "users")) {
-        state.activeTab = "new";
+        state.activeTab = "home";
+      }
+    }
+
+    function renderActiveTabView() {
+      const tabName = state.activeTab;
+      const hasActiveSession = Boolean(!state.isOwner && state.session);
+
+      el.tabHomePanel.classList.toggle("hidden", tabName !== "home" && !hasActiveSession);
+      el.tabExplorePanel.classList.toggle("hidden", hasActiveSession || tabName !== "explore");
+      el.tabCreditsPanel.classList.toggle("hidden", hasActiveSession || tabName !== "credits");
+      el.tabAboutPanel.classList.toggle("hidden", hasActiveSession || tabName !== "about");
+      el.tabAdminPanel.classList.toggle("hidden", tabName !== "admin");
+      el.tabUsersPanel.classList.toggle("hidden", tabName !== "users");
+
+      if (!state.isOwner) {
+        if (hasActiveSession) {
+          el.homeLobbyView.classList.add("hidden");
+          el.quizSessionView.classList.remove("hidden");
+          if (state.session.finished) renderSessionEnd();
+          else renderSessionQuestion();
+        } else {
+          el.quizSessionView.classList.add("hidden");
+          el.homeLobbyView.classList.remove("hidden");
+          if (tabName === "explore") renderExploreTab();
+          else if (tabName === "credits") renderCreditsTab();
+          else if (tabName === "about") renderAboutTab();
+        }
+      } else {
+        if (tabName === "admin") renderAdminTab();
+        else if (tabName === "users") renderUsersTab();
       }
     }
 
@@ -2406,44 +2588,31 @@
       if (state.isOwner && tabName !== "admin" && tabName !== "users") {
         tabName = "admin";
       } else if (!state.isOwner && (tabName === "admin" || tabName === "users")) {
-        tabName = "new";
+        tabName = "home";
       }
 
       state.activeTab = tabName;
 
       const tabs = [
-        [el.tabNewBtn, "new"],
-        [el.tabUnsolvedBtn, "unsolved"],
-        [el.tabBookmarkedBtn, "bookmarked"],
-        [el.tabCreditedBtn, "credited"],
+        [el.tabHomeBtn, "home"],
+        [el.tabExploreBtn, "explore"],
+        [el.tabCreditsBtn, "credits"],
+        [el.tabAboutBtn, "about"],
         [el.tabAdminBtn, "admin"],
         [el.tabUsersBtn, "users"]
       ];
       tabs.forEach(([btn, name]) => {
+        if (!btn) return;
         btn.classList.toggle("active", name === tabName);
         if (name === tabName) btn.setAttribute("aria-current", "page");
         else btn.removeAttribute("aria-current");
       });
 
-      el.tabNewPanel.classList.toggle("hidden", tabName !== "new");
-      el.tabUnsolvedPanel.classList.toggle("hidden", tabName !== "unsolved");
-      el.tabBookmarkedPanel.classList.toggle("hidden", tabName !== "bookmarked");
-      el.tabCreditedPanel.classList.toggle("hidden", tabName !== "credited");
-      el.tabAdminPanel.classList.toggle("hidden", tabName !== "admin");
-      el.tabUsersPanel.classList.toggle("hidden", tabName !== "users");
-
-      if (tabName === "new" && !state.isOwner) renderNewTab();
-      else if (tabName === "unsolved" && !state.isOwner) renderUnsolvedTab();
-      else if (tabName === "bookmarked" && !state.isOwner) renderBookmarkedTab();
-      else if (tabName === "credited" && !state.isOwner) renderCreditedTab();
-      else if (tabName === "admin" && state.isOwner) renderAdminTab();
-      else if (tabName === "users" && state.isOwner) renderUsersTab();
+      renderActiveTabView();
     }
 
     function updateBadges() {
       const newCount = getAvailableNewQuestions().length;
-      const unsolvedCount = getUnsolvedQuestionIds().length;
-      const bookmarkedCount = getBookmarkedQuestionIds().length;
       const creditedCount = getCreditedQuestionIds().length;
       const pendingCount = getPendingSubmissions().length;
       const stats = (state.userData && state.userData.stats) || {};
@@ -2453,9 +2622,10 @@
 
       el.streakValue.textContent = `${streakDays}d`;
       el.creditsValue.textContent = String(state.credits || 0);
+      if (el.creditsTabBalanceBadge) {
+        el.creditsTabBalanceBadge.textContent = `Total Credits: ${state.credits || 0}`;
+      }
       el.newCountBadge.textContent = String(newCount);
-      el.unsolvedCountBadge.textContent = String(unsolvedCount);
-      el.bookmarkedCountBadge.textContent = String(bookmarkedCount);
       el.creditedCountBadge.textContent = String(creditedCount);
       el.pendingCountBadge.textContent = String(pendingCount);
       if (el.playerStatsSummary) {
@@ -2474,7 +2644,6 @@
     function syncCategoryExpansionDefaults(quizzes) {
       if (!Array.isArray(quizzes) || quizzes.length === 0) return;
       if (!state.categoriesInitialized) {
-        // Keep categories collapsed by default so the page stays compact; open the first active category if helpful.
         quizzes.forEach((quiz, idx) => {
           if (state.expandedCategories[quiz.id] === undefined) {
             state.expandedCategories[quiz.id] = idx === 0 && quiz.questions.length > 0;
@@ -2496,28 +2665,15 @@
         state.expandedCategories[quiz.id] = Boolean(expanded);
       });
       state.categoriesInitialized = true;
-      if (!state.isOwner && state.activeTab === "new" && !state.session) {
-        renderNewTab();
+      if (!state.isOwner && state.activeTab === "explore" && !state.session) {
+        renderExploreTab();
       }
     }
 
-    function renderNewTab() {
-      if (state.isOwner) return;
+    function renderExploreTab() {
+      if (state.isOwner || state.session) return;
 
-      if (state.session) {
-        el.quizLobbyView.classList.add("hidden");
-        el.quizSessionView.classList.remove("hidden");
-        if (state.session.finished) {
-          renderSessionEnd();
-        } else {
-          renderSessionQuestion();
-        }
-        return;
-      }
-
-      el.quizSessionView.classList.add("hidden");
-      el.quizLobbyView.classList.remove("hidden");
-
+      syncSessionModeSelectors();
       const allQuizzes = getQuizCategories();
       const searchText = (state.categorySearchText || "").trim().toLowerCase();
       const statusFilter = state.categoryStatusFilter || "all";
@@ -2598,14 +2754,23 @@
                 <div class="progress-track" aria-hidden="true" style="margin-top:0;">
                   <div class="progress-fill" style="width:${quiz.percent}%;"></div>
                 </div>
-                <div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
                   <button
                     class="btn-primary start-quiz-btn"
                     data-quiz-id="${escapeHtml(quiz.id)}"
+                    data-force-mode="${escapeHtml(state.sessionMode)}"
                     type="button"
                     ${disabledAttr}
                   >
                     Start ${escapeHtml(quiz.title)} Quiz
+                  </button>
+                  <button
+                    class="btn-secondary start-quiz-practice-btn"
+                    data-quiz-id="${escapeHtml(quiz.id)}"
+                    type="button"
+                    ${disabledAttr}
+                  >
+                    Practice Mode
                   </button>
                 </div>
               </div>
@@ -2620,7 +2785,7 @@
           if (!catId) return;
           state.expandedCategories[catId] = !state.expandedCategories[catId];
           state.categoriesInitialized = true;
-          renderNewTab();
+          renderExploreTab();
         });
       });
 
@@ -2629,6 +2794,22 @@
           const qid = btn.getAttribute("data-quiz-id");
           const chosen = quizzes.find((item) => item.id === qid);
           if (chosen && chosen.questions.length > 0) {
+            startSession({
+              mode: "new",
+              title: chosen.title,
+              questions: shuffleArray(chosen.questions).slice(0, QUESTIONS_PER_SESSION)
+            });
+          }
+        });
+      });
+
+      el.quizCardsGrid.querySelectorAll(".start-quiz-practice-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const qid = btn.getAttribute("data-quiz-id");
+          const chosen = quizzes.find((item) => item.id === qid);
+          if (chosen && chosen.questions.length > 0) {
+            state.sessionMode = "practice";
+            syncSessionModeSelectors();
             startSession({
               mode: "new",
               title: chosen.title,
@@ -2668,8 +2849,7 @@
         touchUserPresence(state.user, `playing (${title})`);
       }
 
-      switchTab("new");
-      renderNewTab();
+      renderActiveTabView();
       if (state.session.timed) {
         startQuestionTimer();
       }
@@ -2725,13 +2905,10 @@
       }
 
       const options = getQuestionOptions(q);
-
       const optionTexts = options.map((opt) =>
         typeof opt === "string" ? opt : opt.text || opt.label || String(opt)
       );
 
-      // The answer key always matches against the English option text, so keep a parallel
-      // English array (same index order) to submit/grade from, even when Urdu text is shown.
       const baseOptionTexts = normalizeOptionsToArray(q.options).map((opt) =>
         typeof opt === "string" ? opt : opt.text || opt.label || String(opt)
       );
@@ -2752,7 +2929,7 @@
               <span class="session-progress" style="margin-left: 10px;">
                 Question ${s.index + 1} of ${s.questions.length}
               </span>
-              <span class="badge badge-neutral" style="margin-left: 10px;" title="Questions you bookmarked during this session, to review later from the Bookmarked tab">
+              <span class="badge badge-neutral" style="margin-left: 10px;" title="Questions you bookmarked during this session, to review later from the Bookmarked section">
                 Bookmarked: ${s.bookmarkedInSessionCount || 0}
               </span>
             </div>
@@ -2966,7 +3143,7 @@
       if (fb) {
         fb.className = "feedback-banner feedback-warning";
         fb.textContent = s.mode === "new"
-          ? "Time is up. No answer was submitted; this question remains in New and will be available again."
+          ? "Time is up. No answer was submitted; this question remains in Explore and will be available again."
           : "Time is up. This question remains in your list for another attempt.";
         fb.classList.remove("hidden");
       }
@@ -3049,7 +3226,7 @@
       const s = state.session;
       if (!s) return;
 
-      el.quizLobbyView.classList.add("hidden");
+      el.homeLobbyView.classList.add("hidden");
       el.quizSessionView.classList.remove("hidden");
 
       el.quizSessionView.innerHTML = `
@@ -3091,7 +3268,7 @@
 
           <div class="session-footer">
             <button id="backToQuizzesBtn" class="btn-primary" type="button">
-              Back to Quizzes
+              Back to Home
             </button>
           </div>
         </div>
@@ -3101,12 +3278,43 @@
       if (summaryHeading) summaryHeading.focus();
       document.getElementById("backToQuizzesBtn").addEventListener("click", () => {
         state.session = null;
-        renderNewTab();
+        switchTab("home");
       });
     }
 
-    function renderUnsolvedTab() {
+    function renderCreditsTab() {
       if (state.isOwner) return;
+      renderCreditedOnly();
+      renderUserPendingQuestions();
+      renderUnsolvedOnly();
+      renderBookmarkedOnly();
+    }
+
+    function renderCreditedOnly() {
+      const ids = getCreditedQuestionIds();
+      if (ids.length === 0) {
+        el.creditedList.innerHTML = `<div class="empty-state">No credited questions yet.</div>`;
+        return;
+      }
+
+      el.creditedList.innerHTML = ids
+        .map((qid) => {
+          const q = getQuestionById(qid);
+          const text = q ? q.question || q.text || qid : `Question (${qid})`;
+          return `
+            <div class="list-row">
+              <div>
+                <div class="list-row-title" dir="auto">${escapeHtml(text)}</div>
+                <div class="list-row-meta">ID: ${escapeHtml(qid)}</div>
+              </div>
+              <span class="badge badge-success">+${CREDIT_REWARD} Credited</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderUnsolvedOnly() {
       const ids = getUnsolvedQuestionIds();
       el.startUnsolvedSessionBtn.disabled = ids.length === 0;
 
@@ -3146,8 +3354,7 @@
       });
     }
 
-    function renderBookmarkedTab() {
-      if (state.isOwner) return;
+    function renderBookmarkedOnly() {
       const ids = getBookmarkedQuestionIds();
       el.startBookmarkedSessionBtn.disabled = ids.length === 0;
 
@@ -3185,31 +3392,18 @@
       });
     }
 
-    function renderCreditedTab() {
-      if (state.isOwner) return;
-      renderUserPendingQuestions();
-      const ids = getCreditedQuestionIds();
-
-      if (ids.length === 0) {
-        el.creditedList.innerHTML = `<div class="empty-state">No credited questions yet.</div>`;
-        return;
+    function renderAboutTab() {
+      syncDarkModeButton();
+      const user = state.user;
+      if (el.aboutAccountName) {
+        el.aboutAccountName.textContent = user ? (user.displayName || user.email || "Player") : "Player";
       }
-
-      el.creditedList.innerHTML = ids
-        .map((qid) => {
-          const q = getQuestionById(qid);
-          const text = q ? q.question || q.text || qid : `Question (${qid})`;
-          return `
-            <div class="list-row">
-              <div>
-                <div class="list-row-title" dir="auto">${escapeHtml(text)}</div>
-                <div class="list-row-meta">ID: ${escapeHtml(qid)}</div>
-              </div>
-              <span class="badge badge-success">+${CREDIT_REWARD} Credited</span>
-            </div>
-          `;
-        })
-        .join("");
+      if (el.aboutAccountEmail) {
+        el.aboutAccountEmail.textContent = `Email: ${user && user.email ? user.email : "Not provided"}`;
+      }
+      if (el.aboutAccountUid) {
+        el.aboutAccountUid.textContent = `UID: ${user ? user.uid : "—"}`;
+      }
     }
 
     function renderInactiveUsersBox() {
@@ -3663,10 +3857,10 @@
           }));
         }
         updateBadges();
-        if (state.activeTab === "new" && !state.session) renderNewTab();
-        if (state.activeTab === "unsolved") renderUnsolvedTab();
-        if (state.activeTab === "bookmarked") renderBookmarkedTab();
-        if (state.activeTab === "credited") renderCreditedTab();
+        if (!state.isOwner && !state.session) {
+          if (state.activeTab === "explore") renderExploreTab();
+          if (state.activeTab === "credits") renderCreditsTab();
+        }
         if (state.activeTab === "admin") renderAdminTab();
       });
 
@@ -3693,10 +3887,10 @@
           }
         };
         updateBadges();
-        if (state.activeTab === "new" && !state.session) renderNewTab();
-        if (state.activeTab === "unsolved") renderUnsolvedTab();
-        if (state.activeTab === "bookmarked") renderBookmarkedTab();
-        if (state.activeTab === "credited") renderCreditedTab();
+        if (!state.isOwner && !state.session) {
+          if (state.activeTab === "explore") renderExploreTab();
+          if (state.activeTab === "credits") renderCreditsTab();
+        }
       });
 
       if (state.isOwner) {
@@ -3731,18 +3925,30 @@
       }
     }
 
+    if (el.homeStartGameBtn) {
+      el.homeStartGameBtn.addEventListener("click", startRandomCategoryGame);
+    }
+
+    if (el.homeModeSelect) {
+      el.homeModeSelect.addEventListener("change", (e) => {
+        state.sessionMode = e.target.value === "practice" ? "practice" : "timed";
+        syncSessionModeSelectors();
+      });
+    }
+
     el.sessionModeSelect.addEventListener("change", (e) => {
       state.sessionMode = e.target.value === "practice" ? "practice" : "timed";
-      if (!state.isOwner && state.activeTab === "new" && !state.session) {
-        renderNewTab();
+      syncSessionModeSelectors();
+      if (!state.isOwner && state.activeTab === "explore" && !state.session) {
+        renderExploreTab();
       }
     });
 
     if (el.categorySearchInput) {
       el.categorySearchInput.addEventListener("input", (e) => {
         state.categorySearchText = e.target.value || "";
-        if (!state.isOwner && state.activeTab === "new" && !state.session) {
-          renderNewTab();
+        if (!state.isOwner && state.activeTab === "explore" && !state.session) {
+          renderExploreTab();
         }
       });
     }
@@ -3751,8 +3957,8 @@
       el.clearCategorySearchBtn.addEventListener("click", () => {
         state.categorySearchText = "";
         if (el.categorySearchInput) el.categorySearchInput.value = "";
-        if (!state.isOwner && state.activeTab === "new" && !state.session) {
-          renderNewTab();
+        if (!state.isOwner && state.activeTab === "explore" && !state.session) {
+          renderExploreTab();
         }
       });
     }
@@ -3762,8 +3968,8 @@
         const btn = e.target.closest("[data-status-filter]");
         if (!btn) return;
         state.categoryStatusFilter = btn.getAttribute("data-status-filter") || "all";
-        if (!state.isOwner && state.activeTab === "new" && !state.session) {
-          renderNewTab();
+        if (!state.isOwner && state.activeTab === "explore" && !state.session) {
+          renderExploreTab();
         }
       });
     }
@@ -3771,14 +3977,14 @@
     if (el.unsolvedSearchInput) {
       el.unsolvedSearchInput.addEventListener("input", (e) => {
         state.unsolvedSearchText = e.target.value || "";
-        if (!state.isOwner && state.activeTab === "unsolved") renderUnsolvedTab();
+        if (!state.isOwner && state.activeTab === "credits") renderUnsolvedOnly();
       });
     }
 
     if (el.bookmarkedSearchInput) {
       el.bookmarkedSearchInput.addEventListener("input", (e) => {
         state.bookmarkedSearchText = e.target.value || "";
-        if (!state.isOwner && state.activeTab === "bookmarked") renderBookmarkedTab();
+        if (!state.isOwner && state.activeTab === "credits") renderBookmarkedOnly();
       });
     }
 
@@ -3815,7 +4021,7 @@
       el.clearUnsolvedSearchBtn.addEventListener("click", () => {
         state.unsolvedSearchText = "";
         if (el.unsolvedSearchInput) el.unsolvedSearchInput.value = "";
-        if (!state.isOwner && state.activeTab === "unsolved") renderUnsolvedTab();
+        if (!state.isOwner && state.activeTab === "credits") renderUnsolvedOnly();
         announceFilterResults("Unsolved search cleared.");
       });
     }
@@ -3824,7 +4030,7 @@
       el.clearBookmarkedSearchBtn.addEventListener("click", () => {
         state.bookmarkedSearchText = "";
         if (el.bookmarkedSearchInput) el.bookmarkedSearchInput.value = "";
-        if (!state.isOwner && state.activeTab === "bookmarked") renderBookmarkedTab();
+        if (!state.isOwner && state.activeTab === "credits") renderBookmarkedOnly();
         announceFilterResults("Bookmarked search cleared.");
       });
     }
@@ -3850,10 +4056,12 @@
     }
 
     // Modal & Policy Button Listeners
-    document.getElementById("topAboutBtn").addEventListener("click", () => openInfoModal("about"));
-    document.getElementById("topPrivacyBtn").addEventListener("click", () => openInfoModal("privacy"));
     document.getElementById("loginAboutBtn").addEventListener("click", () => openInfoModal("about"));
     document.getElementById("loginPrivacyBtn").addEventListener("click", () => openInfoModal("privacy"));
+    if (el.homeAboutBtn) el.homeAboutBtn.addEventListener("click", () => openInfoModal("about"));
+    if (el.homePrivacyBtn) el.homePrivacyBtn.addEventListener("click", () => openInfoModal("privacy"));
+    if (el.aboutPrivacyBtn) el.aboutPrivacyBtn.addEventListener("click", () => openInfoModal("privacy"));
+    if (el.aboutFullInfoBtn) el.aboutFullInfoBtn.addEventListener("click", () => openInfoModal("about"));
     document.getElementById("footerAboutBtn").addEventListener("click", () => openInfoModal("about"));
     document.getElementById("footerPrivacyBtn").addEventListener("click", () => openInfoModal("privacy"));
 
@@ -3997,10 +4205,10 @@
       }
     });
 
-    el.tabNewBtn.addEventListener("click", () => switchTab("new"));
-    el.tabUnsolvedBtn.addEventListener("click", () => switchTab("unsolved"));
-    el.tabBookmarkedBtn.addEventListener("click", () => switchTab("bookmarked"));
-    el.tabCreditedBtn.addEventListener("click", () => switchTab("credited"));
+    el.tabHomeBtn.addEventListener("click", () => switchTab("home"));
+    el.tabExploreBtn.addEventListener("click", () => switchTab("explore"));
+    el.tabCreditsBtn.addEventListener("click", () => switchTab("credits"));
+    el.tabAboutBtn.addEventListener("click", () => switchTab("about"));
     el.tabAdminBtn.addEventListener("click", () => switchTab("admin"));
     el.tabUsersBtn.addEventListener("click", () => switchTab("users"));
 
@@ -4080,7 +4288,7 @@
       if (activeModal || isTypingField || state.isOwner) return;
 
       const s = state.session;
-      if (!s || s.finished || state.activeTab !== "new") return;
+      if (!s || s.finished) return;
 
       const key = (e.key || "").toLowerCase();
       const letterIndex = ["a", "b", "c", "d", "e", "f"].indexOf(key);
@@ -4104,10 +4312,11 @@
     });
 
     syncOfflineBanner();
+    syncSessionModeSelectors();
 
-    if (el.darkModeToggleBtn) {
+    if (el.aboutDarkModeToggleBtn) {
       syncDarkModeButton();
-      el.darkModeToggleBtn.addEventListener("click", () => {
+      el.aboutDarkModeToggleBtn.addEventListener("click", () => {
         const isCurrentlyDark = document.documentElement.getAttribute("data-theme") === "dark";
         setDarkMode(!isCurrentlyDark);
       });
@@ -4122,7 +4331,7 @@
         state.dataDeletedThisSession = false;
         state.user = user;
         state.isOwner = user.uid === OWNER_UID;
-        state.activeTab = state.isOwner ? "admin" : "new";
+        state.activeTab = state.isOwner ? "admin" : "home";
 
         const displayName = user.displayName || user.email || "Player";
         el.userName.textContent = displayName;
@@ -4153,7 +4362,7 @@
       } else {
         state.user = null;
         state.isOwner = false;
-        state.activeTab = "new";
+        state.activeTab = "home";
         state.questions = [];
         state.answerKeys = {};
         state.credits = 0;
@@ -4173,6 +4382,7 @@
         updateBadges();
 
         el.topbarAuthArea.classList.add("hidden");
+        el.bottomNav.classList.add("hidden");
         el.appView.classList.add("hidden");
         el.loginView.classList.remove("hidden");
       }
