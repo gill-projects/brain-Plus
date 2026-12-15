@@ -1,0 +1,38 @@
+name: Manual Urdu API Review
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_api_items:
+        description: "Max queued questions to translate via API (e.g., 30)"
+        required: false
+        default: "30"
+
+permissions:
+  contents: write
+
+jobs:
+  api-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run manual API review on queued questions
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MAX_API_ITEMS_PER_RUN: ${{ inputs.max_api_items }}
+        run: python translate_api_review.py
+
+      - name: Commit API-translated questions and updated queue
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add questions_3925.json needs_api_review.json
+          git commit -m "Manual API Urdu review on questions_3925.json" || echo "No changes"
+          git push
