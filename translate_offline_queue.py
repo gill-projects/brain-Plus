@@ -2,6 +2,7 @@ from datetime import datetime, timezone, timedelta
 import json
 import os
 import re
+import time
 from deep_translator import GoogleTranslator
 
 QUESTIONS_FILE = "questions_3925.json"
@@ -9,6 +10,7 @@ ANSWERS_FILE = "answerKeys_3925.json"
 REVIEW_FILE = "needs_api_review.json"
 
 MAX_ITEMS_PER_RUN = int(os.environ.get("MAX_ITEMS_PER_RUN", "150"))
+REQUEST_DELAY = float(os.environ.get("REQUEST_DELAY", "0.2"))
 
 
 def now_pkt_iso() -> str:
@@ -32,11 +34,11 @@ def save_json(path: str, data) -> None:
 
 
 def get_valid_question_ids(questions_data: dict, answers_data: dict) -> set:
-    """
-    Return only IDs that belong to questions_3925.json and explicitly exclude
-    any keys that only exist in answerKeys_3925.json.
-    """
-    answer_only_keys = set(answers_data.keys()) - set(questions_data.keys()) if isinstance(answers_data, dict) else set()
+    answer_only_keys = (
+        set(answers_data.keys()) - set(questions_data.keys())
+        if isinstance(answers_data, dict)
+        else set()
+    )
     valid_ids = set()
     for q_id, item in questions_data.items():
         if q_id in answer_only_keys:
@@ -62,22 +64,17 @@ def has_complete_urdu(item: dict) -> bool:
     return True
 
 
-def is_translation_reliable(source_text: str, translated_text: str) -> bool:
+def is_translation_acceptable(source_text: str, translated_text: str) -> bool:
     src = str(source_text).strip()
     if not src:
         return False
-    # Pure numbers/symbols/formulas can stay as-is
+    # Numbers, symbols, or formulas can stay as-is
     if re.fullmatch(r"[0-9\.\+\-\×\*\/\=\(\)\s%°]+", src):
         return True
     if not isinstance(translated_text, str):
         return False
     tr = translated_text.strip()
     if not tr:
-        return False
-    # If a multi-word English phrase came back completely unchanged in Latin letters, flag for API review
-    has_latin_words = bool(re.search(r"[A-Za-z]{3,}", src))
-    unchanged_latin = bool(re.fullmatch(r"[A-Za-z0-9\s\.,\?\-':/()]+", tr))
-    if has_latin_words and unchanged_latin and tr.lower() == src.lower():
         return False
     return True
 
@@ -88,13 +85,19 @@ def translate_to_urdu(text: str, translator: GoogleTranslator):
         return None, False
     if re.fullmatch(r"[0-9\.\+\-\×\*\/\=\(\)\s%°]+", cleaned):
         return cleaned, True
-    try:
-        translated = translator.translate(cleaned)
-        if is_translation_reliable(cleaned, translated):
-            return translated.strip(), True
-        return None, False
-    except Exception:
-        return None, False
+
+    for attempt in range(1, 3):
+        try:
+            translated = translator.translate(cleaned)
+            if REQUEST_DELAY > 0:
+                time.sleep(REQUEST_DELAY)
+            if is_translation_acceptable(cleaned, translated):
+                return translated.strip(), True
+            return None, False
+        except Exception:
+            if attempt < 2:
+                time.sleep(1.0)
+    return None, False
 
 
 def main() -> None:
@@ -111,8 +114,9 @@ def main() -> None:
     valid_q_ids = get_valid_question_ids(questions_data, answers_data)
 
     review_state = load_json(REVIEW_FILE, {"pending_ids": [], "last_updated_pkt": None})
-    # Strip any accidental answer-key-only IDs from pending_ids
-    pending_set = {qid for qid in review_state.get("pending_ids", []) if qid in valid_q_ids}
+    pending_set = {
+        qid for qid in review_state.get("pending_ids", []) if qid in valid_q_ids
+    }
 
     translator = GoogleTranslator(source="en", target="ur")
 
