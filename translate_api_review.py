@@ -1,19 +1,19 @@
 from datetime import datetime, timezone, timedelta
 import json
 import os
+import re
 import time
-from urllib import request, error
+import urllib.error
+import urllib.request
 
 QUESTIONS_FILE = "questions_3925.json"
 ANSWERS_FILE = "answerKeys_3925.json"
 REVIEW_FILE = "needs_api_review.json"
 
-MAX_API_ITEMS_PER_RUN = int(os.environ.get("MAX_API_ITEMS_PER_RUN", "40"))
-CHUNK_SIZE = int(os.environ.get("CHUNK_SIZE", "10"))
-SLEEP_BETWEEN_CALLS = float(os.environ.get("SLEEP_BETWEEN_CALLS", "3.0"))
-
-API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-MODEL_NAME = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip()
+MAX_API_ITEMS = int(os.environ.get("MAX_API_ITEMS", "10"))
+REQUEST_DELAY = float(os.environ.get("REQUEST_DELAY", "1.0"))
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip()
 
 
 def now_pkt_iso() -> str:
@@ -26,70 +26,106 @@ def load_json(path: str, default):
         try:
             with open(path, "r", encoding="utf-8") as f:
                 return json.load(f)
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"Error reading {path}: {exc}")
     return default
 
 
 def save_json(path: str, data) -> None:
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=True, indent=2)
+        json.dump(data, f, ensure_ascii=False, indent=2)
 
 
-def call_gemini_for_chunk(chunk_entries: list) -> dict:
-    """
-    chunk_entries: list of (q_id, question_en, options_en)
-    Returns dict mapping q_id -> {"question_ur": ..., "options_ur": {...}}
-    """
-    if not API_KEY:
-        raise RuntimeError("GEMINI_API_KEY secret is missing.")
+def extract_json_object(raw_text: str):
+    if not raw_text:
+        return None
+    cleaned = raw_text.strip()
+    cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s*```$", "", cleaned)
+    try:
+        return json.loads(cleaned)
+    except Exception:
+        match = re.search(r"\{.*\}", cleaned, flags=re.DOTALL)
+        if match:
+            try:
+                return json.loads(match.group(0))
+            except Exception:
+                return None
+    return None
 
-    items_payload = [
-        {"id": q_id, "question": q_en, "options": opts_en}
-        for q_id, q_en, opts_en in chunk_entries
-    ]
 
-    prompt = (
-        "Translate each multiple-choice quiz question and its options from English into clear, accurate Urdu.\n"
-        "Preserve exact option keys (e.g., a, b, c, d), do not alter answer choices/order, and keep numbers/symbols clear.\n"
-        "Return ONLY a JSON object mapping each 'id' to:\n"
-        '{"question_ur": "...", "options_ur": {...}}\n\n'
-        + json.dumps(items_payload, ensure_ascii=True)
+def call_gemini_for_question(question_text: str, options_dict: dict):
+    if not GEMINI_API_KEY:
+        print("ERROR: GEMINI_API_KEY environment variable is missing or empty.")
+        return None
+
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
     )
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL_NAME}:generateContent?key={API_KEY}"
+    prompt = (
+        "Translate the following multiple-choice question and its options into clear, natural Urdu.\n"
+        "Keep formulas, numbers, units, or scientific symbols intact where appropriate.\n"
+        "Return ONLY valid JSON in this exact format without extra text:\n"
+        '{"question_ur": "...", "options_ur": {"...": "..."}}\n\n'
+        f"Question: {question_text}\n"
+        f"Options JSON: {json.dumps(options_dict, ensure_ascii=False)}"
+    )
+
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "temperature": 0.2,
-            "responseMimeType": "application/json",
-        },
+        "generationConfig": {"temperature": 0.2},
     }
 
-    req = request.Request(
+    req = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
         headers={"Content-Type": "application/json"},
         method="POST",
     )
 
-    with request.urlopen(req, timeout=60) as resp:
-        raw = json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        err_body = exc.read().decode("utf-8", errors="ignore")
+        print(f"HTTP error from Gemini API ({exc.code}): {err_body[:400]}")
+        return None
+    except Exception as exc:
+        print(f"Network/API error calling Gemini: {exc}")
+        return None
 
-    text_out = (
-        raw.get("candidates", [{}])[0]
-        .get("content", {})
-        .get("parts", [{}])[0]
-        .get("text", "")
-        .strip()
-    )
-    if not text_out:
-        raise RuntimeError("Empty response from API.")
+    try:
+        candidates = body.get("candidates", [])
+        parts = candidates[0]["content"]["parts"]
+        text_out = "".join(p.get("text", "") for p in parts if isinstance(p, dict))
+        parsed = extract_json_object(text_out)
+        if not isinstance(parsed, dict):
+            print(f"Could not parse JSON from Gemini response: {text_out[:300]}")
+            return None
 
-    parsed = json.loads(text_out)
-    if not isinstance(parsed, dict):
-        raise RuntimeError("Invalid JSON response format.")
-    return parsed
+        q_ur = parsed.get("question_ur")
+        opts_ur = parsed.get("options_ur")
+        if not isinstance(q_ur, str) or not q_ur.strip():
+            print("Invalid or empty question_ur in Gemini response.")
+            return None
+        if not isinstance(opts_ur, dict):
+            print("Invalid or missing options_ur in Gemini response.")
+            return None
+
+        normalized_opts = {}
+        for opt_key in options_dict.keys():
+            val = opts_ur.get(opt_key)
+            if not isinstance(val, str) or not val.strip():
+                print(f"Missing Urdu option for key '{opt_key}'.")
+                return None
+            normalized_opts[opt_key] = val.strip()
+
+        return {"question_ur": q_ur.strip(), "options_ur": normalized_opts}
+    except Exception as exc:
+        print(f"Error processing Gemini response structure: {exc}")
+        return None
 
 
 def main() -> None:
@@ -97,108 +133,68 @@ def main() -> None:
         print(f"{QUESTIONS_FILE} not found.")
         return
 
-    if os.path.exists(ANSWERS_FILE):
-        _ = load_json(ANSWERS_FILE, {})
+    questions_data = load_json(QUESTIONS_FILE, {})
+    answers_data = load_json(ANSWERS_FILE, {})
+    review_state = load_json(REVIEW_FILE, {"pending_ids": [], "last_updated_pkt": None})
 
-    review_state = load_json(REVIEW_FILE, {"pending_ids": [], "items": {}, "last_updated_pkt": None})
-    pending_ids = list(review_state.get("pending_ids", []))
-    review_items = review_state.get("items", {})
+    answer_only_keys = (
+        set(answers_data.keys()) - set(questions_data.keys())
+        if isinstance(answers_data, dict) and isinstance(questions_data, dict)
+        else set()
+    )
+
+    pending_ids = [
+        qid
+        for qid in review_state.get("pending_ids", [])
+        if qid in questions_data and qid not in answer_only_keys
+    ]
 
     if not pending_ids:
-        print("No questions in needs_api_review.json. Nothing to call.")
+        print("No pending question IDs in needs_api_review.json.")
         return
 
-    questions_data = load_json(QUESTIONS_FILE, {})
+    batch = pending_ids[:MAX_API_ITEMS]
+    remaining_set = set(pending_ids)
+    updated_count = 0
+    questions_modified = False
 
-    to_process = []
-    for q_id in pending_ids:
-        if len(to_process) >= MAX_API_ITEMS_PER_RUN:
-            break
-        if q_id in questions_data and isinstance(questions_data[q_id], dict):
-            q_item = questions_data[q_id]
-            to_process.append((q_id, str(q_item.get("question", "")), dict(q_item.get("options", {}))))
-        elif q_id in review_items and isinstance(review_items[q_id], dict):
-            r_item = review_items[q_id]
-            to_process.append((q_id, str(r_item.get("question", "")), dict(r_item.get("options", {}))))
-
-    if not to_process:
-        print("Pending IDs had no matching items. Cleaning up queue.")
-        review_state["pending_ids"] = []
-        review_state["last_updated_pkt"] = now_pkt_iso()
-        save_json(REVIEW_FILE, review_state)
-        return
-
-    completed_ids = set()
-    questions_updated = False
-    rate_limited = False
-
-    for i in range(0, len(to_process), CHUNK_SIZE):
-        if rate_limited:
-            break
-        chunk = to_process[i : i + CHUNK_SIZE]
-        translated_map = None
-
-        for attempt in range(1, 4):
-            try:
-                translated_map = call_gemini_for_chunk(chunk)
-                break
-            except error.HTTPError as e:
-                code = e.code
-                body = e.read().decode("utf-8", errors="ignore")
-                print(f"HTTP {code} (attempt {attempt}/3): {body[:200]}")
-                if code == 429:
-                    wait_s = 20 * attempt
-                    print(f"Rate limit reached. Waiting {wait_s}s...")
-                    time.sleep(wait_s)
-                    if attempt == 3:
-                        rate_limited = True
-                else:
-                    time.sleep(4)
-                    break
-            except Exception as exc:
-                print(f"API error (attempt {attempt}/3): {exc}")
-                time.sleep(4)
-
-        if not translated_map:
+    for q_id in batch:
+        item = questions_data.get(q_id)
+        if not isinstance(item, dict) or "question" not in item or "options" not in item:
+            remaining_set.discard(q_id)
             continue
 
-        for q_id, _, opts_en in chunk:
-            tr = translated_map.get(q_id)
-            if not isinstance(tr, dict):
-                continue
-            q_ur = tr.get("question_ur")
-            o_ur = tr.get("options_ur")
-            if isinstance(q_ur, str) and q_ur.strip() and isinstance(o_ur, dict):
-                clean_opts = {}
-                for k in opts_en.keys():
-                    val = o_ur.get(k)
-                    if isinstance(val, str) and val.strip():
-                        clean_opts[k] = val.strip()
-                if len(clean_opts) == len(opts_en) and q_id in questions_data:
-                    questions_data[q_id]["question_ur"] = q_ur.strip()
-                    questions_data[q_id]["options_ur"] = clean_opts
-                    completed_ids.add(q_id)
-                    questions_updated = True
+        result = call_gemini_for_question(str(item["question"]), item["options"])
+        if result:
+            item["question_ur"] = result["question_ur"]
+            item["options_ur"] = result["options_ur"]
+            questions_modified = True
+            updated_count += 1
+            remaining_set.discard(q_id)
+            print(f"Translated via API: {q_id}")
+        else:
+            print(f"Kept in queue due to API/parse issue: {q_id}")
 
-        if questions_updated:
-            save_json(QUESTIONS_FILE, questions_data)
-            questions_updated = False
+        if REQUEST_DELAY > 0:
+            time.sleep(REQUEST_DELAY)
 
-        if i + CHUNK_SIZE < len(to_process) and not rate_limited:
-            time.sleep(SLEEP_BETWEEN_CALLS)
-
-    if completed_ids:
-        review_state["pending_ids"] = [qid for qid in pending_ids if qid not in completed_ids]
-        for qid in completed_ids:
-            review_items.pop(qid, None)
-        review_state["items"] = review_items
-
-    review_state["last_updated_pkt"] = now_pkt_iso()
-    save_json(REVIEW_FILE, review_state)
+    if questions_modified:
+        save_json(QUESTIONS_FILE, questions_data)
+        sorted_remaining = sorted(list(remaining_set))
+        save_json(
+            REVIEW_FILE,
+            {
+                "pending_ids": sorted_remaining,
+                "last_updated_pkt": now_pkt_iso(),
+            },
+        )
+    else:
+        print("No questions were updated in this run; keeping review queue unchanged.")
 
     print(
-        f"API review run finished. Completed: {len(completed_ids)}, "
-        f"Remaining in needs_api_review.json: {len(review_state['pending_ids'])}"
+        f"API review done. Batch size: {len(batch)}, "
+        f"Updated in questions_3925.json: {updated_count}, "
+        f"Remaining pending IDs: {len(remaining_set)}"
     )
 
 
