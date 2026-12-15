@@ -1,0 +1,902 @@
+{
+  "q51": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "January",
+      "b": "February",
+      "c": "April",
+      "d": "June"
+    },
+    "question": "Which month has the fewest days in a common year?",
+    "question_ur": "عام سال میں کس مہینے کے دن سب سے کم ہوتے ہیں؟",
+    "options_ur": {
+      "a": "جنوری",
+      "b": "فروری",
+      "c": "اپریل",
+      "d": "جون"
+    }
+  },
+  "q52": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "0°C",
+      "b": "10°C",
+      "c": "32°C",
+      "d": "100°C"
+    },
+    "question": "What is the freezing point of water at standard atmospheric pressure?",
+    "question_ur": "معیاری فضائی دباؤ پر پانی کا نقطۂ انجماد کیا ہے؟",
+    "options_ur": {
+      "a": "0°C",
+      "b": "10°C",
+      "c": "32°C",
+      "d": "100°C"
+    }
+  },
+  "q53": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Square",
+      "b": "Triangle",
+      "c": "Pentagon",
+      "d": "Circle"
+    },
+    "question": "Which shape has three sides?",
+    "question_ur": "کس شکل کی تین ضلعے (سائیڈز) ہوتی ہیں؟",
+    "options_ur": {
+      "a": "مربع (Square)",
+      "b": "تکون / مثلث (Triangle)",
+      "c": "مخمس (Pentagon)",
+      "d": "دائرہ (Circle)"
+    }
+  },
+  "q54": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Calf",
+      "b": "Tadpole",
+      "c": "Cub",
+      "d": "Chick"
+    },
+    "question": "What is the young one of a frog called?",
+    "question_ur": "مینڈک کے بچے کو کیا کہا جاتا ہے؟",
+    "options_ur": {
+      "a": "بچھڑا (Calf)",
+      "b": "ٹیڈپول (Tadpole)",
+      "c": "بچہ / شِش (Cub)",
+      "d": "چوزہ (Chick)"
+    }
+  },
+  "q55": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Camera",
+      "b": "Printer",
+      "c": "Speaker",
+      "d": "Router"
+    },
+    "question": "Which device is commonly used to take photographs?",
+    "question_ur": "تصاویر کھینچنے کے لیے عام طور پر کون سا آلہ استعمال ہوتا ہے؟",
+    "options_ur": {
+      "a": "کیمرہ",
+      "b": "پرنٹر",
+      "c": "اسپیکر",
+      "d": "راؤٹر"
+    }
+  },
+  "q56": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "24",
+      "b": "36",
+      "c": "48",
+      "d": "72"
+    },
+    "question": "How many hours are there in two days?",
+    "question_ur": "دو دنوں میں کتنے گھنٹے ہوتے ہیں؟",
+    "options_ur": {
+      "a": "24",
+      "b": "36",
+      "c": "48",
+      "d": "72"
+    }
+  },
+  "q57": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Iron",
+      "b": "Copper",
+      "c": "Mercury",
+      "d": "Aluminium"
+    },
+    "question": "Which metal is liquid at ordinary room temperature?",
+    "question_ur": "عام کمرے کے درجہ حرارت پر کون سی دھات مائع حالت میں ہوتی ہے؟",
+    "options_ur": {
+      "a": "لوہا",
+      "b": "تانبا (کاپر)",
+      "c": "پارہ (مرکری)",
+      "d": "ایلومینیم"
+    }
+  },
+  "q58": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "North",
+      "b": "South",
+      "c": "West",
+      "d": "Northeast"
+    },
+    "question": "What is the opposite direction of east?",
+    "question_ur": "مشرق کی مخالف سمت کون سی ہے؟",
+    "options_ur": {
+      "a": "شمال",
+      "b": "جنوب",
+      "c": "مغرب",
+      "d": "شمال مشرق"
+    }
+  },
+  "q59": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Tennis",
+      "b": "Badminton",
+      "c": "Cricket",
+      "d": "Hockey"
+    },
+    "question": "Which sport uses a racket and a shuttlecock?",
+    "question_ur": "کون سے کھیل میں ریکیٹ اور شٹل کاک استعمال ہوتا ہے؟",
+    "options_ur": {
+      "a": "ٹینس",
+      "b": "بیڈمنٹن",
+      "c": "کرکٹ",
+      "d": "ہاکی"
+    }
+  },
+  "q60": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Freezing",
+      "b": "Condensation",
+      "c": "Evaporation",
+      "d": "Melting"
+    },
+    "question": "What is the process by which water changes into water vapour called?",
+    "question_ur": "اس عمل کو کیا کہتے ہیں جس سے پانی آبی بخارات میں تبدیل ہوتا ہے؟",
+    "options_ur": {
+      "a": "انجماد (فریزنگ)",
+      "b": "تکثیف (کنڈینسیشن)",
+      "c": "تبخیر (ایواپوریشن)",
+      "d": "پگھلنا"
+    }
+  },
+  "q61": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Mount Everest",
+      "b": "K2",
+      "c": "Kangchenjunga",
+      "d": "Lhotse"
+    },
+    "question": "Which is the second-tallest mountain in the world?",
+    "question_ur": "دنیا کا دوسرا بلند ترین پہاڑ کون سا ہے؟",
+    "options_ur": {
+      "a": "ماؤنٹ ایوریسٹ",
+      "b": "کے ٹو (K2)",
+      "c": "کنچنجنگا",
+      "d": "لہوتسے"
+    }
+  },
+  "q62": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Au",
+      "b": "Ag",
+      "c": "Fe",
+      "d": "Pb"
+    },
+    "question": "What is the chemical symbol for silver?",
+    "question_ur": "چاندی کی کیمیائی علامت کیا ہے؟",
+    "options_ur": {
+      "a": "Au",
+      "b": "Ag",
+      "c": "Fe",
+      "d": "Pb"
+    }
+  },
+  "q63": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Thomas Edison",
+      "b": "Nikola Tesla",
+      "c": "Alexander Graham Bell",
+      "d": "Benjamin Franklin"
+    },
+    "question": "Who is credited with inventing the practical incandescent electric light bulb?",
+    "question_ur": "عملی طور پر قابلِ استعمال تاپدیپت (انکانڈیسنٹ) برقی بلب ایجاد کرنے کا سہرا کسے جاتا ہے؟",
+    "options_ur": {
+      "a": "تھامس ایڈیسن",
+      "b": "نکولا ٹیسلا",
+      "c": "الیگزینڈر گراہم بیل",
+      "d": "بینجمن فرینکلن"
+    }
+  },
+  "q64": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Yuri Gagarin",
+      "b": "Neil Armstrong",
+      "c": "Buzz Aldrin",
+      "d": "John Glenn"
+    },
+    "question": "Who was the first human to travel into outer space?",
+    "question_ur": "خلا میں جانے والے پہلے انسان کون تھے؟",
+    "options_ur": {
+      "a": "یوری گیگارن",
+      "b": "نیل آرمسٹرانگ",
+      "c": "بز ایلڈرن",
+      "d": "جان گلین"
+    }
+  },
+  "q65": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Euro",
+      "b": "Dollar",
+      "c": "Peso",
+      "d": "Rupee"
+    },
+    "question": "What is the official currency used by most European Union countries?",
+    "question_ur": "یورپی یونین کے بیشتر ممالک میں استعمال ہونے والی سرکاری کرنسی کون سی ہے؟",
+    "options_ur": {
+      "a": "یورو",
+      "b": "ڈالر",
+      "c": "پیسو",
+      "d": "روپیہ"
+    }
+  },
+  "q66": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Peacock",
+      "b": "Eagle",
+      "c": "Bald Eagle",
+      "d": "Sparrow"
+    },
+    "question": "What is the national bird of the United States?",
+    "question_ur": "ریاستہائے متحدہ امریکا کا قومی پرندہ کون سا ہے؟",
+    "options_ur": {
+      "a": "مور",
+      "b": "عقاب",
+      "c": "بالڈ ایگل (گنجا عقاب)",
+      "d": "چڑیا"
+    }
+  },
+  "q67": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Great Wall of China",
+      "b": "Berlin Wall",
+      "c": "Hadrian's Wall",
+      "d": "Wailing Wall"
+    },
+    "question": "Which is the longest man-made structure in the world?",
+    "question_ur": "دنیا کا سب سے طویل انسانی ساختہ ڈھانچہ کون سا ہے؟",
+    "options_ur": {
+      "a": "دیوارِ چین",
+      "b": "برلن کی دیوار",
+      "c": "ہیڈریان کی دیوار",
+      "d": "ویلنگ وال"
+    }
+  },
+  "q68": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "7",
+      "b": "5",
+      "c": "3",
+      "d": "11"
+    },
+    "question": "What is the smallest odd prime number?",
+    "question_ur": "سب سے چھوٹا طاق مفرد عدد (odd prime number) کون سا ہے؟",
+    "options_ur": {
+      "a": "7",
+      "b": "5",
+      "c": "3",
+      "d": "11"
+    }
+  },
+  "q69": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "206",
+      "b": "300",
+      "c": "150",
+      "d": "256"
+    },
+    "question": "How many bones does an adult human skeleton typically have?",
+    "question_ur": "بالغ انسان کے ڈھانچے میں عام طور پر کتنی ہڈیاں ہوتی ہیں؟",
+    "options_ur": {
+      "a": "206",
+      "b": "300",
+      "c": "150",
+      "d": "256"
+    }
+  },
+  "q70": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "100 degrees Celsius",
+      "b": "90 degrees Celsius",
+      "c": "120 degrees Celsius",
+      "d": "80 degrees Celsius"
+    },
+    "question": "At what temperature does water boil at sea level?",
+    "question_ur": "سطح سمندر پر پانی کس درجہ حرارت پر ابلتا ہے؟",
+    "options_ur": {
+      "a": "100 ڈگری سیلسیس",
+      "b": "90 ڈگری سیلسیس",
+      "c": "120 ڈگری سیلسیس",
+      "d": "80 ڈگری سیلسیس"
+    }
+  },
+  "q71": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "J.K. Rowling",
+      "b": "J.R.R. Tolkien",
+      "c": "C.S. Lewis",
+      "d": "Roald Dahl"
+    },
+    "question": "Who wrote 'The Lord of the Rings' trilogy?",
+    "question_ur": "'دی لارڈ آف دی رنگز' (The Lord of the Rings) ٹرائیلوجی کس نے لکھی؟",
+    "options_ur": {
+      "a": "جے کے رولنگ",
+      "b": "جے آر آر ٹولکین",
+      "c": "سی ایس لیوس",
+      "d": "روالڈ ڈاہل"
+    }
+  },
+  "q72": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Vatican City",
+      "b": "Monaco",
+      "c": "San Marino",
+      "d": "Nauru"
+    },
+    "question": "Which is the smallest country in the world by population?",
+    "question_ur": "آبادی کے لحاظ سے دنیا کا سب سے چھوٹا ملک کون سا ہے؟",
+    "options_ur": {
+      "a": "ویٹیکن سٹی",
+      "b": "موناکو",
+      "c": "سان مرینو",
+      "d": "ناؤرو"
+    }
+  },
+  "q73": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "6",
+      "b": "4",
+      "c": "8",
+      "d": "12"
+    },
+    "question": "How many strings does a standard violin have?",
+    "question_ur": "ایک معیاری وائلن میں کتنے تار ہوتے ہیں؟",
+    "options_ur": {
+      "a": "6",
+      "b": "4",
+      "c": "8",
+      "d": "12"
+    }
+  },
+  "q74": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Rupee",
+      "b": "Dollar",
+      "c": "Taka",
+      "d": "Dinar"
+    },
+    "question": "What is the official currency of Pakistan?",
+    "question_ur": "پاکستان کی سرکاری کرنسی کیا ہے؟",
+    "options_ur": {
+      "a": "روپیہ",
+      "b": "ڈالر",
+      "c": "ٹکا",
+      "d": "دینار"
+    }
+  },
+  "q75": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "11",
+      "b": "9",
+      "c": "10",
+      "d": "12"
+    },
+    "question": "How many players are on the field for one team in a standard game of football (soccer)?",
+    "question_ur": "فٹ بال (ساکر) کے معیاری کھیل میں ایک ٹیم کے کتنے کھلاڑی میدان میں ہوتے ہیں؟",
+    "options_ur": {
+      "a": "11",
+      "b": "9",
+      "c": "10",
+      "d": "12"
+    }
+  },
+  "q76": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Blue Whale",
+      "b": "African Elephant",
+      "c": "Giraffe",
+      "d": "Sperm Whale"
+    },
+    "question": "What is the largest animal known to have ever existed?",
+    "question_ur": "اب تک معلوم ہونے والا سب سے بڑا جانور کون سا ہے؟",
+    "options_ur": {
+      "a": "بلیو وہیل (نیلی وہیل)",
+      "b": "افریقی ہاتھی",
+      "c": "زرافہ",
+      "d": "سپرم وہیل"
+    }
+  },
+  "q77": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Rupee",
+      "b": "Dollar",
+      "c": "Rial",
+      "d": "Dinar"
+    },
+    "question": "What is the official currency of India?",
+    "question_ur": "بھارت کی سرکاری کرنسی کیا ہے؟",
+    "options_ur": {
+      "a": "روپیہ",
+      "b": "ڈالر",
+      "c": "ریال",
+      "d": "دینار"
+    }
+  },
+  "q78": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Leonardo da Vinci",
+      "b": "Michelangelo",
+      "c": "Raphael",
+      "d": "Vincent van Gogh"
+    },
+    "question": "Who painted the ceiling of the Sistine Chapel?",
+    "question_ur": "سسٹین چیپل (Sistine Chapel) کی چھت کس نے پینٹ کی؟",
+    "options_ur": {
+      "a": "لیونارڈو ڈا ونچی",
+      "b": "مائیکل اینجلو",
+      "c": "رافیل",
+      "d": "ونسنٹ وان گوگ"
+    }
+  },
+  "q79": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Drum",
+      "b": "Flute",
+      "c": "Trumpet",
+      "d": "Violin"
+    },
+    "question": "Which musical instrument is typically played by blowing air across a hole near one end?",
+    "question_ur": "کون سا موسیقی کا آلہ عام طور پر ایک سرے کے قریب سوراخ میں ہوا پھونک کر بجایا جاتا ہے؟",
+    "options_ur": {
+      "a": "ڈھول",
+      "b": "بانسری (Flute)",
+      "c": "ٹرمپٹ",
+      "d": "وائلن"
+    }
+  },
+  "q80": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Mandarin Chinese",
+      "b": "English",
+      "c": "Spanish",
+      "d": "Hindi"
+    },
+    "question": "Which language has the most native speakers in the world?",
+    "question_ur": "دنیا میں سب سے زیادہ مادری زبان بولنے والے کس زبان کے ہیں؟",
+    "options_ur": {
+      "a": "مینڈارن چینی",
+      "b": "انگریزی",
+      "c": "ہسپانوی",
+      "d": "ہندی"
+    }
+  },
+  "q81": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Nobel Committee",
+      "b": "United Nations",
+      "c": "International Olympic Committee",
+      "d": "UNESCO"
+    },
+    "question": "Which body is responsible for awarding the Nobel Prizes each year?",
+    "question_ur": "ہر سال نوبل انعامات دینے کا ذمہ دار ادارہ/کمیٹی کون سی ہے؟",
+    "options_ur": {
+      "a": "نوبل کمیٹی",
+      "b": "اقوامِ متحدہ",
+      "c": "انٹرنیشنل اولمپک کمیٹی",
+      "d": "یونیسکو"
+    }
+  },
+  "q82": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Statue of Liberty",
+      "b": "Eiffel Tower",
+      "c": "Christ the Redeemer",
+      "d": "Colosseum"
+    },
+    "question": "Which famous statue, a gift from France, stands on Liberty Island in New York Harbor?",
+    "question_ur": "فرانس کی طرف سے تحفہ دیا گیا کون سا مشہور مجسمہ نیویارک ہاربر کے لبرٹی آئی لینڈ پر کھڑا ہے؟",
+    "options_ur": {
+      "a": "اسٹیچو آف لبرٹی",
+      "b": "ایفل ٹاور",
+      "c": "کرائسٹ دی ریڈیمر",
+      "d": "کولوزیم"
+    }
+  },
+  "q83": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Golf",
+      "b": "Tennis",
+      "c": "Cricket",
+      "d": "Rugby"
+    },
+    "question": "Which sport is played at the tournament known as 'The Masters'?",
+    "question_ur": "'دی ماسٹرز' (The Masters) نامی ٹورنامنٹ میں کون سا کھیل کھیلا جاتا ہے؟",
+    "options_ur": {
+      "a": "گولف",
+      "b": "ٹینس",
+      "c": "کرکٹ",
+      "d": "رگبی"
+    }
+  },
+  "q84": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Nitrogen",
+      "b": "Oxygen",
+      "c": "Carbon dioxide",
+      "d": "Argon"
+    },
+    "question": "Which gas do nitrogen-fixing bacteria convert into ammonia compounds?",
+    "question_ur": "نائٹروجن فکس کرنے والے بیکٹیریا کس گیس کو امونیا مرکبات میں تبدیل کرتے ہیں؟",
+    "options_ur": {
+      "a": "نائٹروجن",
+      "b": "آکسیجن",
+      "c": "کاربن ڈائی آکسائیڈ",
+      "d": "آرگون"
+    }
+  },
+  "q85": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "52",
+      "b": "48",
+      "c": "50",
+      "d": "54"
+    },
+    "question": "How many weeks are there approximately in one year?",
+    "question_ur": "ایک سال میں تقریباً کتنے ہفتے ہوتے ہیں؟",
+    "options_ur": {
+      "a": "52",
+      "b": "48",
+      "c": "50",
+      "d": "54"
+    }
+  },
+  "q86": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Arabic",
+      "b": "French",
+      "c": "Persian",
+      "d": "Turkish"
+    },
+    "question": "What is the main language spoken in Egypt and most of the Middle East?",
+    "question_ur": "مصر اور مشرقِ وسطیٰ کے بیشتر حصوں میں بولی جانے والی بنیادی زبان کون سی ہے؟",
+    "options_ur": {
+      "a": "عربی",
+      "b": "فرانسیسی",
+      "c": "فارسی",
+      "d": "ترکی"
+    }
+  },
+  "q87": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Thermometer",
+      "b": "Barometer",
+      "c": "Hygrometer",
+      "d": "Anemometer"
+    },
+    "question": "Which instrument is used to measure atmospheric pressure?",
+    "question_ur": "فضائی دباؤ ناپنے کے لیے کون سا آلہ استعمال ہوتا ہے؟",
+    "options_ur": {
+      "a": "تھرمامیٹر",
+      "b": "بیرومیٹر",
+      "c": "ہائیگرومیٹر",
+      "d": "انیومومیٹر"
+    }
+  },
+  "q88": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "5",
+      "b": "6",
+      "c": "4",
+      "d": "7"
+    },
+    "question": "How many sides does a pentagon have?",
+    "question_ur": "مخمس (پینٹاگون) کے کتنے ضلعے ہوتے ہیں؟",
+    "options_ur": {
+      "a": "5",
+      "b": "6",
+      "c": "4",
+      "d": "7"
+    }
+  },
+  "q89": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Leaves",
+      "b": "Roots",
+      "c": "Stem",
+      "d": "Seeds"
+    },
+    "question": "Which part of a plant primarily carries out photosynthesis to make food?",
+    "question_ur": "پودے کا کون سا حصہ بنیادی طور پر خوراک بنانے کے لیے ضیائی تالیف کرتا ہے؟",
+    "options_ur": {
+      "a": "پتے",
+      "b": "جڑیں",
+      "c": "تنا",
+      "d": "بیج"
+    }
+  },
+  "q90": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Yuan",
+      "b": "Yen",
+      "c": "Won",
+      "d": "Ringgit"
+    },
+    "question": "What is the official currency of China?",
+    "question_ur": "چین کی سرکاری کرنسی کیا ہے؟",
+    "options_ur": {
+      "a": "یوان",
+      "b": "ین",
+      "c": "وون",
+      "d": "رنگٹ"
+    }
+  },
+  "q91": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Pacific Ocean",
+      "b": "Atlantic Ocean",
+      "c": "Indian Ocean",
+      "d": "Arctic Ocean"
+    },
+    "question": "Which is the deepest ocean in the world?",
+    "question_ur": "دنیا کا سب سے گہرا سمندر کون سا ہے؟",
+    "options_ur": {
+      "a": "بحر الکاہل (Pacific Ocean)",
+      "b": "بحر اوقیانوس (Atlantic Ocean)",
+      "c": "بحر ہند (Indian Ocean)",
+      "d": "بحر منجمد شمالی (Arctic Ocean)"
+    }
+  },
+  "q92": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Ant",
+      "b": "Bee",
+      "c": "Spider",
+      "d": "Termite"
+    },
+    "question": "Which insect is well known for its complex social colonies with a queen, workers, and drones?",
+    "question_ur": "کون سا کیڑا ملکہ، کارکنوں اور ڈرونز والی پیچیدہ سماجی کالونیوں کے لیے مشہور ہے؟",
+    "options_ur": {
+      "a": "چیونٹی",
+      "b": "شہد کی مکھی",
+      "c": "مکڑی",
+      "d": "دیمک"
+    }
+  },
+  "q93": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "July",
+      "b": "January",
+      "c": "March",
+      "d": "October"
+    },
+    "question": "Which month is named after the Roman general Julius Caesar?",
+    "question_ur": "کس مہینے کا نام رومی جرنیل جولیس سیزر کے نام پر رکھا گیا ہے؟",
+    "options_ur": {
+      "a": "جولائی",
+      "b": "جنوری",
+      "c": "مارچ",
+      "d": "اکتوبر"
+    }
+  },
+  "q94": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Puppy",
+      "b": "Kitten",
+      "c": "Cub",
+      "d": "Fawn"
+    },
+    "question": "What is a baby dog commonly called?",
+    "question_ur": "کتے کے بچے کو عام طور پر کیا کہا جاتا ہے؟",
+    "options_ur": {
+      "a": "پپی (Puppy)",
+      "b": "کِٹن (Kitten)",
+      "c": "کب (Cub)",
+      "d": "فان (Fawn)"
+    }
+  },
+  "q95": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Telescope",
+      "b": "Microscope",
+      "c": "Camera",
+      "d": "Periscope"
+    },
+    "question": "Which device is used to view distant objects, such as stars and planets, up close?",
+    "question_ur": "دور کی چیزوں جیسے ستاروں اور سیاروں کو قریب سے دیکھنے کے لیے کون سا آلہ استعمال ہوتا ہے؟",
+    "options_ur": {
+      "a": "ٹیلی سکوپ",
+      "b": "مائیکروسکوپ",
+      "c": "کیمرہ",
+      "d": "پیری سکوپ"
+    }
+  },
+  "q96": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Iron",
+      "b": "Aluminium",
+      "c": "Copper",
+      "d": "Gold"
+    },
+    "question": "Which metal is most commonly used to make magnets, along with nickel and cobalt?",
+    "question_ur": "نکل اور کوبالٹ کے ساتھ مقناطیس بنانے کے لیے سب سے زیادہ کون سی دھات استعمال ہوتی ہے؟",
+    "options_ur": {
+      "a": "لوہا",
+      "b": "ایلومینیم",
+      "c": "تانبا",
+      "d": "سونا"
+    }
+  },
+  "q97": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "52",
+      "b": "48",
+      "c": "54",
+      "d": "40"
+    },
+    "question": "How many cards are there in a standard deck of playing cards (excluding jokers)?",
+    "question_ur": "تاش کے معیاری ڈیک میں (جوکرز کے علاوہ) کتنے پتے ہوتے ہیں؟",
+    "options_ur": {
+      "a": "52",
+      "b": "48",
+      "c": "54",
+      "d": "40"
+    }
+  },
+  "q98": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Carbon",
+      "b": "Oxygen",
+      "c": "Hydrogen",
+      "d": "Nitrogen"
+    },
+    "question": "Which element has the chemical symbol 'C'?",
+    "question_ur": "کس عنصر کی کیمیائی علامت 'C' ہے؟",
+    "options_ur": {
+      "a": "کاربن",
+      "b": "آکسیجن",
+      "c": "ہائیڈروجن",
+      "d": "نائٹروجن"
+    }
+  },
+  "q99": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "William Shakespeare",
+      "b": "Charles Dickens",
+      "c": "Jane Austen",
+      "d": "Mark Twain"
+    },
+    "question": "Who wrote the play 'Hamlet'?",
+    "question_ur": "ڈرامہ 'ہیملیٹ' (Hamlet) کس نے لکھا؟",
+    "options_ur": {
+      "a": "ولیم شیکسپیئر",
+      "b": "چارلس ڈکنز",
+      "c": "جین آسٹن",
+      "d": "مارک ٹوین"
+    }
+  },
+  "q100": {
+    "categoryId": "general",
+    "isActive": true,
+    "options": {
+      "a": "Giraffe",
+      "b": "Elephant",
+      "c": "Ostrich",
+      "d": "Horse"
+    },
+    "question": "Which is the tallest living land animal in the world?",
+    "question_ur": "دنیا کا سب سے لمبا زندہ زمینی جانور کون سا ہے؟",
+    "options_ur": {
+      "a": "زرافہ",
+      "b": "ہاتھی",
+      "c": "شتر مرغ",
+      "d": "گھوڑا"
+    }
+  }
+}
