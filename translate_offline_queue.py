@@ -2,135 +2,13 @@ from datetime import datetime, timezone, timedelta
 import json
 import os
 import re
+from deep_translator import GoogleTranslator
 
 QUESTIONS_FILE = "questions_3925.json"
 ANSWERS_FILE = "answerKeys_3925.json"
 REVIEW_FILE = "needs_api_review.json"
 
 MAX_ITEMS_PER_RUN = int(os.environ.get("MAX_ITEMS_PER_RUN", "150"))
-
-# Basic offline word map (kept clean and English-only for safe processing)
-BASIC_WORD_MAP = {
-    "what": "what",
-    "is": "is",
-    "are": "are",
-    "the": "the",
-    "a": "a",
-    "an": "an",
-    "of": "of",
-    "in": "in",
-    "on": "on",
-    "to": "to",
-    "for": "for",
-    "and": "and",
-    "or": "or",
-    "which": "which",
-    "who": "who",
-    "where": "where",
-    "when": "when",
-    "how": "how",
-    "many": "many",
-    "much": "much",
-    "capital": "capital",
-    "country": "country",
-    "city": "city",
-    "river": "river",
-    "mountain": "mountain",
-    "ocean": "ocean",
-    "planet": "planet",
-    "sun": "sun",
-    "moon": "moon",
-    "earth": "earth",
-    "water": "water",
-    "air": "air",
-    "fire": "fire",
-    "light": "light",
-    "sound": "sound",
-    "speed": "speed",
-    "time": "time",
-    "day": "day",
-    "night": "night",
-    "year": "year",
-    "month": "month",
-    "week": "week",
-    "hour": "hour",
-    "minute": "minute",
-    "second": "second",
-    "square": "square",
-    "cube": "cube",
-    "area": "area",
-    "perimeter": "perimeter",
-    "number": "number",
-    "numbers": "numbers",
-    "sum": "sum",
-    "average": "average",
-    "mean": "mean",
-    "true": "true",
-    "false": "false",
-    "all": "all",
-    "none": "none",
-    "both": "both",
-    "first": "first",
-    "last": "last",
-    "largest": "largest",
-    "smallest": "smallest",
-    "longest": "longest",
-    "shortest": "shortest",
-    "highest": "highest",
-    "deepest": "deepest",
-    "book": "book",
-    "author": "author",
-    "language": "language",
-    "history": "history",
-    "science": "science",
-    "math": "math",
-    "mathematics": "mathematics",
-    "gas": "gas",
-    "metal": "metal",
-    "plant": "plant",
-    "animal": "animal",
-    "human": "human",
-    "body": "body",
-    "heart": "heart",
-    "brain": "brain",
-    "blood": "blood",
-    "eye": "eye",
-    "ear": "ear",
-    "hand": "hand",
-    "foot": "foot",
-}
-
-COMPLEX_TERMS = {
-    "photosynthesis",
-    "mitochondria",
-    "thermodynamics",
-    "electromagnetism",
-    "stoichiometry",
-    "chromosome",
-    "nucleotide",
-    "equilibrium",
-    "jurisprudence",
-    "constitutional",
-    "macroeconomics",
-    "microeconomics",
-    "epistemology",
-    "existentialism",
-    "cryptography",
-    "algorithm",
-    "neural",
-    "quantum",
-    "velocity",
-    "acceleration",
-    "momentum",
-    "viscosity",
-    "osmosis",
-    "mitosis",
-    "meiosis",
-    "tectonic",
-    "stratosphere",
-    "troposphere",
-    "biodiversity",
-}
 
 
 def now_pkt_iso() -> str:
@@ -150,7 +28,22 @@ def load_json(path: str, default):
 
 def save_json(path: str, data) -> None:
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=True, indent=2)
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+def get_valid_question_ids(questions_data: dict, answers_data: dict) -> set:
+    """
+    Return only IDs that belong to questions_3925.json and explicitly exclude
+    any keys that only exist in answerKeys_3925.json.
+    """
+    answer_only_keys = set(answers_data.keys()) - set(questions_data.keys()) if isinstance(answers_data, dict) else set()
+    valid_ids = set()
+    for q_id, item in questions_data.items():
+        if q_id in answer_only_keys:
+            continue
+        if isinstance(item, dict) and "question" in item and "options" in item:
+            valid_ids.add(q_id)
+    return valid_ids
 
 
 def has_complete_urdu(item: dict) -> bool:
@@ -160,7 +53,7 @@ def has_complete_urdu(item: dict) -> bool:
     opts_ur = item.get("options_ur")
     if not isinstance(q_ur, str) or not q_ur.strip():
         return False
-    if not isinstance(opts_ur, dict):
+    if not isinstance(opts_ur, dict) or not item["options"]:
         return False
     for k in item["options"].keys():
         v = opts_ur.get(k)
@@ -169,42 +62,39 @@ def has_complete_urdu(item: dict) -> bool:
     return True
 
 
-def try_offline_translate_text(text: str):
-    """
-    Checks whether a text can be safely handled offline without API review.
-    Returns (text_value, is_reliable).
-    """
+def is_translation_reliable(source_text: str, translated_text: str) -> bool:
+    src = str(source_text).strip()
+    if not src:
+        return False
+    # Pure numbers/symbols/formulas can stay as-is
+    if re.fullmatch(r"[0-9\.\+\-\×\*\/\=\(\)\s%°]+", src):
+        return True
+    if not isinstance(translated_text, str):
+        return False
+    tr = translated_text.strip()
+    if not tr:
+        return False
+    # If a multi-word English phrase came back completely unchanged in Latin letters, flag for API review
+    has_latin_words = bool(re.search(r"[A-Za-z]{3,}", src))
+    unchanged_latin = bool(re.fullmatch(r"[A-Za-z0-9\s\.,\?\-':/()]+", tr))
+    if has_latin_words and unchanged_latin and tr.lower() == src.lower():
+        return False
+    return True
+
+
+def translate_to_urdu(text: str, translator: GoogleTranslator):
     cleaned = str(text).strip()
     if not cleaned:
         return None, False
-
     if re.fullmatch(r"[0-9\.\+\-\×\*\/\=\(\)\s%°]+", cleaned):
         return cleaned, True
-
-    lower = cleaned.lower()
-    for term in COMPLEX_TERMS:
-        if term in lower:
-            return None, False
-
-    tokens = re.findall(r"[A-Za-z']+|[0-9]+(?:\.[0-9]+)?|[^\w\s]", cleaned)
-    word_tokens = [t for t in tokens if re.fullmatch(r"[A-Za-z']+", t)]
-    if not word_tokens:
-        return cleaned, True
-
-    known_count = 0
-    for tok in tokens:
-        if re.fullmatch(r"[A-Za-z']+", tok):
-            w_low = tok.lower().rstrip("s") if len(tok) > 3 and tok.lower().endswith("s") else tok.lower()
-            mapped = BASIC_WORD_MAP.get(tok.lower()) or BASIC_WORD_MAP.get(w_low)
-            if mapped is not None:
-                known_count += 1
-            else:
-                return None, False
-
-    if known_count == len(word_tokens):
-        return cleaned, True
-
-    return None, False
+    try:
+        translated = translator.translate(cleaned)
+        if is_translation_reliable(cleaned, translated):
+            return translated.strip(), True
+        return None, False
+    except Exception:
+        return None, False
 
 
 def main() -> None:
@@ -212,16 +102,19 @@ def main() -> None:
         print(f"{QUESTIONS_FILE} not found.")
         return
 
-    if os.path.exists(ANSWERS_FILE):
-        _ = load_json(ANSWERS_FILE, {})
-
     questions_data = load_json(QUESTIONS_FILE, {})
-    review_state = load_json(REVIEW_FILE, {"pending_ids": [], "items": {}, "last_updated_pkt": None})
+    answers_data = load_json(ANSWERS_FILE, {})
+    if not isinstance(questions_data, dict):
+        print(f"{QUESTIONS_FILE} is not a valid JSON object.")
+        return
 
-    pending_set = set(review_state.get("pending_ids", []))
-    review_items = review_state.get("items", {})
-    if not isinstance(review_items, dict):
-        review_items = {}
+    valid_q_ids = get_valid_question_ids(questions_data, answers_data)
+
+    review_state = load_json(REVIEW_FILE, {"pending_ids": [], "last_updated_pkt": None})
+    # Strip any accidental answer-key-only IDs from pending_ids
+    pending_set = {qid for qid in review_state.get("pending_ids", []) if qid in valid_q_ids}
+
+    translator = GoogleTranslator(source="en", target="ur")
 
     processed_count = 0
     offline_done = 0
@@ -229,22 +122,25 @@ def main() -> None:
     questions_modified = False
 
     for q_id, item in questions_data.items():
+        if q_id not in valid_q_ids:
+            continue
         if processed_count >= MAX_ITEMS_PER_RUN:
             break
         if has_complete_urdu(item):
+            pending_set.discard(q_id)
             continue
 
         processed_count += 1
         q_en = str(item.get("question", "")).strip()
         opts_en = item.get("options", {})
 
-        q_ur, q_ok = try_offline_translate_text(q_en)
+        q_ur, q_ok = translate_to_urdu(q_en, translator)
         opts_ur = {}
         all_opts_ok = isinstance(opts_en, dict) and len(opts_en) > 0
 
         if q_ok and all_opts_ok:
             for k, v in opts_en.items():
-                v_ur, v_ok = try_offline_translate_text(str(v))
+                v_ur, v_ok = translate_to_urdu(str(v), translator)
                 if not v_ok:
                     all_opts_ok = False
                     break
@@ -255,30 +151,25 @@ def main() -> None:
             item["options_ur"] = opts_ur
             questions_modified = True
             offline_done += 1
-            if q_id in pending_set:
-                pending_set.remove(q_id)
-            review_items.pop(q_id, None)
+            pending_set.discard(q_id)
         else:
             pending_set.add(q_id)
-            review_items[q_id] = {
-                "question": q_en,
-                "options": opts_en,
-                "reason": "offline_translation_uncertain",
-            }
             queued_for_api += 1
 
     if questions_modified:
         save_json(QUESTIONS_FILE, questions_data)
 
-    review_state["pending_ids"] = sorted(list(pending_set))
-    review_state["items"] = review_items
-    review_state["last_updated_pkt"] = now_pkt_iso()
+    clean_pending_ids = sorted(list(pending_set & valid_q_ids))
+    review_state = {
+        "pending_ids": clean_pending_ids,
+        "last_updated_pkt": now_pkt_iso(),
+    }
     save_json(REVIEW_FILE, review_state)
 
     print(
         f"Offline pass done. Checked: {processed_count}, "
-        f"Handled offline: {offline_done}, Added to API review queue: {queued_for_api}, "
-        f"Total pending in queue: {len(review_state['pending_ids'])}"
+        f"Translated offline: {offline_done}, Sent to API queue: {queued_for_api}, "
+        f"Total pending question IDs: {len(clean_pending_ids)}"
     )
 
 
