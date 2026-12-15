@@ -8,7 +8,14 @@
       "c": "Europe",
       "d": "North America"
     },
-    "question": "What is the largest continent by area?"
+    "question": "What is the largest continent by area?",
+    "question_ur": "رقبے کے لحاظ سے سب سے بڑا براعظم کون سا ہے؟",
+    "options_ur": {
+      "a": "افریقہ",
+      "b": "ایشیا",
+      "c": "یورپ",
+      "d": "شمالی امریکہ"
+    }
   },
   "g2": {
     "categoryId": "geography",
@@ -107,7 +114,14 @@
       "c": "United States",
       "d": "Finland"
     },
-    "question": "Which country has the most natural lakes in the world?"
+    "question": "Which country has the most natural lakes in the world?",
+    "question_ur": "کس ملک میں دنیا میں سب سے زیادہ قدرتی جھیلیں ہیں؟",
+    "options_ur": {
+      "a": "روس",
+      "b": "کینیڈا",
+      "c": "امریکہ",
+      "d": "فن لینڈ"
+    }
   },
   "g11": {
     "categoryId": "geography",
@@ -118,7 +132,14 @@
       "c": "Canberra",
       "d": "Perth"
     },
-    "question": "What is the capital city of Australia?"
+    "question": "What is the capital city of Australia?",
+    "question_ur": "آسٹریلیا کا دارالحکومت کون سا شہر ہے؟",
+    "options_ur": {
+      "a": "سڈنی",
+      "b": "میلبورن",
+      "c": "کینبرا",
+      "d": "پرتھ"
+    }
   },
   "g12": {
     "categoryId": "geography",
@@ -129,7 +150,14 @@
       "c": "Arctic Ocean",
       "d": "Pacific Ocean"
     },
-    "question": "Which ocean is the largest in the world?"
+    "question": "Which ocean is the largest in the world?",
+    "question_ur": "دنیا کا سب سے بڑا سمندر (اوقیانوس) کون سا ہے؟",
+    "options_ur": {
+      "a": "بحر اوقیانوس",
+      "b": "بحر ہند",
+      "c": "بحر منجمد شمالی",
+      "d": "بحر الکاہل"
+    }
   },
   "g13": {
     "categoryId": "geography",
@@ -140,7 +168,14 @@
       "c": "Thailand",
       "d": "South Korea"
     },
-    "question": "Which country is known as the Land of the Rising Sun?"
+    "question": "Which country is known as the Land of the Rising Sun?",
+    "question_ur": "کون سا ملک 'سرزمینِ ابھرتا ہوا سورج' (Land of the Rising Sun) کہلاتا ہے؟",
+    "options_ur": {
+      "a": "چین",
+      "b": "جاپان",
+      "c": "تھائی لینڈ",
+      "d": "جنوبی کوریا"
+    }
   },
   "g14": {
     "categoryId": "geography",
@@ -151,7 +186,14 @@
       "c": "Rome",
       "d": "Naples"
     },
-    "question": "What is the capital city of Italy?"
+    "question": "What is the capital city of Italy?",
+    "question_ur": "اٹلی کا دارالحکومت کون سا شہر ہے؟",
+    "options_ur": {
+      "a": "میلان",
+      "b": "وینس",
+      "c": "روم",
+      "d": "نیپلز"
+    }
   },
   "g15": {
     "categoryId": "geography",
@@ -162,7 +204,14 @@
       "c": "Ethiopia",
       "d": "South Africa"
     },
-    "question": "Which country has the largest population of any country in Africa?"
+    "question": "Which country has the largest population of any country in Africa?",
+    "question_ur": "افریقہ میں کس ملک کی آبادی سب سے زیادہ ہے؟",
+    "options_ur": {
+      "a": "مصر",
+      "b": "نائجیریا",
+      "c": "ایتھوپیا",
+      "d": "جنوبی افریقہ"
+    }
   },
   "g16": {
     "categoryId": "geography",
@@ -173,7 +222,14 @@
       "c": "Kangchenjunga",
       "d": "Mount Kilimanjaro"
     },
-    "question": "What is the tallest mountain in the world?"
+    "question": "What is the tallest mountain in the world?",
+    "question_ur": "دنیا کا سب سے اونچا پہاڑ کون سا ہے؟",
+    "options_ur": {
+      "a": "کے ٹو (K2)",
+      "b": "ماؤنٹ ایورسٹ",
+      "c": "کنگن جن گا۔",
+      "d": "ماؤنٹ کিলি منجارو"
+    }
   },
   "g17": {
     "categoryId": "geography",
@@ -184,7 +240,14 @@
       "c": "Spain",
       "d": "Italy"
     },
-    "question": "Which country is both in Europe and Asia?"
+    "question": "Which country is both in Europe and Asia?",
+    "question_ur": "کون سا ملک یورپ اور ایشیا دونوں میں واقع ہے؟",
+    "options_ur": {
+      "a": "ترکی",
+      "b": "یونان",
+      "c": "اسپین",
+      "d": "اٹلی"
+    }
   },
   "g18": {
     "categoryId": "geography",
@@ -195,7 +258,14 @@
       "c": "Berlin",
       "d": "Frankfurt"
     },
-    "question": "What is the capital city of Germany?"
+    "question": "What is the capital city of Germany?",
+    "question_ur": "جرمنی کا دارالحکومت کون سا شہر ہے؟",
+    "options_ur": {
+      "a": "میونخ",
+      "b": "ہیمبرگ",
+      "c": "برلن",
+      "d": "فرینکفرٹ"
+    }
   },
   "g19": {
     "categoryId": "geography",
