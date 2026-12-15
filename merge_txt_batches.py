@@ -26,14 +26,16 @@ def parse_txt_file(txt_path):
 
     updates = {}
     blocks = re.split(r"\n\s*\n+", content.strip())
-    for block in blocks:
+    for idx, block in enumerate(blocks, start=1):
         id_match = re.search(
             r"(?:^|\n)\s*(?:ID|Q_ID|Question\s*ID)\s*[:\-]\s*([^\n]+)",
             block,
             re.IGNORECASE,
         )
         if not id_match:
+            print(f"[WARN] {txt_path} block #{idx}: missing ID, skipped.")
             continue
+
         qid = id_match.group(1).strip()
 
         q_ur_match = re.search(
@@ -42,7 +44,7 @@ def parse_txt_file(txt_path):
             re.IGNORECASE,
         )
         entry = {}
-        if q_ur_match:
+        if q_ur_match and q_ur_match.group(1).strip():
             entry["question_ur"] = q_ur_match.group(1).strip()
 
         opts_ur = {}
@@ -51,13 +53,19 @@ def parse_txt_file(txt_path):
             block,
             re.IGNORECASE,
         ):
-            opts_ur[opt_match.group(1).strip()] = opt_match.group(2).strip()
+            opt_key = opt_match.group(1).strip()
+            opt_val = opt_match.group(2).strip()
+            if opt_key and opt_val:
+                opts_ur[opt_key] = opt_val
 
         if opts_ur:
             entry["options_ur"] = opts_ur
 
-        if entry:
-            updates[qid] = entry
+        if not entry:
+            print(f"[WARN] {txt_path} ID '{qid}': no valid Urdu question or options found, skipped.")
+            continue
+
+        updates[qid] = entry
 
     return updates
 
@@ -79,27 +87,67 @@ def main():
         return
 
     total_updated = 0
+    skipped_already_done = 0
+    skipped_missing_id = 0
+
     for txt_path in txt_files:
         file_updates = parse_txt_file(txt_path)
         for qid, patch in file_updates.items():
             if qid in protected_keys:
+                print(f"[SKIP] '{qid}' is protected by answer keys.")
                 continue
-            if qid not in questions_data or not isinstance(questions_data[qid], dict):
-                questions_data[qid] = {}
 
+            if qid not in questions_data or not isinstance(questions_data[qid], dict):
+                print(f"[WARN] '{qid}' not found in {QUESTIONS_FILE}, skipped.")
+                skipped_missing_id += 1
+                continue
+
+            existing_item = questions_data[qid]
+
+            has_existing_q_ur = (
+                isinstance(existing_item.get("question_ur"), str)
+                and existing_item["question_ur"].strip() != ""
+            )
+            has_existing_opts_ur = (
+                isinstance(existing_item.get("options_ur"), dict)
+                and len(existing_item["options_ur"]) > 0
+            )
+
+            if has_existing_q_ur or has_existing_opts_ur:
+                skipped_already_done += 1
+                continue
+
+            valid_orig_opts = (
+                set(existing_item["options"].keys())
+                if isinstance(existing_item.get("options"), dict)
+                else set()
+            )
+
+            item_changed = False
             if "question_ur" in patch and patch["question_ur"]:
-                questions_data[qid]["question_ur"] = patch["question_ur"]
-                total_updated += 1
+                existing_item["question_ur"] = patch["question_ur"]
+                item_changed = True
 
             if "options_ur" in patch and isinstance(patch["options_ur"], dict):
-                existing_opts = questions_data[qid].get("options_ur")
-                if not isinstance(existing_opts, dict):
-                    existing_opts = {}
-                existing_opts.update(patch["options_ur"])
-                questions_data[qid]["options_ur"] = existing_opts
+                filtered_opts = {
+                    k: v
+                    for k, v in patch["options_ur"].items()
+                    if (not valid_orig_opts or k in valid_orig_opts) and str(v).strip()
+                }
+                if filtered_opts:
+                    existing_item["options_ur"] = filtered_opts
+                    item_changed = True
+
+            if item_changed:
+                total_updated += 1
 
     save_json(QUESTIONS_FILE, questions_data)
-    print(f"Processed {len(txt_files)} TXT file(s). Updated items: {total_updated}")
+    print(
+        f"Processed {len(txt_files)} TXT file(s). "
+        f"Newly updated: {total_updated}, "
+        f"Skipped (already had Urdu): {skipped_already_done}, "
+        f"Skipped (ID not in {QUESTIONS_FILE}): {skipped_missing_id}"
+    )
 
 
 if __name__ == "__main__":
