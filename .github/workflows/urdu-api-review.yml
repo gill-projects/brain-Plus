@@ -26,6 +26,8 @@ jobs:
       - name: Run manual API review on queued questions
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: "gemini-3.5-flash-lite"
+          MAX_API_ITEMS: ${{ inputs.max_api_items }}
           MAX_API_ITEMS_PER_RUN: ${{ inputs.max_api_items }}
         run: python translate_api_review.py
 
