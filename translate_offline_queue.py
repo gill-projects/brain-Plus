@@ -9,8 +9,8 @@ QUESTIONS_FILE = "questions_3925.json"
 ANSWERS_FILE = "answerKeys_3925.json"
 REVIEW_FILE = "needs_api_review.json"
 
-MAX_ITEMS_PER_RUN = int(os.environ.get("MAX_ITEMS_PER_RUN", "150"))
-REQUEST_DELAY = float(os.environ.get("REQUEST_DELAY", "0.2"))
+MAX_ITEMS_PER_RUN = int(os.environ.get("MAX_ITEMS_PER_RUN", "50"))
+REQUEST_DELAY = float(os.environ.get("REQUEST_DELAY", "0.5"))
 
 
 def now_pkt_iso() -> str:
@@ -23,8 +23,8 @@ def load_json(path: str, default):
         try:
             with open(path, "r", encoding="utf-8") as f:
                 return json.load(f)
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[OFFLINE ERROR] Could not read {path}: {exc}")
     return default
 
 
@@ -36,7 +36,7 @@ def save_json(path: str, data) -> None:
 def get_valid_question_ids(questions_data: dict, answers_data: dict) -> set:
     answer_only_keys = (
         set(answers_data.keys()) - set(questions_data.keys())
-        if isinstance(answers_data, dict)
+        if isinstance(answers_data, dict) and isinstance(questions_data, dict)
         else set()
     )
     valid_ids = set()
@@ -64,26 +64,16 @@ def has_complete_urdu(item: dict) -> bool:
     return True
 
 
-def is_translation_acceptable(source_text: str, translated_text: str) -> bool:
-    src = str(source_text).strip()
-    if not src:
-        return False
-    # Numbers, symbols, or formulas can stay as-is
-    if re.fullmatch(r"[0-9\.\+\-\×\*\/\=\(\)\s%°]+", src):
-        return True
-    if not isinstance(translated_text, str):
-        return False
-    tr = translated_text.strip()
-    if not tr:
-        return False
-    return True
+def is_pure_number_or_symbol(text: str) -> bool:
+    return bool(re.fullmatch(r"[0-9\.\+\-\×\*\/\=\(\)\s%°]+", text.strip()))
 
 
-def translate_to_urdu(text: str, translator: GoogleTranslator):
+def translate_to_urdu(text: str, translator: GoogleTranslator, label: str = "text"):
     cleaned = str(text).strip()
     if not cleaned:
+        print(f"[OFFLINE WARN] Empty {label}, skipping.")
         return None, False
-    if re.fullmatch(r"[0-9\.\+\-\×\*\/\=\(\)\s%°]+", cleaned):
+    if is_pure_number_or_symbol(cleaned):
         return cleaned, True
 
     for attempt in range(1, 3):
@@ -91,24 +81,26 @@ def translate_to_urdu(text: str, translator: GoogleTranslator):
             translated = translator.translate(cleaned)
             if REQUEST_DELAY > 0:
                 time.sleep(REQUEST_DELAY)
-            if is_translation_acceptable(cleaned, translated):
+            if isinstance(translated, str) and translated.strip():
                 return translated.strip(), True
+            print(f"[OFFLINE WARN] Empty translation returned for {label}: {cleaned[:60]!r}")
             return None, False
-        except Exception:
+        except Exception as exc:
+            print(f"[OFFLINE ERROR] Attempt {attempt} failed on {label}: {type(exc).__name__}: {exc}")
             if attempt < 2:
-                time.sleep(1.0)
+                time.sleep(1.5)
     return None, False
 
 
 def main() -> None:
     if not os.path.exists(QUESTIONS_FILE):
-        print(f"{QUESTIONS_FILE} not found.")
+        print(f"[OFFLINE ERROR] {QUESTIONS_FILE} not found.")
         return
 
     questions_data = load_json(QUESTIONS_FILE, {})
     answers_data = load_json(ANSWERS_FILE, {})
     if not isinstance(questions_data, dict):
-        print(f"{QUESTIONS_FILE} is not a valid JSON object.")
+        print(f"[OFFLINE ERROR] {QUESTIONS_FILE} is not a valid JSON object.")
         return
 
     valid_q_ids = get_valid_question_ids(questions_data, answers_data)
@@ -138,13 +130,16 @@ def main() -> None:
         q_en = str(item.get("question", "")).strip()
         opts_en = item.get("options", {})
 
-        q_ur, q_ok = translate_to_urdu(q_en, translator)
+        q_ur, q_ok = translate_to_urdu(q_en, translator, label=f"{q_id}:question")
         opts_ur = {}
         all_opts_ok = isinstance(opts_en, dict) and len(opts_en) > 0
 
+        if not all_opts_ok:
+            print(f"[OFFLINE WARN] {q_id} has invalid or empty options.")
+
         if q_ok and all_opts_ok:
             for k, v in opts_en.items():
-                v_ur, v_ok = translate_to_urdu(str(v), translator)
+                v_ur, v_ok = translate_to_urdu(str(v), translator, label=f"{q_id}:option:{k}")
                 if not v_ok:
                     all_opts_ok = False
                     break
@@ -156,9 +151,11 @@ def main() -> None:
             questions_modified = True
             offline_done += 1
             pending_set.discard(q_id)
+            print(f"[OFFLINE OK] Translated {q_id}")
         else:
             pending_set.add(q_id)
             queued_for_api += 1
+            print(f"[OFFLINE QUEUED] Sent {q_id} to {REVIEW_FILE}")
 
     if questions_modified:
         save_json(QUESTIONS_FILE, questions_data)
@@ -171,9 +168,9 @@ def main() -> None:
     save_json(REVIEW_FILE, review_state)
 
     print(
-        f"Offline pass done. Checked: {processed_count}, "
-        f"Translated offline: {offline_done}, Sent to API queue: {queued_for_api}, "
-        f"Total pending question IDs: {len(clean_pending_ids)}"
+        f"[OFFLINE SUMMARY] Checked: {processed_count}, "
+        f"Translated offline: {offline_done}, Queued for API: {queued_for_api}, "
+        f"Total pending IDs: {len(clean_pending_ids)}"
     )
 
 
