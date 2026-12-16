@@ -106,7 +106,7 @@
       min-height: 100vh;
     }
 
-    button, select, input {
+    button, select, input, textarea {
       font-family: inherit;
       color: inherit;
     }
@@ -119,15 +119,23 @@
       min-height: 42px;
     }
 
-    select {
-      cursor: pointer;
+    select, input[type="text"], textarea {
       border: 1px solid var(--border-strong);
       background: var(--surface);
       border-radius: var(--radius-sm);
-      padding: 7px 11px;
+      padding: 8px 12px;
       font-size: 13px;
-      font-weight: 600;
       min-height: 40px;
+    }
+
+    select {
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    textarea {
+      resize: vertical;
+      line-height: 1.5;
     }
 
     .skip-link {
@@ -170,7 +178,7 @@
       }
     }
 
-    button:disabled, select:disabled {
+    button:disabled, select:disabled, input:disabled, textarea:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
@@ -377,6 +385,16 @@
 
     .btn-success:hover:not(:disabled) {
       background: var(--accent-hover);
+    }
+
+    .btn-warning-outline {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border: 1px solid var(--warning-border);
+    }
+
+    .btn-warning-outline:hover:not(:disabled) {
+      filter: brightness(0.97);
     }
 
     .btn-danger-outline {
@@ -854,6 +872,12 @@
       color: var(--text-secondary);
     }
 
+    .question-text.urdu-q {
+      font-family: 'Noto Nastaliq Urdu', 'Inter', system-ui, sans-serif;
+      font-size: 19px;
+      line-height: 2.15;
+    }
+
     .options-list {
       display: flex;
       flex-direction: column;
@@ -864,7 +888,7 @@
     .option-btn {
       width: 100%;
       min-height: 56px;
-      line-height: 1.5;
+      line-height: 1.55;
       text-align: start;
       padding: 13px 16px;
       border-radius: var(--radius-sm);
@@ -877,6 +901,13 @@
       align-items: center;
       gap: 12px;
       transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .option-btn.urdu-opt {
+      font-family: 'Noto Nastaliq Urdu', 'Inter', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 2.05;
+      padding: 12px 16px;
     }
 
     .option-btn:hover:not(:disabled) {
@@ -932,6 +963,18 @@
       background: var(--warning-bg);
       border-color: var(--warning-border);
       color: var(--warning-text);
+    }
+
+    .feedback-success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .session-report-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
     }
 
     .session-footer {
@@ -1021,6 +1064,32 @@
       flex-wrap: wrap;
     }
 
+    .admin-box-card {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+
+    .admin-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .admin-box-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
     .inactive-drawer {
       border: 1px solid var(--danger-border);
       background: var(--danger-bg);
@@ -1078,9 +1147,28 @@
       gap: 14px;
     }
 
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-field label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
     .empty-state {
       text-align: center;
-      padding: 40px 20px;
+      padding: 32px 20px;
       border: 1px dashed var(--border-strong);
       border-radius: var(--radius-md);
       background: var(--surface);
@@ -1151,7 +1239,7 @@
     }
 
     .modal-dialog.small {
-      max-width: 460px;
+      max-width: 480px;
     }
 
     .modal-header {
@@ -1275,6 +1363,7 @@
       .main-container { padding: 20px 14px 104px; }
       .session-box { padding: 20px 16px; }
       .question-text { font-size: 16px; }
+      .question-text.urdu-q { font-size: 17px; }
       .modal-body { padding: 16px 18px; }
       .toast-container { bottom: 72px; }
       .bottom-nav-tab { font-size: 11px; padding: 6px 4px; }
@@ -1511,12 +1600,12 @@
           <div id="bookmarkedList" class="list-stack"></div>
         </div>
 
-        <!-- TAB 4: ABOUT (Top Dark Mode + Account Info + Privacy Policy + Delete My Data + Sign Out) -->
+        <!-- TAB 4: ABOUT (Top Dark Mode + Account Info + Credit Issue Report + Privacy Policy + Delete My Data + Sign Out) -->
         <div id="tabAboutPanel" class="hidden">
           <div class="section-header">
             <div>
               <h2 class="section-title">Account &amp; About</h2>
-              <p class="section-desc">Manage display theme, account details, privacy policy, data deletion, and sign out.</p>
+              <p class="section-desc">Manage display theme, account details, credit issue reports, privacy policy, data deletion, and sign out.</p>
             </div>
             <button id="aboutDarkModeToggleBtn" class="btn-ghost btn-sm" type="button" aria-label="Toggle dark mode" aria-pressed="false" title="Toggle dark mode">🌙 Dark Mode</button>
           </div>
@@ -1526,10 +1615,22 @@
               <div class="list-row-title" id="aboutAccountName">Player</div>
               <div class="list-row-meta" id="aboutAccountEmail">Email: —</div>
               <div class="list-row-meta" id="aboutAccountUid">UID: —</div>
+              <div class="list-row-meta" id="aboutAccountCredits">Current Credits: 0</div>
             </div>
             <div class="admin-actions">
               <button id="aboutPrivacyBtn" class="btn-secondary btn-sm" type="button">Privacy Policy</button>
               <button id="aboutFullInfoBtn" class="btn-ghost btn-sm" type="button">About InsightPlay</button>
+            </div>
+          </div>
+
+          <!-- Credit Issue / Lost Credit Report Card -->
+          <div class="list-row" style="margin-bottom:16px;">
+            <div>
+              <div class="list-row-title">Report Credit Issue / Missing Credits</div>
+              <div class="list-row-meta">If a question was flawed, left uncredited, or your earned credits were missed/lost, send a report for admin review.</div>
+            </div>
+            <div class="admin-actions">
+              <button id="openCreditReportModalBtn" class="btn-warning-outline btn-sm" type="button">Report Credit Issue</button>
             </div>
           </div>
 
@@ -1549,8 +1650,8 @@
         <div id="tabAdminPanel" class="hidden">
           <div class="section-header">
             <div>
-              <h2 class="section-title">Pending Submissions Review</h2>
-              <p class="section-desc">Approve credits (+10 per question) or mark submissions as unresolved.</p>
+              <h2 class="section-title">Admin Review &amp; Question Reports</h2>
+              <p class="section-desc">Approve credits (+10 per question), mark wrong answers unresolved, and inspect/fix player-reported questions.</p>
             </div>
             <button id="inactiveIndicatorBtn" class="btn-danger-outline btn-sm" type="button" aria-expanded="false" aria-controls="inactiveUsersBox" aria-label="Show users inactive for 90 days or more">
               Inactive (90d+): <span id="inactiveCountBadge">0</span>
@@ -1565,51 +1666,121 @@
             <div id="inactiveUsersList" class="list-stack"></div>
           </div>
 
-          <div class="admin-toolbar">
-            <div class="list-row-meta" id="adminSummaryText">0 pending submissions</div>
-            <div class="admin-actions">
-              <button id="smartAutoReviewBtn" class="btn-primary btn-sm" type="button" aria-label="Automatically review pending answers using the answer key" title="Correct answers receive credits; wrong answers become unresolved; missing keys stay pending">
-                Smart Auto-Review
-              </button>
-              <button id="creditAllBtn" class="btn-success btn-sm" type="button" aria-label="Credit only pending submissions that match the answer key" title="Only verified correct answers will be credited">
-                Credit for all
-              </button>
-              <button id="unresolvedAllBtn" class="btn-danger-outline btn-sm" type="button" aria-label="Mark only pending submissions that do not match the answer key as unresolved" title="Only verified wrong answers will be marked unresolved">
-                Unresolved for all
-              </button>
+          <!-- Reported Questions Box inside Review Tab -->
+          <div class="admin-box-card" aria-label="Reported questions box">
+            <div class="admin-box-header">
+              <div>
+                <div class="admin-box-title">Reported Questions (Wrong / Bad Translation)</div>
+                <div class="list-row-meta">Questions flagged by players during sessions. Edit question/Urdu translation, disable, or resolve.</div>
+              </div>
+              <div class="admin-actions">
+                <span id="reportedQuestionsCountBadge" class="badge badge-danger">0 Open Reports</span>
+                <select id="adminReportFilterSelect" aria-label="Filter reported questions">
+                  <option value="open">Open Reports</option>
+                  <option value="resolved">Resolved</option>
+                  <option value="all">All Reports</option>
+                </select>
+              </div>
             </div>
+            <div id="adminReportedQuestionsList" class="list-stack"></div>
           </div>
 
-          <div class="mode-bar" style="gap: 10px; flex-wrap: wrap;">
-            <input
-              id="adminSubSearchInput"
-              type="search"
-              placeholder="Search player or question..."
-              aria-label="Search pending submissions by player or question"
-              style="flex: 1; min-width: 200px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13px;"
-            />
-            <select id="adminSubFilterSelect" aria-label="Filter pending submissions by answer key status">
-              <option value="all">All Pending</option>
-              <option value="correct">Key Match (Eligible for Credit)</option>
-              <option value="wrong">Key Mismatch (Wrong)</option>
-              <option value="pending">Answer Key Missing</option>
-            </select>
-            <button id="resetAdminSubFiltersBtn" class="btn-ghost btn-sm" type="button">Reset Filters</button>
+          <!-- Pending Submissions Review -->
+          <div class="admin-box-card" aria-label="Pending submissions review">
+            <div class="admin-box-header">
+              <div>
+                <div class="admin-box-title">Pending Answer Submissions</div>
+                <div class="list-row-meta" id="adminSummaryText">0 pending submissions</div>
+              </div>
+              <div class="admin-actions">
+                <button id="smartAutoReviewBtn" class="btn-primary btn-sm" type="button" aria-label="Automatically review pending answers using the answer key" title="Correct answers receive credits; wrong answers become unresolved; missing keys stay pending">
+                  Smart Auto-Review
+                </button>
+                <button id="creditAllBtn" class="btn-success btn-sm" type="button" aria-label="Credit only pending submissions that match the answer key" title="Only verified correct answers will be credited">
+                  Credit for all
+                </button>
+                <button id="unresolvedAllBtn" class="btn-danger-outline btn-sm" type="button" aria-label="Mark only pending submissions that do not match the answer key as unresolved" title="Only verified wrong answers will be marked unresolved">
+                  Unresolved for all
+                </button>
+              </div>
+            </div>
+
+            <div class="mode-bar" style="gap: 10px; flex-wrap: wrap;">
+              <input
+                id="adminSubSearchInput"
+                type="search"
+                placeholder="Search player or question..."
+                aria-label="Search pending submissions by player or question"
+                style="flex: 1; min-width: 200px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13px;"
+              />
+              <select id="adminSubFilterSelect" aria-label="Filter pending submissions by answer key status">
+                <option value="all">All Pending</option>
+                <option value="correct">Key Match (Eligible for Credit)</option>
+                <option value="wrong">Key Mismatch (Wrong)</option>
+                <option value="pending">Answer Key Missing</option>
+              </select>
+              <button id="resetAdminSubFiltersBtn" class="btn-ghost btn-sm" type="button">Reset Filters</button>
+            </div>
+
+            <div id="adminSubmissionsList" class="list-stack"></div>
           </div>
 
-          <div id="adminSubmissionsList" class="list-stack"></div>
+          <!-- Admin Question Bank Filter & Search -->
+          <div class="admin-box-card" aria-label="Question bank search and filter">
+            <div class="admin-box-header">
+              <div>
+                <div class="admin-box-title">Question Bank Search &amp; Editor</div>
+                <div class="list-row-meta" id="adminQuestionBankSummary">0 questions loaded</div>
+              </div>
+            </div>
+            <div class="mode-bar" style="gap: 10px; flex-wrap: wrap;">
+              <input
+                id="adminQBankSearchInput"
+                type="search"
+                placeholder="Search question text, Urdu text, or ID..."
+                aria-label="Search question bank"
+                style="flex: 1; min-width: 200px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13px;"
+              />
+              <select id="adminQBankFilterSelect" aria-label="Filter questions by Urdu or active status">
+                <option value="all">All Questions</option>
+                <option value="missing_ur">Missing Urdu Translation</option>
+                <option value="has_ur">Has Urdu Translation</option>
+                <option value="inactive">Disabled / Inactive</option>
+              </select>
+            </div>
+            <div id="adminQuestionBankList" class="list-stack"></div>
+          </div>
         </div>
 
-        <!-- OWNER TAB 6: ADMIN USERS MONITOR -->
+        <!-- OWNER TAB 6: ADMIN USERS & CREDIT CLAIMS MONITOR -->
         <div id="tabUsersPanel" class="hidden">
           <div class="section-header">
             <div>
-              <h2 class="section-title">Users &amp; Activity Monitor</h2>
-              <p class="section-desc">Live overview of active/playing users, credits, streaks, and 90-day inactivity status.</p>
+              <h2 class="section-title">Users, Credit Claims &amp; Activity Monitor</h2>
+              <p class="section-desc">Handle player credit reports/uncredited claims and monitor active/playing users, credits, streaks, and 90-day inactivity.</p>
             </div>
             <button id="usersTabInactiveBtn" class="btn-danger-outline btn-sm" type="button">
               Inactive (90d+): <span id="usersTabInactiveCount">0</span>
             </button>
+          </div>
+
+          <!-- Credit Claims / Uncredited Issues Box inside Users Tab -->
+          <div class="admin-box-card" aria-label="Credit claims and uncredited issues box">
+            <div class="admin-box-header">
+              <div>
+                <div class="admin-box-title">Credit Claims &amp; Uncredited Reports</div>
+                <div class="list-row-meta">Player reports from About tab regarding missed, lost, or flawed-question credits.</div>
+              </div>
+              <div class="admin-actions">
+                <span id="creditClaimsCountBadge" class="badge badge-warning">0 Open Claims</span>
+                <select id="adminCreditClaimFilterSelect" aria-label="Filter credit claims">
+                  <option value="open">Open Claims</option>
+                  <option value="resolved">Resolved / Granted</option>
+                  <option value="all">All Claims</option>
+                </select>
+              </div>
+            </div>
+            <div id="adminCreditClaimsList" class="list-stack"></div>
           </div>
 
           <div class="mode-bar" style="gap: 10px; flex-wrap: wrap;">
@@ -1683,6 +1854,119 @@
       <div id="infoModalBody" class="modal-body" tabindex="0"></div>
       <div class="modal-footer">
         <button id="closeInfoModalFooterBtn" class="btn-secondary btn-sm" type="button" aria-label="Close information dialog">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Player Question Report Modal (During Active Session) -->
+  <div id="reportQuestionModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reportQuestionModalTitle">
+    <div class="modal-dialog small">
+      <div class="modal-header">
+        <h2 id="reportQuestionModalTitle" class="modal-title">Report Question</h2>
+        <button id="closeReportQuestionXBtn" class="btn-ghost btn-sm" type="button" aria-label="Close report dialog">Close</button>
+      </div>
+      <div class="modal-body">
+        <p id="reportQuestionPreview" class="list-row-meta" style="margin-bottom:12px;font-weight:600;color:var(--text);" dir="auto"></p>
+        <div class="form-field">
+          <label for="reportQuestionReasonSelect">What is the issue with this question?</label>
+          <select id="reportQuestionReasonSelect">
+            <option value="wrong_question">Wrong question or wrong options / سوال یا آپشن غلط ہیں</option>
+            <option value="bad_translation">Bad or incorrect Urdu translation / اردو ترجمہ درست نہیں</option>
+            <option value="unclear_incomplete">Unclear or incomplete question / سوال مبہم یا نامکمل ہے</option>
+            <option value="other">Other issue / دیگر مسئلہ</option>
+          </select>
+        </div>
+        <div class="form-field" style="margin-bottom:0;">
+          <label for="reportQuestionNoteInput">Optional Note (optional / اختیاری وضاحت)</label>
+          <textarea id="reportQuestionNoteInput" rows="3" placeholder="Briefly describe what needs fixing..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelReportQuestionBtn" class="btn-secondary btn-sm" type="button">Cancel</button>
+        <button id="submitReportQuestionBtn" class="btn-primary btn-sm" type="button">Submit Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Player Credit Issue Report Modal (From About Tab) -->
+  <div id="reportCreditModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reportCreditModalTitle">
+    <div class="modal-dialog small">
+      <div class="modal-header">
+        <h2 id="reportCreditModalTitle" class="modal-title">Report Credit Issue</h2>
+        <button id="closeReportCreditXBtn" class="btn-ghost btn-sm" type="button" aria-label="Close credit issue dialog">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label for="creditIssueReasonSelect">Issue Type / مسئلے کی نوعیت</label>
+          <select id="creditIssueReasonSelect">
+            <option value="missing_credit">Credit not received after correct answer / درست جواب پر کریڈٹ نہیں ملا</option>
+            <option value="flawed_question_uncredited">Question or option was wrong so left uncredited / سوال غلط تھا اس لیے کریڈٹ رہ گیا</option>
+            <option value="lost_or_short_credit">Credits missing or deducted incorrectly / کریڈٹس ضائع یا کم ہو گئے</option>
+            <option value="other_credit_issue">Other credit issue / کریڈٹ سے متعلق دیگر مسئلہ</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="creditIssueQuestionRefInput">Question ID or Text (optional)</label>
+          <input id="creditIssueQuestionRefInput" type="text" placeholder="Paste question text or ID if known..." />
+        </div>
+        <div class="form-field" style="margin-bottom:0;">
+          <label for="creditIssueNoteInput">Details / تفصیل</label>
+          <textarea id="creditIssueNoteInput" rows="3" placeholder="Explain what happened with your credits..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelReportCreditBtn" class="btn-secondary btn-sm" type="button">Cancel</button>
+        <button id="submitReportCreditBtn" class="btn-primary btn-sm" type="button">Send Credit Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Edit Question Modal -->
+  <div id="adminEditQuestionModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminEditQuestionModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="adminEditQuestionModalTitle" class="modal-title">Edit Question &amp; Translation</h2>
+        <button id="closeAdminEditQuestionXBtn" class="btn-ghost btn-sm" type="button" aria-label="Close edit question dialog">Close</button>
+      </div>
+      <div class="modal-body">
+        <p id="adminEditQuestionIdLabel" class="list-row-meta" style="margin-bottom:12px;font-weight:700;"></p>
+        <div class="form-field">
+          <label for="editQTextEn">Question (English)</label>
+          <textarea id="editQTextEn" rows="2"></textarea>
+        </div>
+        <div class="form-field">
+          <label for="editQTextUr">Question (Urdu / اردو)</label>
+          <textarea id="editQTextUr" rows="2" dir="rtl" lang="ur"></textarea>
+        </div>
+        <div class="form-field">
+          <label for="editQOptionsEn">Options (English — one per line)</label>
+          <textarea id="editQOptionsEn" rows="4"></textarea>
+        </div>
+        <div class="form-field">
+          <label for="editQOptionsUr">Options (Urdu / اردو — one per line, same order)</label>
+          <textarea id="editQOptionsUr" rows="4" dir="rtl" lang="ur"></textarea>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="editQExplanationEn">Explanation (English — optional)</label>
+            <textarea id="editQExplanationEn" rows="2"></textarea>
+          </div>
+          <div class="form-field">
+            <label for="editQExplanationUr">Explanation (Urdu / اردو — optional)</label>
+            <textarea id="editQExplanationUr" rows="2" dir="rtl" lang="ur"></textarea>
+          </div>
+        </div>
+        <div class="form-field" style="margin-bottom:0;">
+          <label for="editQActiveSelect">Question Visibility</label>
+          <select id="editQActiveSelect">
+            <option value="true">Active (Visible to players)</option>
+            <option value="false">Disabled / Hidden</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelAdminEditQuestionBtn" class="btn-secondary btn-sm" type="button">Cancel</button>
+        <button id="saveAdminEditQuestionBtn" class="btn-primary btn-sm" type="button">Save Changes</button>
       </div>
     </div>
   </div>
@@ -1765,6 +2049,12 @@
       bookmarkedSearchText: "",
       adminSubSearchText: "",
       adminSubFilter: "all",
+      adminReportFilter: "open",
+      adminCreditClaimFilter: "open",
+      adminQBankSearchText: "",
+      adminQBankFilter: "all",
+      editingQuestionId: null,
+      editingReportId: null,
       userSearchText: "",
       expandedCategories: {},
       categoriesInitialized: false,
@@ -1794,6 +2084,8 @@
         }
       },
       submissions: {},
+      questionReports: {},
+      creditClaims: {},
       allUsersData: {},
       allUsersCredits: {},
       session: null,
@@ -1863,8 +2155,10 @@
       aboutAccountName: document.getElementById("aboutAccountName"),
       aboutAccountEmail: document.getElementById("aboutAccountEmail"),
       aboutAccountUid: document.getElementById("aboutAccountUid"),
+      aboutAccountCredits: document.getElementById("aboutAccountCredits"),
       aboutPrivacyBtn: document.getElementById("aboutPrivacyBtn"),
       aboutFullInfoBtn: document.getElementById("aboutFullInfoBtn"),
+      openCreditReportModalBtn: document.getElementById("openCreditReportModalBtn"),
       adminSummaryText: document.getElementById("adminSummaryText"),
       smartAutoReviewBtn: document.getElementById("smartAutoReviewBtn"),
       creditAllBtn: document.getElementById("creditAllBtn"),
@@ -1872,6 +2166,16 @@
       adminSubmissionsList: document.getElementById("adminSubmissionsList"),
       adminSubSearchInput: document.getElementById("adminSubSearchInput"),
       adminSubFilterSelect: document.getElementById("adminSubFilterSelect"),
+      reportedQuestionsCountBadge: document.getElementById("reportedQuestionsCountBadge"),
+      adminReportFilterSelect: document.getElementById("adminReportFilterSelect"),
+      adminReportedQuestionsList: document.getElementById("adminReportedQuestionsList"),
+      adminQuestionBankSummary: document.getElementById("adminQuestionBankSummary"),
+      adminQBankSearchInput: document.getElementById("adminQBankSearchInput"),
+      adminQBankFilterSelect: document.getElementById("adminQBankFilterSelect"),
+      adminQuestionBankList: document.getElementById("adminQuestionBankList"),
+      creditClaimsCountBadge: document.getElementById("creditClaimsCountBadge"),
+      adminCreditClaimFilterSelect: document.getElementById("adminCreditClaimFilterSelect"),
+      adminCreditClaimsList: document.getElementById("adminCreditClaimsList"),
       userSearchInput: document.getElementById("userSearchInput"),
       filterStatusAnnouncement: document.getElementById("filterStatusAnnouncement"),
       clearUnsolvedSearchBtn: document.getElementById("clearUnsolvedSearchBtn"),
@@ -1893,6 +2197,32 @@
       toggleModalLangBtn: document.getElementById("toggleModalLangBtn"),
       closeInfoModalBtn: document.getElementById("closeInfoModalBtn"),
       closeInfoModalFooterBtn: document.getElementById("closeInfoModalFooterBtn"),
+      reportQuestionModal: document.getElementById("reportQuestionModal"),
+      closeReportQuestionXBtn: document.getElementById("closeReportQuestionXBtn"),
+      reportQuestionPreview: document.getElementById("reportQuestionPreview"),
+      reportQuestionReasonSelect: document.getElementById("reportQuestionReasonSelect"),
+      reportQuestionNoteInput: document.getElementById("reportQuestionNoteInput"),
+      cancelReportQuestionBtn: document.getElementById("cancelReportQuestionBtn"),
+      submitReportQuestionBtn: document.getElementById("submitReportQuestionBtn"),
+      reportCreditModal: document.getElementById("reportCreditModal"),
+      closeReportCreditXBtn: document.getElementById("closeReportCreditXBtn"),
+      creditIssueReasonSelect: document.getElementById("creditIssueReasonSelect"),
+      creditIssueQuestionRefInput: document.getElementById("creditIssueQuestionRefInput"),
+      creditIssueNoteInput: document.getElementById("creditIssueNoteInput"),
+      cancelReportCreditBtn: document.getElementById("cancelReportCreditBtn"),
+      submitReportCreditBtn: document.getElementById("submitReportCreditBtn"),
+      adminEditQuestionModal: document.getElementById("adminEditQuestionModal"),
+      closeAdminEditQuestionXBtn: document.getElementById("closeAdminEditQuestionXBtn"),
+      adminEditQuestionIdLabel: document.getElementById("adminEditQuestionIdLabel"),
+      editQTextEn: document.getElementById("editQTextEn"),
+      editQTextUr: document.getElementById("editQTextUr"),
+      editQOptionsEn: document.getElementById("editQOptionsEn"),
+      editQOptionsUr: document.getElementById("editQOptionsUr"),
+      editQExplanationEn: document.getElementById("editQExplanationEn"),
+      editQExplanationUr: document.getElementById("editQExplanationUr"),
+      editQActiveSelect: document.getElementById("editQActiveSelect"),
+      cancelAdminEditQuestionBtn: document.getElementById("cancelAdminEditQuestionBtn"),
+      saveAdminEditQuestionBtn: document.getElementById("saveAdminEditQuestionBtn"),
       deleteMyDataModal: document.getElementById("deleteMyDataModal"),
       closeDeleteModalXBtn: document.getElementById("closeDeleteModalXBtn"),
       cancelDeleteMyDataBtn: document.getElementById("cancelDeleteMyDataBtn"),
@@ -1915,8 +2245,8 @@
               <li><strong>Home:</strong> Quick entry to start a 10-question session from a random available category, with About and Privacy Policy links below.</li>
               <li><strong>Explore:</strong> Search categories, filter by progress, choose <em>Timed Mode</em> (30s per question) or <em>Practice Mode</em> (no timer), and launch category sessions.</li>
               <li><strong>Credits:</strong> View your earned credits, <em>Credited</em> questions, <em>Under Review</em> items, <em>Unsolved</em> retries, and <em>Bookmarked</em> practice sessions.</li>
-              <li><strong>About:</strong> Toggle <em>Dark Mode</em> at the top, inspect your account details, read the <em>Privacy Policy</em>, permanently delete your data, or sign out.</li>
-              <li><strong>Bilingual Questions (EN / UR):</strong> Toggle question and option language between English and Urdu during sessions whenever Urdu fields are available, falling back smoothly to English otherwise.</li>
+              <li><strong>About:</strong> Toggle <em>Dark Mode</em> at the top, inspect your account details, report credit issues, read the <em>Privacy Policy</em>, permanently delete your data, or sign out.</li>
+              <li><strong>Bilingual Questions (EN / UR) &amp; Reporting:</strong> Toggle question and option language between English and Urdu during sessions, and report any flawed question or translation directly inside the session.</li>
             </ul>
 
             <h3>Contact &amp; Support</h3>
@@ -1936,8 +2266,8 @@
               <li><strong>Home:</strong> کسی بھی رینڈم کیٹیگری سے 10 سوالات کا گیم شروع کرنے کا بٹن، اور نیچے About و Privacy Policy لنکس۔</li>
               <li><strong>Explore:</strong> کیٹیگریز سرچ کریں، اسٹیٹس فلٹر دیکھیں، <em>Timed Mode</em> (ہر سوال 30 سیکنڈ) یا <em>Practice Mode</em> (بغیر ٹائمر) چنیں، اور کیٹیگری کوئز شروع کریں۔</li>
               <li><strong>Credits:</strong> اپنے کریڈٹس، <em>Credited</em> سوالات، <em>Under Review</em> جوابات، <em>Unsolved</em> ری ٹرائی، اور <em>Bookmarked</em> پریکٹس سیشنز کا ریکارڈ۔</li>
-              <li><strong>About:</strong> اوپر <em>Dark Mode</em> بٹن، اکاؤنٹ کی تفصیلات، <em>Privacy Policy</em>، مستقل ڈیٹا حذف کرنے کا آپشن (<em>Delete My Data</em>) اور <em>Sign Out</em>۔</li>
-              <li><strong>اردو اور انگریزی سوال سوئچ (EN / UR):</strong> سیشن کے دوران سوالات اور آپشنز کو اردو یا انگریزی میں تبدیل کریں؛ اردو متن موجود نہ ہو تو خود بخود انگریزی دکھائی جاتی ہے۔</li>
+              <li><strong>About:</strong> اوپر <em>Dark Mode</em> بٹن، اکاؤنٹ کی تفصیلات، کریڈٹ شکایت/رپورٹ، <em>Privacy Policy</em>، مستقل ڈیٹا حذف کرنے کا آپشن (<em>Delete My Data</em>) اور <em>Sign Out</em>۔</li>
+              <li><strong>اردو اور انگریزی سوال سوئچ (EN / UR) اور رپورٹ:</strong> سیشن کے دوران سوالات اور آپشنز کو اردو یا انگریزی میں تبدیل کریں اور کسی بھی غلط سوال یا ناقص ترجمے کی وہیں رپورٹ کریں۔</li>
             </ul>
 
             <h3>رابطہ اور معاونت</h3>
@@ -1954,11 +2284,11 @@
             <p><strong>Effective Date:</strong> December 2026 • <strong>Contact:</strong> <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
 
             <h3>1. Information We Collect</h3>
-            <p>When you sign in to InsightPlay using Google Authentication, we receive basic profile identifiers provided by Google—specifically your display name, email address, profile photo URL, and unique user ID (UID). During gameplay, we store your submitted quiz responses, bookmarks, daily streak/session stats, activity timestamps, earned credits, and unsolved question IDs.</p>
+            <p>When you sign in to InsightPlay using Google Authentication, we receive basic profile identifiers provided by Google—specifically your display name, email address, profile photo URL, and unique user ID (UID). During gameplay, we store your submitted quiz responses, bookmarks, question/credit reports, daily streak/session stats, activity timestamps, earned credits, and unsolved question IDs.</p>
 
             <h3>2. How We Use &amp; Protect Your Data</h3>
             <ul>
-              <li><strong>Core Functionality Only:</strong> Your data is stored on Google Firebase Realtime Database strictly to authenticate your account, save quiz progress and bookmarks, process answer reviews, and display your credits and streaks.</li>
+              <li><strong>Core Functionality Only:</strong> Your data is stored on Google Firebase Realtime Database strictly to authenticate your account, save quiz progress and bookmarks, process answer and report reviews, and display your credits and streaks.</li>
               <li><strong>Internet Connection Requirement:</strong> Active internet access is required to load questions, submit answers, and sync progress.</li>
               <li><strong>No Sale of Personal Information:</strong> We never sell, rent, or trade your personal information or quiz records to third parties.</li>
             </ul>
@@ -1984,11 +2314,11 @@
             <p><strong>تاریخِ نفاذ:</strong> دسمبر 2026 • <strong>رابطہ ای میل:</strong> <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
 
             <h3>1. ہم کون سی معلومات حاصل کرتے ہیں؟</h3>
-            <p>جب آپ Google کے ذریعے InsightPlay میں سائن ان کرتے ہیں تو ہمیں آپ کی بنیادی پروفائل معلومات (نام، ای میل ایڈریس، پروفائل تصویر کا لنک، اور منفرد یوزر آئی ڈی UID) موصول ہوتی ہیں۔ کوئز کھیلنے کے دوران آپ کے سبمٹ کیے گئے جوابات، بک مارکس، ڈیلی اسٹرییک/سیشن اعدادوشمار، آخری سرگرمی کا وقت، کریڈٹس، اور غیر حل شدہ (Unsolved) سوالات کا ریکارڈ محفوظ کیا جاتا ہے۔</p>
+            <p>جب آپ Google کے ذریعے InsightPlay میں سائن ان کرتے ہیں تو ہمیں آپ کی بنیادی پروفائل معلومات (نام، ای میل ایڈریس، پروفائل تصویر کا لنک، اور منفرد یوزر آئی ڈی UID) موصول ہوتی ہیں۔ کوئز کھیلنے کے دوران آپ کے سبمٹ کیے گئے جوابات، بک مارکس، سوال/کریڈٹ رپورٹس، ڈیلی اسٹرییک/سیشن اعدادوشمار، آخری سرگرمی کا وقت، کریڈٹس، اور غیر حل شدہ (Unsolved) سوالات کا ریکارڈ محفوظ کیا جاتا ہے۔</p>
 
             <h3>2. ڈیٹا کا استعمال اور تحفظ</h3>
             <ul>
-              <li><strong>صرف ایپ کی سہولت کے لیے استعمال:</strong> آپ کا ڈیٹا Google Firebase Realtime Database میں محفوظ رہتا ہے اور صرف لاگ ان، کوئز پیش رفت، بک مارکس، جوابات کے ریویو، اسٹرییک، اور کریڈٹس دکھانے کے لیے استعمال ہوتا ہے۔</li>
+              <li><strong>صرف ایپ کی سہولت کے لیے استعمال:</strong> آپ کا ڈیٹا Google Firebase Realtime Database میں محفوظ رہتا ہے اور صرف لاگ ان، کوئز پیش رفت، بک مارکس، جوابات اور رپورٹس کے ریویو، اسٹرییک، اور کریڈٹس دکھانے کے لیے استعمال ہوتا ہے۔</li>
               <li><strong>انٹرنیٹ کنکشن کی ضرورت:</strong> سوالات لوڈ کرنے، جوابات بھیجنے، اور ڈیٹا محفوظ کرنے کے لیے فعال انٹرنیٹ کنکشن درکار ہوتا ہے۔</li>
               <li><strong>ڈیٹا کی فروخت نہیں:</strong> ہم آپ کی ذاتی معلومات یا کوئز ریکارڈ کسی تیسرے فریق کو فروخت یا فراہم نہیں کرتے۔</li>
             </ul>
@@ -2007,6 +2337,20 @@
           `
         }
       }
+    };
+
+    const QUESTION_REPORT_REASON_LABELS = {
+      wrong_question: "Wrong question / options",
+      bad_translation: "Bad Urdu translation",
+      unclear_incomplete: "Unclear / incomplete",
+      other: "Other issue"
+    };
+
+    const CREDIT_ISSUE_REASON_LABELS = {
+      missing_credit: "Credit not received",
+      flawed_question_uncredited: "Flawed question / uncredited",
+      lost_or_short_credit: "Lost / short credits",
+      other_credit_issue: "Other credit issue"
     };
 
     let lastDialogTrigger = null;
@@ -2080,6 +2424,220 @@
       el.infoModalBody.setAttribute("dir", isUrdu ? "rtl" : "ltr");
       el.infoModalBody.setAttribute("lang", isUrdu ? "ur" : "en");
       el.infoModalBody.classList.toggle("urdu-text", isUrdu);
+    }
+
+    function openReportQuestionModal(triggerEl) {
+      if (!state.session || state.session.finished || state.isOwner) return;
+      const q = state.session.questions[state.session.index];
+      if (!q) return;
+
+      lastDialogTrigger = triggerEl || document.activeElement;
+      clearTimer();
+      const displayQ = getQuestionText(q) || q.question || q.text || q.id;
+      el.reportQuestionPreview.textContent = `Question (${q.id}): ${displayQ}`;
+      el.reportQuestionReasonSelect.value = "wrong_question";
+      el.reportQuestionNoteInput.value = "";
+      el.reportQuestionModal.classList.add("open");
+      el.reportQuestionReasonSelect.focus();
+    }
+
+    function closeReportQuestionModal() {
+      el.reportQuestionModal.classList.remove("open");
+      if (lastDialogTrigger && typeof lastDialogTrigger.focus === "function") {
+        lastDialogTrigger.focus();
+      }
+      if (state.session && !state.session.finished && state.session.timed && !state.session.submittedCurrent) {
+        startQuestionTimer(false);
+      }
+    }
+
+    async function submitQuestionReport() {
+      if (!state.user || state.isOwner || !state.session) return;
+      const q = state.session.questions[state.session.index];
+      if (!q) return;
+
+      const reason = el.reportQuestionReasonSelect.value || "wrong_question";
+      const note = (el.reportQuestionNoteInput.value || "").trim();
+
+      el.submitReportQuestionBtn.disabled = true;
+      try {
+        const reportRef = db.ref("questionReports").push();
+        await reportRef.set({
+          reportId: reportRef.key,
+          questionId: q.id,
+          categoryId: q.categoryId || q.category || q.value || "",
+          questionText: q.question || q.text || "",
+          question_ur: q.question_ur || "",
+          reason,
+          note,
+          langAtReport: state.questionLang,
+          sessionMode: state.session.mode || "new",
+          reportedByUid: state.user.uid,
+          reportedByName: state.user.displayName || state.user.email || "Player",
+          status: "open",
+          timestamp: firebase.database.ServerValue.TIMESTAMP
+        });
+        showToast("Question report sent to admin for review.");
+        closeReportQuestionModal();
+      } catch (err) {
+        console.error("Failed to submit question report:", err);
+        showToast("Could not submit report. Please check your connection and try again.");
+      } finally {
+        el.submitReportQuestionBtn.disabled = false;
+      }
+    }
+
+    function openReportCreditModal(triggerEl) {
+      if (!state.user || state.isOwner) return;
+      lastDialogTrigger = triggerEl || document.activeElement;
+      el.creditIssueReasonSelect.value = "missing_credit";
+      el.creditIssueQuestionRefInput.value = "";
+      el.creditIssueNoteInput.value = "";
+      el.reportCreditModal.classList.add("open");
+      el.creditIssueReasonSelect.focus();
+    }
+
+    function closeReportCreditModal() {
+      el.reportCreditModal.classList.remove("open");
+      if (lastDialogTrigger && typeof lastDialogTrigger.focus === "function") {
+        lastDialogTrigger.focus();
+      }
+    }
+
+    async function submitCreditIssueReport() {
+      if (!state.user || state.isOwner) return;
+      const reason = el.creditIssueReasonSelect.value || "missing_credit";
+      const questionRef = (el.creditIssueQuestionRefInput.value || "").trim();
+      const note = (el.creditIssueNoteInput.value || "").trim();
+
+      if (!questionRef && !note) {
+        showToast("Please add a question reference or brief note so admin can verify.");
+        el.creditIssueNoteInput.focus();
+        return;
+      }
+
+      el.submitReportCreditBtn.disabled = true;
+      try {
+        const claimRef = db.ref("creditClaims").push();
+        await claimRef.set({
+          claimId: claimRef.key,
+          uid: state.user.uid,
+          name: state.user.displayName || state.user.email || "Player",
+          email: state.user.email || "",
+          currentCredits: Number(state.credits || 0),
+          reason,
+          questionRef,
+          note,
+          status: "open",
+          timestamp: firebase.database.ServerValue.TIMESTAMP
+        });
+        showToast("Credit issue report sent. Admin will review your credits.");
+        closeReportCreditModal();
+      } catch (err) {
+        console.error("Failed to submit credit report:", err);
+        showToast("Could not send credit report. Please try again.");
+      } finally {
+        el.submitReportCreditBtn.disabled = false;
+      }
+    }
+
+    function openAdminEditQuestionModal(questionId, reportId = null, triggerEl = null) {
+      if (!state.isOwner || !questionId) return;
+      const q = getQuestionById(questionId);
+      if (!q) {
+        showToast("Question record not found in database.");
+        return;
+      }
+
+      lastDialogTrigger = triggerEl || document.activeElement;
+      state.editingQuestionId = questionId;
+      state.editingReportId = reportId;
+
+      const enOpts = normalizeOptionsToArray(q.options).map((o) =>
+        typeof o === "string" ? o : o.text || o.label || String(o)
+      );
+      const urOpts = normalizeOptionsToArray(q.options_ur).map((o) =>
+        typeof o === "string" ? o : o.text || o.label || String(o)
+      );
+
+      el.adminEditQuestionIdLabel.textContent = `Question ID: ${questionId}${q.categoryId ? ` • Category: ${q.categoryId}` : ""}`;
+      el.editQTextEn.value = q.question || q.text || "";
+      el.editQTextUr.value = q.question_ur || "";
+      el.editQOptionsEn.value = enOpts.join("\n");
+      el.editQOptionsUr.value = urOpts.join("\n");
+      el.editQExplanationEn.value = q.explanation || "";
+      el.editQExplanationUr.value = q.explanation_ur || "";
+      el.editQActiveSelect.value = q.isActive === false ? "false" : "true";
+
+      el.adminEditQuestionModal.classList.add("open");
+      el.editQTextEn.focus();
+    }
+
+    function closeAdminEditQuestionModal() {
+      el.adminEditQuestionModal.classList.remove("open");
+      state.editingQuestionId = null;
+      state.editingReportId = null;
+      if (lastDialogTrigger && typeof lastDialogTrigger.focus === "function") {
+        lastDialogTrigger.focus();
+      }
+    }
+
+    async function saveAdminEditedQuestion() {
+      if (!state.isOwner || !state.editingQuestionId) return;
+      const qid = state.editingQuestionId;
+      const existing = getQuestionById(qid) || {};
+
+      const nextEnText = (el.editQTextEn.value || "").trim();
+      const nextUrText = (el.editQTextUr.value || "").trim();
+      const nextEnOpts = (el.editQOptionsEn.value || "")
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+      const nextUrOpts = (el.editQOptionsUr.value || "")
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+      const nextExpEn = (el.editQExplanationEn.value || "").trim();
+      const nextExpUr = (el.editQExplanationUr.value || "").trim();
+      const nextIsActive = el.editQActiveSelect.value !== "false";
+
+      if (!nextEnText || nextEnOpts.length < 2) {
+        showToast("English question text and at least 2 options are required.");
+        return;
+      }
+
+      if (nextUrOpts.length > 0 && nextUrOpts.length !== nextEnOpts.length) {
+        showToast("Urdu options count must match English options count (or leave Urdu options empty).");
+        return;
+      }
+
+      el.saveAdminEditQuestionBtn.disabled = true;
+      try {
+        const qUpdates = {
+          [`questions/${qid}/question`]: nextEnText,
+          [`questions/${qid}/question_ur`]: nextUrText || null,
+          [`questions/${qid}/options`]: nextEnOpts,
+          [`questions/${qid}/options_ur`]: nextUrOpts.length > 0 ? nextUrOpts : null,
+          [`questions/${qid}/explanation`]: nextExpEn || null,
+          [`questions/${qid}/explanation_ur`]: nextExpUr || null,
+          [`questions/${qid}/isActive`]: nextIsActive
+        };
+        if (existing.text !== undefined) {
+          qUpdates[`questions/${qid}/text`] = nextEnText;
+        }
+        if (state.editingReportId) {
+          qUpdates[`questionReports/${state.editingReportId}/status`] = "resolved";
+          qUpdates[`questionReports/${state.editingReportId}/resolvedAt`] = firebase.database.ServerValue.TIMESTAMP;
+        }
+        await db.ref().update(qUpdates);
+        showToast("Question updated successfully.");
+        closeAdminEditQuestionModal();
+      } catch (err) {
+        console.error("Failed to save edited question:", err);
+        showToast("Could not save question changes.");
+      } finally {
+        el.saveAdminEditQuestionBtn.disabled = false;
+      }
     }
 
     function showToast(message) {
@@ -2192,6 +2750,14 @@
       return q.question || q.text || "";
     }
 
+    function getQuestionExplanation(q) {
+      if (!q) return "";
+      if (state.questionLang === "ur" && q.explanation_ur) {
+        return q.explanation_ur;
+      }
+      return q.explanation || "";
+    }
+
     function getQuestionOptions(q) {
       if (!q) return [];
       const baseOptions = normalizeOptionsToArray(q.options);
@@ -2212,8 +2778,32 @@
         // localStorage not available
       }
       if (!state.isOwner && state.session && !state.session.finished) {
+        const wasSubmitted = state.session.submittedCurrent;
         renderSessionQuestion();
+        if (wasSubmitted) {
+          const fb = document.getElementById("sessionFeedback");
+          if (fb) {
+            fb.className = "feedback-banner feedback-info";
+            fb.textContent = "Your answer has been submitted for review. Select Next Question to continue.";
+            fb.classList.remove("hidden");
+          }
+          showQuestionExplanationIfAvailable(state.session.questions[state.session.index]);
+        }
       }
+    }
+
+    function showQuestionExplanationIfAvailable(q) {
+      const expEl = document.getElementById("sessionExplanationBanner");
+      if (!expEl || !q) return;
+      const expText = getQuestionExplanation(q);
+      if (!expText) {
+        expEl.classList.add("hidden");
+        return;
+      }
+      const isUrdu = state.questionLang === "ur" && Boolean(q.explanation_ur);
+      expEl.setAttribute("dir", isUrdu ? "rtl" : "auto");
+      expEl.innerHTML = `<strong>${isUrdu ? "وضاحت:" : "Explanation:"}</strong> ${escapeHtml(expText)}`;
+      expEl.classList.remove("hidden");
     }
 
     function isQuestionSeenOrHandled(qid) {
@@ -2498,6 +3088,20 @@
         .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
     }
 
+    function getQuestionReportsList() {
+      const raw = state.questionReports || {};
+      return Object.entries(raw)
+        .map(([reportId, data]) => ({ reportId, ...(data || {}) }))
+        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    }
+
+    function getCreditClaimsList() {
+      const raw = state.creditClaims || {};
+      return Object.entries(raw)
+        .map(([claimId, data]) => ({ claimId, ...(data || {}) }))
+        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    }
+
     function getAllUsersSummary() {
       const now = Date.now();
       const rawUsers = state.allUsersData || {};
@@ -2615,6 +3219,8 @@
       const newCount = getAvailableNewQuestions().length;
       const creditedCount = getCreditedQuestionIds().length;
       const pendingCount = getPendingSubmissions().length;
+      const openReportsCount = getQuestionReportsList().filter((r) => r.status !== "resolved").length;
+      const openClaimsCount = getCreditClaimsList().filter((c) => c.status !== "resolved").length;
       const stats = (state.userData && state.userData.stats) || {};
       const streakDays = Number(stats.streakDays || 0);
       const sessionsCompleted = Number(stats.sessionsCompleted || 0);
@@ -2625,9 +3231,12 @@
       if (el.creditsTabBalanceBadge) {
         el.creditsTabBalanceBadge.textContent = `Total Credits: ${state.credits || 0}`;
       }
+      if (el.aboutAccountCredits) {
+        el.aboutAccountCredits.textContent = `Current Credits: ${state.credits || 0}`;
+      }
       el.newCountBadge.textContent = String(newCount);
       el.creditedCountBadge.textContent = String(creditedCount);
-      el.pendingCountBadge.textContent = String(pendingCount);
+      el.pendingCountBadge.textContent = String(pendingCount + openReportsCount);
       if (el.playerStatsSummary) {
         el.playerStatsSummary.textContent = `Sessions: ${sessionsCompleted} • Best Accuracy: ${bestAccuracy}%`;
       }
@@ -2635,9 +3244,15 @@
       if (state.isOwner) {
         const users = getAllUsersSummary();
         const inactiveCount = users.filter((u) => u.isInactive90d).length;
-        el.usersCountBadge.textContent = String(users.length);
+        el.usersCountBadge.textContent = String(users.length + openClaimsCount);
         el.inactiveCountBadge.textContent = String(inactiveCount);
         el.usersTabInactiveCount.textContent = String(inactiveCount);
+        if (el.reportedQuestionsCountBadge) {
+          el.reportedQuestionsCountBadge.textContent = `${openReportsCount} Open Report${openReportsCount === 1 ? "" : "s"}`;
+        }
+        if (el.creditClaimsCountBadge) {
+          el.creditClaimsCountBadge.textContent = `${openClaimsCount} Open Claim${openClaimsCount === 1 ? "" : "s"}`;
+        }
       }
     }
 
@@ -2915,6 +3530,7 @@
 
       const displayQuestion = getQuestionText(q);
       const useUrduRtl = state.questionLang === "ur" && Boolean(q.question_ur);
+      const useUrduOpts = state.questionLang === "ur" && normalizeOptionsToArray(q.options_ur).length === baseOptionTexts.length && baseOptionTexts.length > 0;
 
       const letters = ["A", "B", "C", "D", "E", "F"];
       const modeLabel = s.mode === "unsolved" ? "Unsolved Retry" : s.mode === "bookmarked" ? "Bookmarked Practice" : s.title;
@@ -2956,16 +3572,16 @@
             </div>
           </div>
 
-          <h2 id="currentQuestionText" class="question-text" dir="${useUrduRtl ? "rtl" : "auto"}" tabindex="-1">${escapeHtml(displayQuestion || "Untitled Question")}</h2>
+          <h2 id="currentQuestionText" class="question-text ${useUrduRtl ? "urdu-q" : ""}" dir="${useUrduRtl ? "rtl" : "auto"}" tabindex="-1">${escapeHtml(displayQuestion || "Untitled Question")}</h2>
 
-          <div class="options-list" role="group" aria-label="Answer options" dir="${useUrduRtl ? "rtl" : "auto"}">
+          <div class="options-list" role="group" aria-label="Answer options" dir="${useUrduOpts ? "rtl" : "auto"}">
             ${optionTexts
               .map((optText, idx) => {
                 const isSelected = s.selectedOptionIndex === idx;
                 const disabled = s.submittedCurrent ? "disabled" : "";
                 return `
                   <button
-                    class="option-btn ${isSelected ? "selected" : ""}"
+                    class="option-btn ${useUrduOpts ? "urdu-opt" : ""} ${isSelected ? "selected" : ""}"
                     data-opt-index="${idx}"
                     aria-pressed="${isSelected ? "true" : "false"}"
                     aria-label="Option ${letters[idx] || idx + 1}: ${escapeHtml(optText)}${isSelected ? ", selected" : ""}"
@@ -2981,7 +3597,21 @@
           </div>
 
           <div id="sessionFeedback" class="feedback-banner hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+          <div id="sessionExplanationBanner" class="feedback-banner feedback-success hidden" role="note"></div>
           <div id="timerAnnouncement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+          <!-- Report Question Button placed just above Next Question row; focus stays on Next -->
+          <div class="session-report-row">
+            <button
+              id="reportQuestionBtn"
+              class="btn-warning-outline btn-sm"
+              type="button"
+              aria-label="Report an issue or translation error with this question"
+              title="Report wrong question or translation issue"
+            >
+              Report Question
+            </button>
+          </div>
 
           <div class="session-footer">
             <div class="list-row-meta">
@@ -3009,6 +3639,13 @@
       if (qLangEnBtn) qLangEnBtn.addEventListener("click", () => setQuestionLang("en"));
       if (qLangUrBtn) qLangUrBtn.addEventListener("click", () => setQuestionLang("ur"));
 
+      const reportBtn = document.getElementById("reportQuestionBtn");
+      if (reportBtn) {
+        reportBtn.addEventListener("click", () => {
+          openReportQuestionModal(reportBtn);
+        });
+      }
+
       document.getElementById("toggleBookmarkBtn").addEventListener("click", async () => {
         const wasBookmarked = isQuestionBookmarked(q.id);
         const succeeded = await toggleBookmarkQuestion(q.id);
@@ -3021,6 +3658,13 @@
       });
 
       document.getElementById("endSessionEarlyBtn").addEventListener("click", () => {
+        const remaining = Math.max(0, s.questions.length - (s.index + (s.submittedCurrent ? 1 : 0)));
+        if (remaining > 0) {
+          const ok = window.confirm(
+            `End session early? ${remaining} remaining question${remaining === 1 ? "" : "s"} will not be submitted in this session.`
+          );
+          if (!ok) return;
+        }
         finishSession();
       });
 
@@ -3106,6 +3750,7 @@
           fb.textContent = "Your answer has been submitted for review. Select Next Question to continue.";
           fb.classList.remove("hidden");
         }
+        showQuestionExplanationIfAvailable(question);
         touchUserPresence(state.user, `playing (${s.title})`).catch((err) => console.warn("Presence update skipped:", err));
         const nextBtn = document.getElementById("nextQuestionBtn");
         if (nextBtn) {
@@ -3147,6 +3792,7 @@
           : "Time is up. This question remains in your list for another attempt.";
         fb.classList.remove("hidden");
       }
+      if (timedOutQ) showQuestionExplanationIfAvailable(timedOutQ);
       const nextBtn = document.getElementById("nextQuestionBtn");
       if (nextBtn) {
         nextBtn.classList.remove("hidden");
@@ -3404,6 +4050,9 @@
       if (el.aboutAccountUid) {
         el.aboutAccountUid.textContent = `UID: ${user ? user.uid : "—"}`;
       }
+      if (el.aboutAccountCredits) {
+        el.aboutAccountCredits.textContent = `Current Credits: ${state.credits || 0}`;
+      }
     }
 
     function renderInactiveUsersBox() {
@@ -3442,6 +4091,301 @@
           const uid = btn.getAttribute("data-uid");
           const name = btn.getAttribute("data-name") || uid;
           deleteTargetUserRecord(uid, name);
+        });
+      });
+    }
+
+    function renderAdminReportedQuestionsBox() {
+      if (!state.isOwner || !el.adminReportedQuestionsList) return;
+      const allReports = getQuestionReportsList();
+      const filter = state.adminReportFilter || "open";
+      const filtered = allReports.filter((r) => {
+        const isResolved = r.status === "resolved";
+        if (filter === "open") return !isResolved;
+        if (filter === "resolved") return isResolved;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        el.adminReportedQuestionsList.innerHTML = `<div class="empty-state">No ${filter === "open" ? "open" : filter === "resolved" ? "resolved" : ""} question reports found.</div>`;
+        return;
+      }
+
+      el.adminReportedQuestionsList.innerHTML = filtered
+        .map((rep) => {
+          const q = getQuestionById(rep.questionId);
+          const enText = (q ? q.question || q.text : rep.questionText) || rep.questionId || "Unknown Question";
+          const urText = (q ? q.question_ur : rep.question_ur) || "";
+          const reasonLabel = QUESTION_REPORT_REASON_LABELS[rep.reason] || rep.reason || "Issue reported";
+          const isResolved = rep.status === "resolved";
+          const isDisabled = q && q.isActive === false;
+
+          return `
+            <div class="review-card">
+              <div class="review-top">
+                <div style="flex:1;min-width:220px;">
+                  <div class="review-question" dir="auto">${escapeHtml(enText)}</div>
+                  ${urText ? `<div class="list-row-meta" dir="rtl" lang="ur" style="font-family:'Noto Nastaliq Urdu',sans-serif;font-size:14px;color:var(--text);">${escapeHtml(urText)}</div>` : ""}
+                  <div class="review-details" style="margin-top:6px;">
+                    <span><strong>ID:</strong> ${escapeHtml(rep.questionId || "—")}</span>
+                    <span><strong>Player:</strong> ${escapeHtml(rep.reportedByName || rep.reportedByUid || "Unknown")}</span>
+                    <span><strong>Lang:</strong> ${escapeHtml((rep.langAtReport || "en").toUpperCase())}</span>
+                    <span><strong>When:</strong> ${escapeHtml(formatRelativeTime(rep.timestamp))}</span>
+                    <span class="badge badge-warning">${escapeHtml(reasonLabel)}</span>
+                    <span class="badge ${isResolved ? "badge-success" : "badge-danger"}">${isResolved ? "Resolved" : "Open"}</span>
+                    ${isDisabled ? `<span class="badge badge-neutral">Question Disabled</span>` : ""}
+                  </div>
+                  ${rep.note ? `<div class="feedback-banner feedback-warning" style="margin-top:8px;margin-bottom:0;"><strong>Player Note:</strong> ${escapeHtml(rep.note)}</div>` : ""}
+                </div>
+                <div class="admin-actions">
+                  <button class="btn-primary btn-sm edit-reported-q-btn" data-qid="${escapeHtml(rep.questionId || "")}" data-report-id="${escapeHtml(rep.reportId)}" type="button" ${!q ? "disabled" : ""}>
+                    Edit Question
+                  </button>
+                  <button class="btn-danger-outline btn-sm toggle-q-active-btn" data-qid="${escapeHtml(rep.questionId || "")}" data-next-active="${isDisabled ? "true" : "false"}" type="button" ${!q ? "disabled" : ""}>
+                    ${isDisabled ? "Enable Question" : "Disable Question"}
+                  </button>
+                  ${
+                    isResolved
+                      ? `<button class="btn-ghost btn-sm reopen-report-btn" data-report-id="${escapeHtml(rep.reportId)}" type="button">Reopen</button>`
+                      : `<button class="btn-success btn-sm resolve-report-btn" data-report-id="${escapeHtml(rep.reportId)}" type="button">Mark Resolved</button>`
+                  }
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      el.adminReportedQuestionsList.querySelectorAll(".edit-reported-q-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openAdminEditQuestionModal(btn.getAttribute("data-qid"), btn.getAttribute("data-report-id"), btn);
+        });
+      });
+
+      el.adminReportedQuestionsList.querySelectorAll(".toggle-q-active-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const qid = btn.getAttribute("data-qid");
+          const nextActive = btn.getAttribute("data-next-active") === "true";
+          if (!qid) return;
+          try {
+            await db.ref(`questions/${qid}/isActive`).set(nextActive);
+            showToast(nextActive ? "Question enabled." : "Question disabled and hidden from players.");
+          } catch (err) {
+            console.error("Failed to toggle question active status:", err);
+            showToast("Could not update question status.");
+          }
+        });
+      });
+
+      el.adminReportedQuestionsList.querySelectorAll(".resolve-report-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const reportId = btn.getAttribute("data-report-id");
+          if (!reportId) return;
+          try {
+            await db.ref(`questionReports/${reportId}`).update({
+              status: "resolved",
+              resolvedAt: firebase.database.ServerValue.TIMESTAMP
+            });
+            showToast("Report marked as resolved.");
+          } catch (err) {
+            console.error("Failed to resolve report:", err);
+            showToast("Could not update report status.");
+          }
+        });
+      });
+
+      el.adminReportedQuestionsList.querySelectorAll(".reopen-report-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const reportId = btn.getAttribute("data-report-id");
+          if (!reportId) return;
+          try {
+            await db.ref(`questionReports/${reportId}`).update({
+              status: "open",
+              resolvedAt: null
+            });
+            showToast("Report reopened.");
+          } catch (err) {
+            console.error("Failed to reopen report:", err);
+            showToast("Could not reopen report.");
+          }
+        });
+      });
+    }
+
+    function renderAdminQuestionBankBox() {
+      if (!state.isOwner || !el.adminQuestionBankList) return;
+      const allQs = state.questions || [];
+      const search = (state.adminQBankSearchText || "").trim().toLowerCase();
+      const filter = state.adminQBankFilter || "all";
+
+      const filtered = allQs.filter((q) => {
+        const hasUr = Boolean(q.question_ur && String(q.question_ur).trim());
+        const isInactive = q.isActive === false;
+        if (filter === "missing_ur" && hasUr) return false;
+        if (filter === "has_ur" && !hasUr) return false;
+        if (filter === "inactive" && !isInactive) return false;
+        if (search) {
+          const en = String(q.question || q.text || "").toLowerCase();
+          const ur = String(q.question_ur || "").toLowerCase();
+          const id = String(q.id || "").toLowerCase();
+          if (!en.includes(search) && !ur.includes(search) && !id.includes(search)) return false;
+        }
+        return true;
+      });
+
+      if (el.adminQuestionBankSummary) {
+        el.adminQuestionBankSummary.textContent = `Showing ${Math.min(filtered.length, 25)} of ${filtered.length} matching (${allQs.length} total)`;
+      }
+
+      if (filtered.length === 0) {
+        el.adminQuestionBankList.innerHTML = `<div class="empty-state">No questions match the current filter.</div>`;
+        return;
+      }
+
+      el.adminQuestionBankList.innerHTML = filtered
+        .slice(0, 25)
+        .map((q) => {
+          const hasUr = Boolean(q.question_ur && String(q.question_ur).trim());
+          const isInactive = q.isActive === false;
+          return `
+            <div class="list-row">
+              <div style="flex:1;min-width:220px;">
+                <div class="list-row-title" dir="auto">${escapeHtml(q.question || q.text || q.id)}</div>
+                <div class="list-row-meta">
+                  ID: ${escapeHtml(q.id)}
+                  • <span class="badge ${hasUr ? "badge-success" : "badge-warning"}">${hasUr ? "Urdu Ready" : "Missing Urdu"}</span>
+                  ${isInactive ? `• <span class="badge badge-danger">Disabled</span>` : ""}
+                </div>
+              </div>
+              <button class="btn-secondary btn-sm edit-bank-q-btn" data-qid="${escapeHtml(q.id)}" type="button">Edit</button>
+            </div>
+          `;
+        })
+        .join("");
+
+      el.adminQuestionBankList.querySelectorAll(".edit-bank-q-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openAdminEditQuestionModal(btn.getAttribute("data-qid"), null, btn);
+        });
+      });
+    }
+
+    function renderAdminCreditClaimsBox() {
+      if (!state.isOwner || !el.adminCreditClaimsList) return;
+      const allClaims = getCreditClaimsList();
+      const filter = state.adminCreditClaimFilter || "open";
+      const filtered = allClaims.filter((c) => {
+        const isResolved = c.status === "resolved";
+        if (filter === "open") return !isResolved;
+        if (filter === "resolved") return isResolved;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        el.adminCreditClaimsList.innerHTML = `<div class="empty-state">No ${filter === "open" ? "open" : filter === "resolved" ? "resolved" : ""} credit claims right now.</div>`;
+        return;
+      }
+
+      el.adminCreditClaimsList.innerHTML = filtered
+        .map((claim) => {
+          const reasonLabel = CREDIT_ISSUE_REASON_LABELS[claim.reason] || claim.reason || "Credit claim";
+          const isResolved = claim.status === "resolved";
+          const liveCredits = Number((state.allUsersCredits && state.allUsersCredits[claim.uid]) || claim.currentCredits || 0);
+
+          return `
+            <div class="review-card">
+              <div class="review-top">
+                <div style="flex:1;min-width:220px;">
+                  <div class="review-question">${escapeHtml(claim.name || claim.uid || "Player")} ${claim.email ? `(${escapeHtml(claim.email)})` : ""}</div>
+                  <div class="review-details" style="margin-top:4px;">
+                    <span><strong>UID:</strong> ${escapeHtml(claim.uid || "—")}</span>
+                    <span><strong>Current Credits:</strong> ${liveCredits}</span>
+                    <span><strong>When:</strong> ${escapeHtml(formatRelativeTime(claim.timestamp))}</span>
+                    <span class="badge badge-warning">${escapeHtml(reasonLabel)}</span>
+                    <span class="badge ${isResolved ? "badge-success" : "badge-danger"}">${isResolved ? (claim.resolutionNote || "Resolved") : "Open Claim"}</span>
+                  </div>
+                  ${claim.questionRef ? `<div class="list-row-meta" style="margin-top:6px;"><strong>Question Ref:</strong> ${escapeHtml(claim.questionRef)}</div>` : ""}
+                  ${claim.note ? `<div class="feedback-banner feedback-info" style="margin-top:8px;margin-bottom:0;"><strong>Player Note:</strong> ${escapeHtml(claim.note)}</div>` : ""}
+                </div>
+                <div class="admin-actions">
+                  ${
+                    !isResolved
+                      ? `
+                        <button class="btn-success btn-sm grant-claim-credit-btn" data-claim-id="${escapeHtml(claim.claimId)}" data-uid="${escapeHtml(claim.uid || "")}" type="button">
+                          Grant +${CREDIT_REWARD} Credits &amp; Resolve
+                        </button>
+                        <button class="btn-ghost btn-sm dismiss-claim-btn" data-claim-id="${escapeHtml(claim.claimId)}" type="button">
+                          Mark Checked / Dismiss
+                        </button>
+                      `
+                      : `<button class="btn-ghost btn-sm reopen-claim-btn" data-claim-id="${escapeHtml(claim.claimId)}" type="button">Reopen</button>`
+                  }
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      el.adminCreditClaimsList.querySelectorAll(".grant-claim-credit-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const claimId = btn.getAttribute("data-claim-id");
+          const uid = btn.getAttribute("data-uid");
+          if (!claimId || !uid) return;
+          btn.disabled = true;
+          try {
+            const creditRef = db.ref(`userCredits/${uid}`);
+            const tx = await creditRef.transaction((curr) => Number(curr || 0) + CREDIT_REWARD);
+            const newTotal = Number(tx.snapshot.val() || 0);
+            await db.ref().update({
+              [`userData/${uid}/creditTotal`]: newTotal,
+              [`creditClaims/${claimId}/status`]: "resolved",
+              [`creditClaims/${claimId}/resolutionNote`]: `Granted +${CREDIT_REWARD} credits`,
+              [`creditClaims/${claimId}/resolvedAt`]: firebase.database.ServerValue.TIMESTAMP
+            });
+            showToast(`Granted +${CREDIT_REWARD} credits and resolved claim.`);
+          } catch (err) {
+            console.error("Failed to grant claim credits:", err);
+            showToast("Could not grant credits for this claim.");
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+
+      el.adminCreditClaimsList.querySelectorAll(".dismiss-claim-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const claimId = btn.getAttribute("data-claim-id");
+          if (!claimId) return;
+          try {
+            await db.ref(`creditClaims/${claimId}`).update({
+              status: "resolved",
+              resolutionNote: "Checked & dismissed",
+              resolvedAt: firebase.database.ServerValue.TIMESTAMP
+            });
+            showToast("Credit claim marked as checked.");
+          } catch (err) {
+            console.error("Failed to dismiss credit claim:", err);
+            showToast("Could not update credit claim.");
+          }
+        });
+      });
+
+      el.adminCreditClaimsList.querySelectorAll(".reopen-claim-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const claimId = btn.getAttribute("data-claim-id");
+          if (!claimId) return;
+          try {
+            await db.ref(`creditClaims/${claimId}`).update({
+              status: "open",
+              resolutionNote: null,
+              resolvedAt: null
+            });
+            showToast("Credit claim reopened.");
+          } catch (err) {
+            console.error("Failed to reopen credit claim:", err);
+            showToast("Could not reopen credit claim.");
+          }
         });
       });
     }
@@ -3527,6 +4471,8 @@
       if (!state.isOwner) return;
 
       renderInactiveUsersBox();
+      renderAdminReportedQuestionsBox();
+      renderAdminQuestionBankBox();
 
       const pending = getPendingSubmissions();
 
@@ -3641,6 +4587,8 @@
 
     function renderUsersTab() {
       if (!state.isOwner) return;
+
+      renderAdminCreditClaimsBox();
 
       const users = getAllUsersSummary();
       if (users.length === 0) {
@@ -3907,6 +4855,20 @@
           if (state.activeTab === "admin") renderAdminTab();
         });
 
+        const reportsRef = db.ref("questionReports");
+        attachListener(reportsRef, "value", (snap) => {
+          state.questionReports = snap.val() || {};
+          updateBadges();
+          if (state.activeTab === "admin") renderAdminReportedQuestionsBox();
+        });
+
+        const claimsRef = db.ref("creditClaims");
+        attachListener(claimsRef, "value", (snap) => {
+          state.creditClaims = snap.val() || {};
+          updateBadges();
+          if (state.activeTab === "users") renderAdminCreditClaimsBox();
+        });
+
         const allUsersRef = db.ref("userData");
         attachListener(allUsersRef, "value", (snap) => {
           state.allUsersData = snap.val() || {};
@@ -4002,6 +4964,34 @@
       });
     }
 
+    if (el.adminReportFilterSelect) {
+      el.adminReportFilterSelect.addEventListener("change", (e) => {
+        state.adminReportFilter = e.target.value || "open";
+        if (state.isOwner && state.activeTab === "admin") renderAdminReportedQuestionsBox();
+      });
+    }
+
+    if (el.adminQBankSearchInput) {
+      el.adminQBankSearchInput.addEventListener("input", (e) => {
+        state.adminQBankSearchText = e.target.value || "";
+        if (state.isOwner && state.activeTab === "admin") renderAdminQuestionBankBox();
+      });
+    }
+
+    if (el.adminQBankFilterSelect) {
+      el.adminQBankFilterSelect.addEventListener("change", (e) => {
+        state.adminQBankFilter = e.target.value || "all";
+        if (state.isOwner && state.activeTab === "admin") renderAdminQuestionBankBox();
+      });
+    }
+
+    if (el.adminCreditClaimFilterSelect) {
+      el.adminCreditClaimFilterSelect.addEventListener("change", (e) => {
+        state.adminCreditClaimFilter = e.target.value || "open";
+        if (state.isOwner && state.activeTab === "users") renderAdminCreditClaimsBox();
+      });
+    }
+
     if (el.userSearchInput) {
       el.userSearchInput.addEventListener("input", (e) => {
         state.userSearchText = e.target.value || "";
@@ -4079,6 +5069,33 @@
     el.closeInfoModalFooterBtn.addEventListener("click", closeInfoModal);
     el.infoModalBackdrop.addEventListener("click", (e) => {
       if (e.target === el.infoModalBackdrop) closeInfoModal();
+    });
+
+    // Player Question Report Modal Listeners
+    el.closeReportQuestionXBtn.addEventListener("click", closeReportQuestionModal);
+    el.cancelReportQuestionBtn.addEventListener("click", closeReportQuestionModal);
+    el.submitReportQuestionBtn.addEventListener("click", submitQuestionReport);
+    el.reportQuestionModal.addEventListener("click", (e) => {
+      if (e.target === el.reportQuestionModal) closeReportQuestionModal();
+    });
+
+    // Player Credit Report Modal Listeners
+    if (el.openCreditReportModalBtn) {
+      el.openCreditReportModalBtn.addEventListener("click", () => openReportCreditModal(el.openCreditReportModalBtn));
+    }
+    el.closeReportCreditXBtn.addEventListener("click", closeReportCreditModal);
+    el.cancelReportCreditBtn.addEventListener("click", closeReportCreditModal);
+    el.submitReportCreditBtn.addEventListener("click", submitCreditIssueReport);
+    el.reportCreditModal.addEventListener("click", (e) => {
+      if (e.target === el.reportCreditModal) closeReportCreditModal();
+    });
+
+    // Admin Edit Question Modal Listeners
+    el.closeAdminEditQuestionXBtn.addEventListener("click", closeAdminEditQuestionModal);
+    el.cancelAdminEditQuestionBtn.addEventListener("click", closeAdminEditQuestionModal);
+    el.saveAdminEditQuestionBtn.addEventListener("click", saveAdminEditedQuestion);
+    el.adminEditQuestionModal.addEventListener("click", (e) => {
+      if (e.target === el.adminEditQuestionModal) closeAdminEditQuestionModal();
     });
 
     // Delete My Data Modal Listeners
@@ -4267,9 +5284,13 @@
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
       const activeModal = el.deleteMyDataModal.classList.contains("open") ? el.deleteMyDataModal
+        : el.reportQuestionModal.classList.contains("open") ? el.reportQuestionModal
+        : el.reportCreditModal.classList.contains("open") ? el.reportCreditModal
+        : el.adminEditQuestionModal.classList.contains("open") ? el.adminEditQuestionModal
         : el.infoModalBackdrop.classList.contains("open") ? el.infoModalBackdrop : null;
+
       if (e.key === "Tab" && activeModal) {
-        const focusable = Array.from(activeModal.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'))
+        const focusable = Array.from(activeModal.querySelectorAll('button:not([disabled]), a[href], select:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
           .filter((node) => node.offsetParent !== null);
         if (focusable.length) {
           const first = focusable[0], last = focusable[focusable.length - 1];
@@ -4280,6 +5301,9 @@
       if (e.key === "Escape") {
         closeInfoModal();
         closeDeleteMyDataModal();
+        if (el.reportQuestionModal.classList.contains("open")) closeReportQuestionModal();
+        closeReportCreditModal();
+        closeAdminEditQuestionModal();
         return;
       }
 
@@ -4375,6 +5399,8 @@
           stats: { streakDays: 0, lastPlayedDayKey: "", sessionsCompleted: 0, bestAccuracy: 0 }
         };
         state.submissions = {};
+        state.questionReports = {};
+        state.creditClaims = {};
         state.allUsersData = {};
         state.allUsersCredits = {};
 
