@@ -326,6 +326,7 @@ jobs:
                                           String email = account.getEmail() != null ? account.getEmail() : "";
                                           String name = account.getDisplayName() != null ? account.getDisplayName() : "";
                                           String userId = account.getId() != null ? account.getId() : "";
+                                          showToast("Account OK: " + email + " | Token: " + (!idToken.isEmpty() ? "YES" : "NO"));
                                           sendGoogleSignInSuccess(idToken, email, name, userId);
                                       } else {
                                           showToast("Google account is null");
@@ -337,6 +338,7 @@ jobs:
                                       sendGoogleSignInError(errMsg);
                                   }
                               } else {
+                                  showToast("Sign-in cancelled or result empty");
                                   sendGoogleSignInError("Sign-in cancelled");
                               }
                           }
@@ -387,13 +389,18 @@ jobs:
                               + "console.log('NativeGoogleSignInSuccess:', data.email); "
                               + "if (typeof window.onNativeGoogleSignInSuccess === 'function') { "
                               + "window.onNativeGoogleSignInSuccess(data); "
+                              + "return 'CALLBACK_CALLED'; "
                               + "} else { "
-                              + "console.warn('window.onNativeGoogleSignInSuccess is not defined'); "
+                              + "return 'CALLBACK_MISSING'; "
                               + "} "
                               + "})();";
                       runOnUiThread(() -> {
                           if (webView != null) {
-                              webView.evaluateJavascript(js, null);
+                              webView.evaluateJavascript(js, value -> {
+                                  if (value != null && value.contains("CALLBACK_MISSING")) {
+                                      showToast("Website missing: window.onNativeGoogleSignInSuccess");
+                                  }
+                              });
                           }
                       });
                   } catch (Exception e) {
@@ -569,3 +576,4 @@ jobs:
         with:
           name: insightplay-release-apk
           path: android-project/app/build/outputs/apk/release/*.apk
+k
