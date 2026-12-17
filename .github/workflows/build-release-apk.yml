@@ -355,16 +355,14 @@ jobs:
                           return;
                       }
                       isSignInInProgress = true;
-                      googleSignInClient.signOut().addOnCompleteListener(task -> {
-                          try {
-                              Intent signInIntent = googleSignInClient.getSignInIntent();
-                              googleSignInLauncher.launch(signInIntent);
-                          } catch (Exception e) {
-                              isSignInInProgress = false;
-                              showToast("Cannot open Google Sign-In: " + e.getMessage());
-                              sendGoogleSignInError("Launch error: " + e.getMessage());
-                          }
-                      });
+                      try {
+                          Intent signInIntent = googleSignInClient.getSignInIntent();
+                          googleSignInLauncher.launch(signInIntent);
+                      } catch (Exception e) {
+                          isSignInInProgress = false;
+                          showToast("Cannot open Google Sign-In: " + e.getMessage());
+                          sendGoogleSignInError("Launch error: " + e.getMessage());
+                      }
                   });
               }
 
@@ -374,6 +372,17 @@ jobs:
                   return lower.contains("accounts.google.com")
                           || lower.contains("firebaseapp.com/__/auth")
                           || lower.contains("googleapis.com/identitytoolkit");
+              }
+
+              private void evaluateOnActiveViews(String js, android.webkit.ValueCallback<String> callback) {
+                  runOnUiThread(() -> {
+                      if (webView != null) {
+                          webView.evaluateJavascript(js, callback);
+                      }
+                      if (popupWebView != null) {
+                          popupWebView.evaluateJavascript(js, null);
+                      }
+                  });
               }
 
               private void sendGoogleSignInSuccess(String idToken, String email, String name, String userId) {
@@ -394,13 +403,9 @@ jobs:
                               + "return 'CALLBACK_MISSING'; "
                               + "} "
                               + "})();";
-                      runOnUiThread(() -> {
-                          if (webView != null) {
-                              webView.evaluateJavascript(js, value -> {
-                                  if (value != null && value.contains("CALLBACK_MISSING")) {
-                                      showToast("Website missing: window.onNativeGoogleSignInSuccess");
-                                  }
-                              });
+                      evaluateOnActiveViews(js, value -> {
+                          if (value != null && value.contains("CALLBACK_MISSING")) {
+                              showToast("Website missing: window.onNativeGoogleSignInSuccess");
                           }
                       });
                   } catch (Exception e) {
@@ -417,11 +422,7 @@ jobs:
                           + "window.onNativeGoogleSignInError(msg); "
                           + "} "
                           + "})();";
-                  runOnUiThread(() -> {
-                      if (webView != null) {
-                          webView.evaluateJavascript(js, null);
-                      }
-                  });
+                  evaluateOnActiveViews(js, null);
               }
 
               public class AndroidBridge {
@@ -487,7 +488,7 @@ jobs:
                       public void onPageFinished(WebView view, String url) {
                           super.onPageFinished(view, url);
                           CookieManager.getInstance().flush();
-                          if (!isPopup && view != null) {
+                          if (view != null) {
                               view.evaluateJavascript("window.isNativeAndroidApp = true;", null);
                           }
                       }
