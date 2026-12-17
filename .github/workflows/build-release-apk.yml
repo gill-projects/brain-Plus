@@ -264,6 +264,12 @@ jobs:
 
               private static final String BRIDGE_BOOTSTRAP_JS = "(function(){"
                       + "window.isNativeAndroidApp = true;"
+                      + "window.resetNativeGoogleSignIn = function() {"
+                      + "  try { localStorage.removeItem('nativeGoogleUser'); } catch (e) {}"
+                      + "  if (window.AndroidBridge && typeof window.AndroidBridge.signOutGoogle === 'function') {"
+                      + "    window.AndroidBridge.signOutGoogle();"
+                      + "  }"
+                      + "};"
                       + "if (typeof window.onNativeGoogleSignInSuccess !== 'function') {"
                       + "  window.onNativeGoogleSignInSuccess = function(data) {"
                       + "    try {"
@@ -369,20 +375,28 @@ jobs:
                   runOnUiThread(() -> Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show());
               }
 
+              private void launchSignInIntentNow() {
+                  try {
+                      Intent signInIntent = googleSignInClient.getSignInIntent();
+                      googleSignInLauncher.launch(signInIntent);
+                  } catch (Exception e) {
+                      isSignInInProgress = false;
+                      showToast("Cannot open Google Sign-In: " + e.getMessage());
+                      sendGoogleSignInError("Launch error: " + e.getMessage());
+                  }
+              }
+
               private void triggerNativeGoogleSignIn() {
                   runOnUiThread(() -> {
                       if (isSignInInProgress) {
                           return;
                       }
                       isSignInInProgress = true;
-                      try {
-                          Intent signInIntent = googleSignInClient.getSignInIntent();
-                          googleSignInLauncher.launch(signInIntent);
-                      } catch (Exception e) {
-                          isSignInInProgress = false;
-                          showToast("Cannot open Google Sign-In: " + e.getMessage());
-                          sendGoogleSignInError("Launch error: " + e.getMessage());
-                      }
+                      googleSignInClient.revokeAccess().addOnCompleteListener(revokeTask -> {
+                          googleSignInClient.signOut().addOnCompleteListener(signOutTask -> {
+                              launchSignInIntentNow();
+                          });
+                      });
                   });
               }
 
@@ -451,7 +465,10 @@ jobs:
 
                   @JavascriptInterface
                   public void signOutGoogle() {
-                      runOnUiThread(() -> googleSignInClient.signOut());
+                      runOnUiThread(() -> {
+                          googleSignInClient.revokeAccess();
+                          googleSignInClient.signOut();
+                      });
                   }
               }
 
