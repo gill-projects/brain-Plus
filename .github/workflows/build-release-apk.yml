@@ -334,6 +334,23 @@ jobs:
                   );
               }
 
+              private void triggerNativeGoogleSignIn() {
+                  runOnUiThread(() -> {
+                      googleSignInClient.signOut().addOnCompleteListener(task -> {
+                          Intent signInIntent = googleSignInClient.getSignInIntent();
+                          googleSignInLauncher.launch(signInIntent);
+                      });
+                  });
+              }
+
+              private boolean isAuthUrl(String url) {
+                  if (url == null) return false;
+                  String lower = url.toLowerCase();
+                  return lower.contains("accounts.google.com")
+                          || lower.contains("firebaseapp.com/__/auth")
+                          || lower.contains("googleapis.com/identitytoolkit");
+              }
+
               private void sendGoogleSignInSuccess(String idToken, String email, String name, String userId) {
                   try {
                       JSONObject payload = new JSONObject();
@@ -365,12 +382,7 @@ jobs:
               public class AndroidBridge {
                   @JavascriptInterface
                   public void startGoogleSignIn() {
-                      runOnUiThread(() -> {
-                          googleSignInClient.signOut().addOnCompleteListener(task -> {
-                              Intent signInIntent = googleSignInClient.getSignInIntent();
-                              googleSignInLauncher.launch(signInIntent);
-                          });
-                      });
+                      triggerNativeGoogleSignIn();
                   }
 
                   @JavascriptInterface
@@ -401,6 +413,11 @@ jobs:
                       public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                           Uri uri = request.getUrl();
                           String url = uri != null ? uri.toString() : "";
+                          if (isAuthUrl(url)) {
+                              dismissPopup();
+                              triggerNativeGoogleSignIn();
+                              return true;
+                          }
                           if (url.startsWith("http://") || url.startsWith("https://")) {
                               return false;
                           }
@@ -410,6 +427,15 @@ jobs:
                           } catch (Exception ignored) {
                           }
                           return true;
+                      }
+
+                      @Override
+                      public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                          super.onPageStarted(view, url, favicon);
+                          if (isAuthUrl(url)) {
+                              dismissPopup();
+                              triggerNativeGoogleSignIn();
+                          }
                       }
 
                       @Override
