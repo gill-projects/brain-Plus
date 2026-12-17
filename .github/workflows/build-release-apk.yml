@@ -576,4 +576,3 @@ jobs:
         with:
           name: insightplay-release-apk
           path: android-project/app/build/outputs/apk/release/*.apk
-k
