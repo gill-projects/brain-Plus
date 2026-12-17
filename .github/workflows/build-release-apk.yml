@@ -328,6 +328,7 @@ jobs:
                                           String userId = account.getId() != null ? account.getId() : "";
                                           sendGoogleSignInSuccess(idToken, email, name, userId);
                                       } else {
+                                          showToast("Google account is null");
                                           sendGoogleSignInError("Google account is null");
                                       }
                                   } catch (ApiException e) {
@@ -545,6 +546,7 @@ jobs:
 
               @Override
               protected void onDestroy() {
+                  isSignInInProgress = false;
                   dismissPopup();
                   if (webView != null) {
                       webView.destroy();
