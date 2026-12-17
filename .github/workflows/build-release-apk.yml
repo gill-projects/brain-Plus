@@ -262,6 +262,26 @@ jobs:
               private boolean isSignInInProgress = false;
               private static final String TARGET_URL = "https://gill-projects.github.io/brain-Plus/";
 
+              private static final String BRIDGE_BOOTSTRAP_JS = "(function(){"
+                      + "window.isNativeAndroidApp = true;"
+                      + "if (typeof window.onNativeGoogleSignInSuccess !== 'function') {"
+                      + "  window.onNativeGoogleSignInSuccess = function(data) {"
+                      + "    try {"
+                      + "      window.__nativeGoogleUser = data || {};"
+                      + "      try { localStorage.setItem('nativeGoogleUser', JSON.stringify(data || {})); } catch (e) {}"
+                      + "      if (data && data.idToken && window.firebase && typeof window.firebase.auth === 'function') {"
+                      + "        var authInstance = window.firebase.auth();"
+                      + "        var cred = window.firebase.auth.GoogleAuthProvider.credential(data.idToken);"
+                      + "        if (authInstance && typeof authInstance.signInWithCredential === 'function') {"
+                      + "          authInstance.signInWithCredential(cred).catch(function(err){ console.warn('Firebase signInWithCredential err:', err); });"
+                      + "        }"
+                      + "      }"
+                      + "      window.dispatchEvent(new CustomEvent('native-google-signin-success', { detail: data || {} }));"
+                      + "    } catch (e) { console.warn('Fallback handler error:', e); }"
+                      + "  };"
+                      + "}"
+                      + "})();";
+
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
@@ -326,7 +346,7 @@ jobs:
                                           String email = account.getEmail() != null ? account.getEmail() : "";
                                           String name = account.getDisplayName() != null ? account.getDisplayName() : "";
                                           String userId = account.getId() != null ? account.getId() : "";
-                                          showToast("Account OK: " + email + " | Token: " + (!idToken.isEmpty() ? "YES" : "NO"));
+                                          showToast("Login OK: " + email + " | Token: " + (!idToken.isEmpty() ? "YES" : "NO"));
                                           sendGoogleSignInSuccess(idToken, email, name, userId);
                                       } else {
                                           showToast("Google account is null");
@@ -338,7 +358,7 @@ jobs:
                                       sendGoogleSignInError(errMsg);
                                   }
                               } else {
-                                  showToast("Sign-in cancelled or result empty");
+                                  showToast("Sign-in cancelled");
                                   sendGoogleSignInError("Sign-in cancelled");
                               }
                           }
@@ -393,19 +413,18 @@ jobs:
                       payload.put("name", name);
                       payload.put("id", userId);
                       String jsonStr = JSONObject.quote(payload.toString());
-                      String js = "(function(){ "
+                      String js = BRIDGE_BOOTSTRAP_JS
+                              + "(function(){ "
                               + "var data = JSON.parse(" + jsonStr + "); "
-                              + "console.log('NativeGoogleSignInSuccess:', data.email); "
                               + "if (typeof window.onNativeGoogleSignInSuccess === 'function') { "
-                              + "window.onNativeGoogleSignInSuccess(data); "
-                              + "return 'CALLBACK_CALLED'; "
-                              + "} else { "
-                              + "return 'CALLBACK_MISSING'; "
+                              + "  window.onNativeGoogleSignInSuccess(data); "
+                              + "  return 'OK'; "
                               + "} "
+                              + "return 'ERR'; "
                               + "})();";
                       evaluateOnActiveViews(js, value -> {
-                          if (value != null && value.contains("CALLBACK_MISSING")) {
-                              showToast("Website missing: window.onNativeGoogleSignInSuccess");
+                          if (value != null && value.contains("ERR")) {
+                              showToast("Callback execution error");
                           }
                       });
                   } catch (Exception e) {
@@ -417,9 +436,8 @@ jobs:
                   String quoted = JSONObject.quote(message);
                   String js = "(function(){ "
                           + "var msg = " + quoted + "; "
-                          + "console.log('NativeGoogleSignInError:', msg); "
                           + "if (typeof window.onNativeGoogleSignInError === 'function') { "
-                          + "window.onNativeGoogleSignInError(msg); "
+                          + "  window.onNativeGoogleSignInError(msg); "
                           + "} "
                           + "})();";
                   evaluateOnActiveViews(js, null);
@@ -489,7 +507,7 @@ jobs:
                           super.onPageFinished(view, url);
                           CookieManager.getInstance().flush();
                           if (view != null) {
-                              view.evaluateJavascript("window.isNativeAndroidApp = true;", null);
+                              view.evaluateJavascript(BRIDGE_BOOTSTRAP_JS, null);
                           }
                       }
                   };
