@@ -321,7 +321,8 @@ jobs:
                                           String idToken = account.getIdToken() != null ? account.getIdToken() : "";
                                           String email = account.getEmail() != null ? account.getEmail() : "";
                                           String name = account.getDisplayName() != null ? account.getDisplayName() : "";
-                                          sendGoogleSignInSuccess(idToken, email, name);
+                                          String userId = account.getId() != null ? account.getId() : "";
+                                          sendGoogleSignInSuccess(idToken, email, name, userId);
                                       }
                                   } catch (ApiException e) {
                                       sendGoogleSignInError("Sign-in failed: code " + e.getStatusCode());
@@ -333,12 +334,13 @@ jobs:
                   );
               }
 
-              private void sendGoogleSignInSuccess(String idToken, String email, String name) {
+              private void sendGoogleSignInSuccess(String idToken, String email, String name, String userId) {
                   try {
                       JSONObject payload = new JSONObject();
                       payload.put("idToken", idToken);
                       payload.put("email", email);
                       payload.put("name", name);
+                      payload.put("id", userId);
                       String jsonStr = JSONObject.quote(payload.toString());
                       String js = "if (window.onNativeGoogleSignInSuccess) { window.onNativeGoogleSignInSuccess(JSON.parse(" + jsonStr + ")); }";
                       runOnUiThread(() -> {
@@ -388,11 +390,6 @@ jobs:
                   settings.setSupportMultipleWindows(true);
                   settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
-                  String ua = settings.getUserAgentString();
-                  if (ua != null) {
-                      settings.setUserAgentString(ua.replace("; wv", ""));
-                  }
-
                   CookieManager cookieManager = CookieManager.getInstance();
                   cookieManager.setAcceptCookie(true);
                   cookieManager.setAcceptThirdPartyCookies(targetWebView, true);
@@ -419,6 +416,9 @@ jobs:
                       public void onPageFinished(WebView view, String url) {
                           super.onPageFinished(view, url);
                           CookieManager.getInstance().flush();
+                          if (!isPopup && view != null) {
+                              view.evaluateJavascript("window.isNativeAndroidApp = true;", null);
+                          }
                       }
                   };
               }
@@ -460,9 +460,6 @@ jobs:
                       @Override
                       public void onCloseWindow(WebView window) {
                           dismissPopup();
-                          if (webView != null) {
-                              webView.reload();
-                          }
                       }
                   };
               }
