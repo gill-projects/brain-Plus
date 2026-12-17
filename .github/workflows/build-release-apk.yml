@@ -227,6 +227,7 @@ jobs:
           import android.app.Activity;
           import android.app.Dialog;
           import android.content.Intent;
+          import android.graphics.Bitmap;
           import android.net.Uri;
           import android.os.Bundle;
           import android.os.Message;
@@ -239,6 +240,7 @@ jobs:
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
+          import android.widget.Toast;
           import androidx.activity.OnBackPressedCallback;
           import androidx.activity.result.ActivityResultLauncher;
           import androidx.activity.result.contract.ActivityResultContracts;
@@ -257,6 +259,7 @@ jobs:
               private WebView popupWebView;
               private GoogleSignInClient googleSignInClient;
               private ActivityResultLauncher<Intent> googleSignInLauncher;
+              private boolean isSignInInProgress = false;
               private static final String TARGET_URL = "https://gill-projects.github.io/brain-Plus/";
 
               @Override
@@ -313,6 +316,7 @@ jobs:
                   googleSignInLauncher = registerForActivityResult(
                           new ActivityResultContracts.StartActivityForResult(),
                           result -> {
+                              isSignInInProgress = false;
                               if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
                                   Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(result.getData());
                                   try {
@@ -323,9 +327,13 @@ jobs:
                                           String name = account.getDisplayName() != null ? account.getDisplayName() : "";
                                           String userId = account.getId() != null ? account.getId() : "";
                                           sendGoogleSignInSuccess(idToken, email, name, userId);
+                                      } else {
+                                          sendGoogleSignInError("Google account is null");
                                       }
                                   } catch (ApiException e) {
-                                      sendGoogleSignInError("Sign-in failed: code " + e.getStatusCode());
+                                      String errMsg = "Sign-in failed: code " + e.getStatusCode();
+                                      showToast(errMsg);
+                                      sendGoogleSignInError(errMsg);
                                   }
                               } else {
                                   sendGoogleSignInError("Sign-in cancelled");
@@ -334,11 +342,25 @@ jobs:
                   );
               }
 
+              private void showToast(String message) {
+                  runOnUiThread(() -> Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show());
+              }
+
               private void triggerNativeGoogleSignIn() {
                   runOnUiThread(() -> {
+                      if (isSignInInProgress) {
+                          return;
+                      }
+                      isSignInInProgress = true;
                       googleSignInClient.signOut().addOnCompleteListener(task -> {
-                          Intent signInIntent = googleSignInClient.getSignInIntent();
-                          googleSignInLauncher.launch(signInIntent);
+                          try {
+                              Intent signInIntent = googleSignInClient.getSignInIntent();
+                              googleSignInLauncher.launch(signInIntent);
+                          } catch (Exception e) {
+                              isSignInInProgress = false;
+                              showToast("Cannot open Google Sign-In: " + e.getMessage());
+                              sendGoogleSignInError("Launch error: " + e.getMessage());
+                          }
                       });
                   });
               }
@@ -359,19 +381,34 @@ jobs:
                       payload.put("name", name);
                       payload.put("id", userId);
                       String jsonStr = JSONObject.quote(payload.toString());
-                      String js = "if (window.onNativeGoogleSignInSuccess) { window.onNativeGoogleSignInSuccess(JSON.parse(" + jsonStr + ")); }";
+                      String js = "(function(){ "
+                              + "var data = JSON.parse(" + jsonStr + "); "
+                              + "console.log('NativeGoogleSignInSuccess:', data.email); "
+                              + "if (typeof window.onNativeGoogleSignInSuccess === 'function') { "
+                              + "window.onNativeGoogleSignInSuccess(data); "
+                              + "} else { "
+                              + "console.warn('window.onNativeGoogleSignInSuccess is not defined'); "
+                              + "} "
+                              + "})();";
                       runOnUiThread(() -> {
                           if (webView != null) {
                               webView.evaluateJavascript(js, null);
                           }
                       });
-                  } catch (Exception ignored) {
+                  } catch (Exception e) {
+                      showToast("Error passing login data: " + e.getMessage());
                   }
               }
 
               private void sendGoogleSignInError(String message) {
                   String quoted = JSONObject.quote(message);
-                  String js = "if (window.onNativeGoogleSignInError) { window.onNativeGoogleSignInError(" + quoted + "); }";
+                  String js = "(function(){ "
+                          + "var msg = " + quoted + "; "
+                          + "console.log('NativeGoogleSignInError:', msg); "
+                          + "if (typeof window.onNativeGoogleSignInError === 'function') { "
+                          + "window.onNativeGoogleSignInError(msg); "
+                          + "} "
+                          + "})();";
                   runOnUiThread(() -> {
                       if (webView != null) {
                           webView.evaluateJavascript(js, null);
@@ -430,7 +467,7 @@ jobs:
                       }
 
                       @Override
-                      public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                      public void onPageStarted(WebView view, String url, Bitmap favicon) {
                           super.onPageStarted(view, url, favicon);
                           if (isAuthUrl(url)) {
                               dismissPopup();
@@ -491,17 +528,19 @@ jobs:
               }
 
               private void dismissPopup() {
-                  if (popupWebView != null) {
-                      popupWebView.stopLoading();
-                      popupWebView.destroy();
-                      popupWebView = null;
-                  }
-                  if (popupDialog != null) {
-                      if (popupDialog.isShowing()) {
-                          popupDialog.dismiss();
+                  runOnUiThread(() -> {
+                      if (popupWebView != null) {
+                          popupWebView.stopLoading();
+                          popupWebView.destroy();
+                          popupWebView = null;
                       }
-                      popupDialog = null;
-                  }
+                      if (popupDialog != null) {
+                          if (popupDialog.isShowing()) {
+                              popupDialog.dismiss();
+                          }
+                          popupDialog = null;
+                      }
+                  });
               }
 
               @Override
