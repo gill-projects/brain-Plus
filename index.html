@@ -1752,20 +1752,27 @@
           </div>
 
           <!-- Admin Bulk Import: Questions JSON + Answer Keys JSON -->
-          <div class="admin-box-card" aria-label="Bulk import questions and answer keys from JSON">
+          <div class="admin-box-card" aria-label="Upload questions and answer keys JSON files">
             <div class="admin-box-header">
               <div>
-                <div class="admin-box-title">Bulk Import (Questions + Answer Keys JSON)</div>
-                <div class="list-row-meta">Paste a questions object (ID → question data) and/or an answer-keys object (ID → letter). Existing IDs will be overwritten; new IDs will be added.</div>
+                <div class="admin-box-title">Bulk Import (Upload JSON Files)</div>
+                <div class="list-row-meta">Select the Questions JSON file and the AnswerKeys JSON file. The files will be read automatically; review the preview before importing. Existing IDs will be overwritten, while new IDs will be added.</div>
               </div>
             </div>
-            <div class="list-row-meta" style="font-weight:700;color:var(--text);margin-top:8px;">Questions JSON (optional)</div>
-            <textarea id="bulkImportQuestionsInput" rows="6" placeholder='{"g216": {"categoryId": "geography", "isActive": true, "question": "...", "options": {"a":"...","b":"...","c":"...","d":"..."}, "question_ur": "...", "options_ur": {"a":"...","b":"...","c":"...","d":"..."}}}' style="width:100%; padding:8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 12px; font-family: monospace;"></textarea>
-            <div class="list-row-meta" style="font-weight:700;color:var(--text);margin-top:8px;">Answer Keys JSON (optional)</div>
-            <textarea id="bulkImportAnswerKeysInput" rows="3" placeholder='{"g216": "b"}' style="width:100%; padding:8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 12px; font-family: monospace;"></textarea>
-            <div class="mode-bar" style="gap: 10px; margin-top: 10px;">
-              <button id="bulkImportSubmitBtn" class="btn-primary btn-sm" type="button">Import</button>
-              <span id="bulkImportStatus" class="list-row-meta"></span>
+            <div class="form-field" style="margin-top:12px;">
+              <label for="bulkImportQuestionsFile">Questions JSON file</label>
+              <input id="bulkImportQuestionsFile" type="file" accept=".json,application/json" aria-describedby="bulkImportQuestionsFileHelp" />
+              <span id="bulkImportQuestionsFileHelp" class="list-row-meta">Choose the file containing question records (ID → question data).</span>
+            </div>
+            <div class="form-field">
+              <label for="bulkImportAnswerKeysFile">AnswerKeys JSON file</label>
+              <input id="bulkImportAnswerKeysFile" type="file" accept=".json,application/json" aria-describedby="bulkImportAnswerKeysFileHelp" />
+              <span id="bulkImportAnswerKeysFileHelp" class="list-row-meta">Choose the file containing correct answers (ID → answer letter).</span>
+            </div>
+            <div id="bulkImportPreview" class="list-row-meta" role="status" aria-live="polite" aria-atomic="true">Select both JSON files to see the import preview.</div>
+            <div class="mode-bar" style="gap:10px;margin-top:12px;">
+              <button id="bulkImportSubmitBtn" class="btn-primary btn-sm" type="button" disabled>Import Both Files</button>
+              <span id="bulkImportStatus" class="list-row-meta" role="status" aria-live="polite" aria-atomic="true"></span>
             </div>
           </div>
 
@@ -1913,14 +1920,15 @@
   </div>
 
   <!-- Generic Confirm/Alert Modal (replaces window.confirm / window.alert) -->
-  <div id="actionConfirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+  <div id="actionConfirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-describedby="confirmModalMessage">
     <div class="modal-dialog small">
       <div class="modal-header">
         <h2 id="confirmModalTitle" class="modal-title">Confirm</h2>
+        <button id="confirmModalClose" class="btn-ghost btn-sm" type="button" aria-label="Close confirmation dialog">Close</button>
       </div>
       <div id="confirmModalMessage" class="modal-body" tabindex="0"></div>
       <div class="modal-footer">
-        <button id="confirmModalCancel" class="btn-secondary btn-sm" type="button">Cancel</button>
+        <button id="confirmModalCancel" class="btn-secondary btn-sm" type="button" aria-label="Cancel and close confirmation dialog">Cancel</button>
         <button id="confirmModalOk" class="btn-primary btn-sm" type="button">OK</button>
       </div>
     </div>
@@ -2077,6 +2085,11 @@
     const OWNER_UID = "GMbbDWXjw1PoXq8nYSCNhG2O9Wu1";
     const CONTACT_EMAIL = "Urduadab666@gmail.com";
     const QUESTIONS_PER_SESSION = 10;
+    const ADMIN_QBANK_INITIAL_LIMIT = 10;
+
+    function sliceAdminQuestionBank(filteredQuestions) {
+      return (filteredQuestions || []).slice(0, ADMIN_QBANK_INITIAL_LIMIT);
+    }
     const SECONDS_PER_QUESTION = 30;
     const CREDIT_REWARD = 10;
     const INACTIVE_DAYS = 90;
@@ -2244,8 +2257,9 @@
       adminReportFilterSelect: document.getElementById("adminReportFilterSelect"),
       adminReportedQuestionsList: document.getElementById("adminReportedQuestionsList"),
       adminQuestionBankSummary: document.getElementById("adminQuestionBankSummary"),
-      bulkImportQuestionsInput: document.getElementById("bulkImportQuestionsInput"),
-      bulkImportAnswerKeysInput: document.getElementById("bulkImportAnswerKeysInput"),
+      bulkImportQuestionsFile: document.getElementById("bulkImportQuestionsFile"),
+      bulkImportAnswerKeysFile: document.getElementById("bulkImportAnswerKeysFile"),
+      bulkImportPreview: document.getElementById("bulkImportPreview"),
       bulkImportSubmitBtn: document.getElementById("bulkImportSubmitBtn"),
       bulkImportStatus: document.getElementById("bulkImportStatus"),
       adminQBankSearchInput: document.getElementById("adminQBankSearchInput"),
@@ -2279,6 +2293,7 @@
       confirmModalTitle: document.getElementById("confirmModalTitle"),
       confirmModalMessage: document.getElementById("confirmModalMessage"),
       confirmModalCancel: document.getElementById("confirmModalCancel"),
+      confirmModalClose: document.getElementById("confirmModalClose"),
       confirmModalOk: document.getElementById("confirmModalOk"),
       reportQuestionModal: document.getElementById("reportQuestionModal"),
       closeReportQuestionXBtn: document.getElementById("closeReportQuestionXBtn"),
@@ -2552,6 +2567,7 @@
     }
 
     if (el.confirmModalCancel) el.confirmModalCancel.addEventListener("click", closeActionConfirmModal);
+    if (el.confirmModalClose) el.confirmModalClose.addEventListener("click", closeActionConfirmModal);
     if (el.confirmModalOk) {
       el.confirmModalOk.addEventListener("click", () => {
         const action = pendingConfirmAction;
@@ -2807,29 +2823,109 @@
       return { ok: true, message: `Imported ${qCount} question(s)${dupNote} and ${kCount} answer key(s).` };
     }
 
-    if (el.bulkImportSubmitBtn) {
-      el.bulkImportSubmitBtn.addEventListener("click", async () => {
-        el.bulkImportSubmitBtn.disabled = true;
-        if (el.bulkImportStatus) el.bulkImportStatus.textContent = "Importing…";
-        try {
-          const result = await importQuestionsAndAnswerKeysFromJson(
-            el.bulkImportQuestionsInput ? el.bulkImportQuestionsInput.value : "",
-            el.bulkImportAnswerKeysInput ? el.bulkImportAnswerKeysInput.value : ""
-          );
-          if (el.bulkImportStatus) el.bulkImportStatus.textContent = result.message;
-          if (result.ok) {
-            showToast(result.message);
-            if (el.bulkImportQuestionsInput) el.bulkImportQuestionsInput.value = "";
-            if (el.bulkImportAnswerKeysInput) el.bulkImportAnswerKeysInput.value = "";
-          }
-        } catch (err) {
-          console.error("Bulk import failed:", err);
-          const msg = err && err.message ? err.message : "Import failed.";
-          if (el.bulkImportStatus) el.bulkImportStatus.textContent = msg;
-          showToast(msg);
-        } finally {
-          el.bulkImportSubmitBtn.disabled = false;
+    let bulkImportQuestionsText = "";
+    let bulkImportAnswerKeysText = "";
+    let bulkImportPreviewData = null;
+
+    async function readBulkImportFile(fileInput, kind) {
+      const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+      if (!file) return "";
+      if (!/\.json$/i.test(file.name) && file.type !== "application/json") {
+        throw new Error(`${kind} file must be a .json file.`);
+      }
+      return await file.text();
+    }
+
+    function parseBulkImportObject(jsonText, label) {
+      let parsed;
+      try { parsed = JSON.parse(jsonText); }
+      catch (err) { throw new Error(`${label} file is not valid JSON.`); }
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error(`${label} JSON must be an object.`);
+      }
+      return parsed;
+    }
+
+    async function refreshBulkImportPreview() {
+      if (!el.bulkImportQuestionsFile || !el.bulkImportAnswerKeysFile) return;
+      bulkImportPreviewData = null;
+      el.bulkImportSubmitBtn.disabled = true;
+      if (el.bulkImportStatus) el.bulkImportStatus.textContent = "";
+      try {
+        const qFile = el.bulkImportQuestionsFile.files[0];
+        const kFile = el.bulkImportAnswerKeysFile.files[0];
+        if (!qFile || !kFile) {
+          el.bulkImportPreview.textContent = "Please select both the Questions JSON and AnswerKeys JSON files.";
+          return;
         }
+        const [qText, kText] = await Promise.all([qFile.text(), kFile.text()]);
+        const questions = parseBulkImportObject(qText, "Questions");
+        const keys = parseBulkImportObject(kText, "AnswerKeys");
+        const existingIds = new Set((state.questions || []).map((item) => item.id));
+        let newCount = 0;
+        let overwriteCount = 0;
+        let newKeyCount = 0;
+        let overwriteKeyCount = 0;
+        Object.entries(questions).forEach(([qid, q]) => {
+          if (!qid || !q || typeof q !== "object" || !q.question || !q.options) {
+            throw new Error(`Question "${qid}" must include at least "question" and "options".`);
+          }
+          const enLen = normalizeOptionsToArray(q.options).length;
+          const urLen = normalizeOptionsToArray(q.options_ur).length;
+          if (urLen > 0 && urLen !== enLen) {
+            throw new Error(`Question "${qid}" has ${urLen} Urdu option(s) but ${enLen} English option(s).`);
+          }
+          if (existingIds.has(qid)) overwriteCount++; else newCount++;
+        });
+        Object.entries(keys).forEach(([qid, value]) => {
+          if (!qid || typeof value !== "string" || !value.trim()) {
+            throw new Error(`Answer key for "${qid}" must be a non-empty answer letter.`);
+          }
+          if (Object.prototype.hasOwnProperty.call(state.answerKeys || {}, qid)) overwriteKeyCount++;
+          else newKeyCount++;
+        });
+        bulkImportQuestionsText = qText;
+        bulkImportAnswerKeysText = kText;
+        bulkImportPreviewData = { questionCount: Object.keys(questions).length, keyCount: Object.keys(keys).length, newCount, overwriteCount, newKeyCount, overwriteKeyCount, questionFileName: qFile.name, keyFileName: kFile.name };
+        el.bulkImportPreview.textContent = `Questions: ${bulkImportPreviewData.questionCount} • Answer keys: ${bulkImportPreviewData.keyCount} • New questions: ${newCount} • Existing question IDs to overwrite: ${overwriteCount} • New answer keys: ${newKeyCount} • Existing answer keys to overwrite: ${overwriteKeyCount}. Files: ${qFile.name} / ${kFile.name}`;
+        el.bulkImportSubmitBtn.disabled = false;
+      } catch (err) {
+        el.bulkImportPreview.textContent = err && err.message ? err.message : "Could not read the selected JSON files.";
+      }
+    }
+
+    if (el.bulkImportQuestionsFile) el.bulkImportQuestionsFile.addEventListener("change", refreshBulkImportPreview);
+    if (el.bulkImportAnswerKeysFile) el.bulkImportAnswerKeysFile.addEventListener("change", refreshBulkImportPreview);
+
+    if (el.bulkImportSubmitBtn) {
+      el.bulkImportSubmitBtn.addEventListener("click", () => {
+        if (!bulkImportPreviewData || !bulkImportQuestionsText || !bulkImportAnswerKeysText) return;
+        const preview = bulkImportPreviewData;
+        const message = `You are about to import ${preview.questionCount} questions and ${preview.keyCount} answer keys. ${preview.newCount} questions and ${preview.newKeyCount} answer keys are new. ${preview.overwriteCount} existing question IDs and ${preview.overwriteKeyCount} existing answer keys will be overwritten. Continue?`;
+        openActionConfirmModal("Confirm JSON Import", message, async () => {
+          el.bulkImportSubmitBtn.disabled = true;
+          if (el.bulkImportStatus) el.bulkImportStatus.textContent = "Importing…";
+          try {
+            const result = await importQuestionsAndAnswerKeysFromJson(bulkImportQuestionsText, bulkImportAnswerKeysText);
+            if (el.bulkImportStatus) el.bulkImportStatus.textContent = result.message;
+            if (result.ok) {
+              showToast(result.message);
+              el.bulkImportQuestionsFile.value = "";
+              el.bulkImportAnswerKeysFile.value = "";
+              bulkImportQuestionsText = "";
+              bulkImportAnswerKeysText = "";
+              bulkImportPreviewData = null;
+              el.bulkImportPreview.textContent = "Import completed. Select the next pair of JSON files when ready.";
+            }
+          } catch (err) {
+            console.error("Bulk import failed:", err);
+            const msg = err && err.message ? err.message : "Import failed.";
+            if (el.bulkImportStatus) el.bulkImportStatus.textContent = msg;
+            showToast(msg);
+          } finally {
+            el.bulkImportSubmitBtn.disabled = false;
+          }
+        });
       });
     }
 
@@ -2851,6 +2947,10 @@
       const nextExpEn = (el.editQExplanationEn.value || "").trim();
       const nextExpUr = (el.editQExplanationUr.value || "").trim();
       const nextIsActive = el.editQActiveSelect.value !== "false";
+      const serializedEnOptions = serializeOptionsPreservingShape(existing.options, nextEnOpts);
+      const serializedUrOptions = nextUrOpts.length > 0
+        ? serializeOptionsPreservingShape(existing.options_ur, nextUrOpts)
+        : null;
 
       if (!nextEnText || nextEnOpts.length < 2) {
         showToast("English question text and at least 2 options are required.");
@@ -2859,6 +2959,12 @@
 
       if (nextUrOpts.length > 0 && nextUrOpts.length !== nextEnOpts.length) {
         showToast("Urdu options count must match English options count (or leave Urdu options empty).");
+        el.editQOptionsUr.focus();
+        return;
+      }
+      if (!serializedEnOptions || (nextUrOpts.length > 0 && !serializedUrOptions)) {
+        showToast("Option count must match the existing database option keys. No changes were saved.");
+        el.editQOptionsEn.focus();
         return;
       }
 
@@ -2867,8 +2973,8 @@
         const qUpdates = {
           [`questions/${qid}/question`]: nextEnText,
           [`questions/${qid}/question_ur`]: nextUrText || null,
-          [`questions/${qid}/options`]: nextEnOpts,
-          [`questions/${qid}/options_ur`]: nextUrOpts.length > 0 ? nextUrOpts : null,
+          [`questions/${qid}/options`]: serializedEnOptions,
+          [`questions/${qid}/options_ur`]: nextUrOpts.length > 0 ? serializedUrOptions : null,
           [`questions/${qid}/explanation`]: nextExpEn || null,
           [`questions/${qid}/explanation_ur`]: nextExpUr || null,
           [`questions/${qid}/isActive`]: nextIsActive
@@ -2991,6 +3097,17 @@
       if (Array.isArray(rawOptions)) return rawOptions;
       if (rawOptions && typeof rawOptions === "object") return Object.values(rawOptions);
       return [];
+    }
+
+    // Keep the database's original array or A/B/C/D-style object shape when saving options.
+    function serializeOptionsPreservingShape(existingShape, lines) {
+      const cleanLines = (lines || []).map((value) => String(value).trim()).filter(Boolean);
+      if (existingShape && !Array.isArray(existingShape) && typeof existingShape === "object") {
+        const keys = Object.keys(existingShape);
+        if (cleanLines.length !== keys.length) return null;
+        return Object.fromEntries(keys.map((key, index) => [key, cleanLines[index]]));
+      }
+      return cleanLines;
     }
 
     function getQuestionText(q) {
@@ -3392,18 +3509,6 @@
         .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
     }
 
-    // Generic helper: filter a list of {id, text, status, bookmarked, ...} items by category/status and a search query.
-    function filterProgressItems(items, { category = "all", query = "" } = {}) {
-      const q = query.trim().toLowerCase();
-      return (items || []).filter((item) => {
-        const catMatch =
-          category === "all" ||
-          (category === "bookmarked" && Boolean(item.bookmarked)) ||
-          item.status === category;
-        const textMatch = !q || String(item.text || "").toLowerCase().includes(q) || String(item.id || "").toLowerCase().includes(q);
-        return catMatch && textMatch;
-      });
-    }
 
     // Generic helper: sort users by credits (descending) for a leaderboard view, excluding the owner account.
     function buildLeaderboard(usersList, ownerUid) {
@@ -3685,6 +3790,7 @@
                     class="btn-primary start-quiz-btn"
                     data-quiz-id="${escapeHtml(quiz.id)}"
                     data-force-mode="${escapeHtml(state.sessionMode)}"
+                    aria-label="Start ${escapeHtml(quiz.title)} quiz in ${state.sessionMode === "practice" ? "practice, untimed" : "timed"} mode; ${count} new questions available"
                     type="button"
                     ${disabledAttr}
                   >
@@ -3693,6 +3799,7 @@
                   <button
                     class="btn-secondary start-quiz-practice-btn"
                     data-quiz-id="${escapeHtml(quiz.id)}"
+                    aria-label="Practice ${escapeHtml(quiz.title)} without a timer; ${count} new questions available"
                     type="button"
                     ${disabledAttr}
                   >
@@ -3720,10 +3827,12 @@
           const qid = btn.getAttribute("data-quiz-id");
           const chosen = quizzes.find((item) => item.id === qid);
           if (chosen && chosen.questions.length > 0) {
+            const forcedMode = btn.getAttribute("data-force-mode") === "practice" ? "practice" : "timed";
             startSession({
               mode: "new",
               title: chosen.title,
-              questions: shuffleArray(chosen.questions).slice(0, QUESTIONS_PER_SESSION)
+              questions: shuffleArray(chosen.questions).slice(0, QUESTIONS_PER_SESSION),
+              timed: forcedMode === "timed"
             });
           }
         });
@@ -3734,13 +3843,7 @@
           const qid = btn.getAttribute("data-quiz-id");
           const chosen = quizzes.find((item) => item.id === qid);
           if (chosen && chosen.questions.length > 0) {
-            state.sessionMode = "practice";
-            syncSessionModeSelectors();
-            startSession({
-              mode: "new",
-              title: chosen.title,
-              questions: shuffleArray(chosen.questions).slice(0, QUESTIONS_PER_SESSION)
-            });
+            startScopedPracticeSession(chosen.title, chosen.questions);
           }
         });
       });
@@ -3748,11 +3851,31 @@
       announceFilterResults(`${quizzes.length} of ${allQuizzes.length} categories shown.`);
     }
 
-    function startSession({ mode, title, questions }) {
+    function startScopedPracticeSession(title, questions, mode = "new") {
+      const previousMode = state.sessionMode;
+      state.sessionMode = "practice";
+      try {
+        startSession({
+          mode,
+          title,
+          questions: shuffleArray(questions).slice(0, QUESTIONS_PER_SESSION),
+          timed: false
+        });
+      } finally {
+        state.sessionMode = previousMode;
+        syncSessionModeSelectors();
+      }
+      if (state.session) {
+        state.session.timed = false;
+        clearTimer();
+      }
+    }
+
+    function startSession({ mode, title, questions, timed }) {
       clearTimer();
       state.session = {
         mode,
-        timed: state.sessionMode === "timed",
+        timed: typeof timed === "boolean" ? timed : state.sessionMode === "timed",
         title,
         questions,
         index: 0,
@@ -4582,7 +4705,7 @@
       });
 
       if (el.adminQuestionBankSummary) {
-        el.adminQuestionBankSummary.textContent = `Showing ${Math.min(filtered.length, 25)} of ${filtered.length} matching (${allQs.length} total)`;
+        el.adminQuestionBankSummary.textContent = `Showing ${Math.min(filtered.length, ADMIN_QBANK_INITIAL_LIMIT)} of ${filtered.length} matching (${allQs.length} total)`;
       }
 
       if (filtered.length === 0) {
@@ -4591,7 +4714,7 @@
       }
 
       el.adminQuestionBankList.innerHTML = filtered
-        .slice(0, 25)
+        sliceAdminQuestionBank(filtered)
         .map((q) => {
           const hasUr = Boolean(q.question_ur && String(q.question_ur).trim());
           const isInactive = q.isActive === false;
@@ -5674,11 +5797,7 @@
         return;
       }
 
-      startSession({
-        mode: "unsolved",
-        title: "Unsolved Questions",
-        questions: shuffleArray(qs).slice(0, QUESTIONS_PER_SESSION)
-      });
+      startScopedPracticeSession("Unsolved Questions", qs, "unsolved");
     });
 
     el.startBookmarkedSessionBtn.addEventListener("click", () => {
@@ -5693,11 +5812,7 @@
         return;
       }
 
-      startSession({
-        mode: "bookmarked",
-        title: "Bookmarked Questions",
-        questions: shuffleArray(qs).slice(0, QUESTIONS_PER_SESSION)
-      });
+      startScopedPracticeSession("Bookmarked Questions", qs, "bookmarked");
     });
 
     el.smartAutoReviewBtn.addEventListener("click", runSmartAutoReview);
