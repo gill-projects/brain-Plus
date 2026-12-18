@@ -1751,28 +1751,46 @@
             </div>
           </div>
 
-          <!-- Admin Bulk Import: Questions JSON + Answer Keys JSON -->
-          <div class="admin-box-card" aria-label="Upload questions and answer keys JSON files">
-            <div class="admin-box-header">
-              <div>
-                <div class="admin-box-title">Bulk Import (Upload JSON Files)</div>
-                <div class="list-row-meta">Select the Questions JSON file and the AnswerKeys JSON file. The files will be read automatically; review the preview before importing. Existing IDs will be overwritten, while new IDs will be added.</div>
-              </div>
+          <!-- Admin Bulk Import: independent question and answer-key workflows -->
+          <div class="admin-box-card" aria-label="Upload question JSON files">
+            <div class="admin-box-header"><div>
+              <div class="admin-box-title">Questions Import</div>
+              <div class="list-row-meta">ایک بار میں 1 سے 5 فائلیں منتخب کریں۔ ہر فائل کے لیے الگ Group / Folder منتخب کریں۔ منتخب نہ کیے گئے گروپس تبدیل نہیں ہوں گے۔ Answer Keys اس حصے سے تبدیل نہیں ہوں گی۔</div>
+            </div></div>
+            <div class="form-field">
+              <label for="bulkImportQuestionsFile">Question JSON files (1–5)</label>
+              <input id="bulkImportQuestionsFile" type="file" accept=".json,application/json" multiple aria-describedby="bulkImportQuestionsFileHelp" />
+              <span id="bulkImportQuestionsFileHelp" class="list-row-meta">ہر فائل میں ID → question data ہونا چاہیے۔</span>
             </div>
-            <div class="form-field" style="margin-top:12px;">
-              <label for="bulkImportQuestionsFile">Questions JSON file</label>
-              <input id="bulkImportQuestionsFile" type="file" accept=".json,application/json" aria-describedby="bulkImportQuestionsFileHelp" />
-              <span id="bulkImportQuestionsFileHelp" class="list-row-meta">Choose the file containing question records (ID → question data).</span>
+            <div id="bulkImportFileAssignments" class="list-stack"></div>
+            <div id="bulkImportPreview" class="list-row-meta" role="status" aria-live="polite" aria-atomic="true">Question JSON فائلیں منتخب کریں۔</div>
+            <div class="mode-bar" style="gap:10px;margin-top:12px;">
+              <button id="bulkImportSubmitBtn" class="btn-primary btn-sm" type="button" disabled>Import Questions</button>
+              <span id="bulkImportStatus" class="list-row-meta" role="status" aria-live="polite" aria-atomic="true"></span>
+            </div>
+          </div>
+
+          <div class="admin-box-card" aria-label="Upload answer keys JSON file">
+            <div class="admin-box-header"><div>
+              <div class="admin-box-title">Answer Keys Import</div>
+              <div class="list-row-meta">Answer Keys کی ایک Master JSON فائل رکھیں۔ نئی چند IDs کے لیے چھوٹی فائل بھی اپلوڈ کر سکتے ہیں۔ یہ عمل Questions کو تبدیل نہیں کرے گا۔</div>
+            </div></div>
+            <div class="form-field">
+              <label for="answerKeysImportMode">Update mode</label>
+              <select id="answerKeysImportMode">
+                <option value="full">Full Master Update — تمام موجودہ IDs کی keys اپڈیٹ کریں (غیر موجود IDs محفوظ رہیں گی)</option>
+                <option value="partial">Partial Update — صرف نئی IDs شامل کریں، پہلے سے موجود IDs کو نہ چھیڑیں</option>
+              </select>
             </div>
             <div class="form-field">
-              <label for="bulkImportAnswerKeysFile">AnswerKeys JSON file</label>
-              <input id="bulkImportAnswerKeysFile" type="file" accept=".json,application/json" aria-describedby="bulkImportAnswerKeysFileHelp" />
-              <span id="bulkImportAnswerKeysFileHelp" class="list-row-meta">Choose the file containing correct answers (ID → answer letter).</span>
+              <label for="answerKeysImportFile">Answer Keys JSON file</label>
+              <input id="answerKeysImportFile" type="file" accept=".json,application/json" />
+              <span class="list-row-meta">JSON format: { "G1": "A", "G2": "C" } — صرف A، B، C یا D قبول ہوں گے۔</span>
             </div>
-            <div id="bulkImportPreview" class="list-row-meta" role="status" aria-live="polite" aria-atomic="true">Select both JSON files to see the import preview.</div>
+            <div id="answerKeysImportPreview" class="list-row-meta" role="status" aria-live="polite" aria-atomic="true">Answer Keys فائل منتخب کریں۔</div>
             <div class="mode-bar" style="gap:10px;margin-top:12px;">
-              <button id="bulkImportSubmitBtn" class="btn-primary btn-sm" type="button" disabled>Import Both Files</button>
-              <span id="bulkImportStatus" class="list-row-meta" role="status" aria-live="polite" aria-atomic="true"></span>
+              <button id="answerKeysImportSubmitBtn" class="btn-primary btn-sm" type="button" disabled>Update Answer Keys</button>
+              <span id="answerKeysImportStatus" class="list-row-meta" role="status" aria-live="polite" aria-atomic="true"></span>
             </div>
           </div>
 
@@ -2258,10 +2276,15 @@
       adminReportedQuestionsList: document.getElementById("adminReportedQuestionsList"),
       adminQuestionBankSummary: document.getElementById("adminQuestionBankSummary"),
       bulkImportQuestionsFile: document.getElementById("bulkImportQuestionsFile"),
-      bulkImportAnswerKeysFile: document.getElementById("bulkImportAnswerKeysFile"),
+      bulkImportFileAssignments: document.getElementById("bulkImportFileAssignments"),
       bulkImportPreview: document.getElementById("bulkImportPreview"),
       bulkImportSubmitBtn: document.getElementById("bulkImportSubmitBtn"),
       bulkImportStatus: document.getElementById("bulkImportStatus"),
+      answerKeysImportMode: document.getElementById("answerKeysImportMode"),
+      answerKeysImportFile: document.getElementById("answerKeysImportFile"),
+      answerKeysImportPreview: document.getElementById("answerKeysImportPreview"),
+      answerKeysImportSubmitBtn: document.getElementById("answerKeysImportSubmitBtn"),
+      answerKeysImportStatus: document.getElementById("answerKeysImportStatus"),
       adminQBankSearchInput: document.getElementById("adminQBankSearchInput"),
       adminQBankFilterSelect: document.getElementById("adminQBankFilterSelect"),
       adminQuestionBankList: document.getElementById("adminQuestionBankList"),
@@ -2761,173 +2784,202 @@
       }
     }
 
-    async function importQuestionsAndAnswerKeysFromJson(questionsJsonStr, answerKeysJsonStr) {
-      if (!state.isOwner) return { ok: false, message: "Not authorized." };
-      if (!ensureOnlineOrWarn()) return { ok: false, message: "Offline." };
-
-      let qCount = 0;
-      let kCount = 0;
-      let newCount = 0;
-      let overwrittenCount = 0;
-      const updates = {};
-
-      if (questionsJsonStr && questionsJsonStr.trim()) {
-        let parsedQ;
-        try {
-          parsedQ = JSON.parse(questionsJsonStr.trim());
-        } catch (err) {
-          throw new Error("Questions JSON is not valid JSON.");
-        }
-        if (typeof parsedQ !== "object" || Array.isArray(parsedQ) || parsedQ === null) {
-          throw new Error("Questions JSON must be an object mapping question ID to question data.");
-        }
-        const existingIds = new Set((state.questions || []).map((item) => item.id));
-        Object.entries(parsedQ).forEach(([qid, q]) => {
-          if (!qid || !q || typeof q !== "object" || !q.question || !q.options) {
-            throw new Error(`Question "${qid}" must include at least "question" and "options".`);
-          }
-          const enLen = normalizeOptionsToArray(q.options).length;
-          const urLen = normalizeOptionsToArray(q.options_ur).length;
-          if (urLen > 0 && urLen !== enLen) {
-            throw new Error(`Question "${qid}" has ${urLen} Urdu option(s) but ${enLen} English option(s).`);
-          }
-          if (existingIds.has(qid)) overwrittenCount++;
-          else newCount++;
-          updates[`questions/${qid}`] = q;
-          qCount++;
-        });
-      }
-
-      if (answerKeysJsonStr && answerKeysJsonStr.trim()) {
-        let parsedK;
-        try {
-          parsedK = JSON.parse(answerKeysJsonStr.trim());
-        } catch (err) {
-          throw new Error("Answer Keys JSON is not valid JSON.");
-        }
-        if (typeof parsedK !== "object" || Array.isArray(parsedK) || parsedK === null) {
-          throw new Error("Answer Keys JSON must be an object mapping question ID to the correct letter.");
-        }
-        Object.entries(parsedK).forEach(([qid, keyVal]) => {
-          updates[`answerKeys/${qid}`] = keyVal;
-          kCount++;
-        });
-      }
-
-      if (qCount === 0 && kCount === 0) {
-        return { ok: false, message: "Nothing to import — paste at least one JSON object." };
-      }
-
-      await db.ref().update(updates);
-      const dupNote = qCount > 0 ? ` (${newCount} new, ${overwrittenCount} overwritten)` : "";
-      return { ok: true, message: `Imported ${qCount} question(s)${dupNote} and ${kCount} answer key(s).` };
+    // Extracts the correct-answer letter embedded directly on a question record
+    // (as produced by our JSON exports), if present.
+    function extractEmbeddedAnswer(q) {
+      const raw = q.answer ?? q.correctAnswer ?? q.correct_option ?? q.key;
+      if (typeof raw === "string" && raw.trim()) return raw.trim();
+      return null;
     }
 
-    let bulkImportQuestionsText = "";
-    let bulkImportAnswerKeysText = "";
-    let bulkImportPreviewData = null;
+    const QUESTION_IMPORT_GROUPS = {
+      group1_islamiat_pakistan_currentaffairs: "Group 1 — Islamiat / Pakistan / Current Affairs / History",
+      group2_science_math_space: "Group 2 — Science / Math / Space / Environment",
+      group3_computer_business_law: "Group 3 — Computer / Business / Law",
+      group4_arts_language_mythology: "Group 4 — Arts / Language / Mythology",
+      group5_geography_sports_health: "Group 5 — Geography / Sports / Health"
+    };
+    const questionImportAssignments = new Map();
+    let questionImportFiles = [];
+    let answerKeysImportText = "";
+    let answerKeysImportPreview = null;
 
-    async function readBulkImportFile(fileInput, kind) {
-      const file = fileInput && fileInput.files ? fileInput.files[0] : null;
-      if (!file) return "";
-      if (!/\.json$/i.test(file.name) && file.type !== "application/json") {
-        throw new Error(`${kind} file must be a .json file.`);
-      }
-      return await file.text();
+    function getKnownQuestionGroups() {
+      const groups = { ...QUESTION_IMPORT_GROUPS };
+      (state.questions || []).forEach((q) => {
+        if (q && q._group && !groups[q._group]) groups[q._group] = q._group;
+      });
+      return groups;
     }
 
-    function parseBulkImportObject(jsonText, label) {
-      let parsed;
-      try { parsed = JSON.parse(jsonText); }
-      catch (err) { throw new Error(`${label} file is not valid JSON.`); }
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-        throw new Error(`${label} JSON must be an object.`);
-      }
-      return parsed;
+    function renderQuestionImportAssignments() {
+      if (!el.bulkImportFileAssignments) return;
+      const groups = getKnownQuestionGroups();
+      el.bulkImportFileAssignments.innerHTML = "";
+      questionImportFiles.forEach((file, index) => {
+        const row = document.createElement("div");
+        row.className = "form-field";
+        row.style.cssText = "border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;margin:6px 0;";
+        const label = document.createElement("label");
+        label.textContent = `${index + 1}. ${file.name}`;
+        label.htmlFor = `questionImportGroup_${index}`;
+        const select = document.createElement("select");
+        select.id = label.htmlFor;
+        select.style.width = "100%";
+        Object.entries(groups).forEach(([value, text]) => {
+          const option = document.createElement("option"); option.value = value; option.textContent = text; select.appendChild(option);
+        });
+        const custom = document.createElement("option"); custom.value = "__custom__"; custom.textContent = "New Group / Folder…"; select.appendChild(custom);
+        const saved = questionImportAssignments.get(file.name);
+        select.value = saved && (groups[saved] || saved === "__custom__") ? saved : Object.keys(groups)[0];
+        const customInput = document.createElement("input");
+        customInput.type = "text"; customInput.placeholder = "نئے Group کا نام، مثلاً group6_new_topics";
+        customInput.style.cssText = "width:100%;margin-top:8px;";
+        customInput.value = saved && !groups[saved] ? saved : "";
+        customInput.hidden = select.value !== "__custom__";
+        select.addEventListener("change", () => { customInput.hidden = select.value !== "__custom__"; updateQuestionImportPreview(); });
+        customInput.addEventListener("input", updateQuestionImportPreview);
+        row.append(label, select, customInput);
+        row.dataset.fileName = file.name;
+        el.bulkImportFileAssignments.appendChild(row);
+      });
+      updateQuestionImportPreview();
     }
 
-    async function refreshBulkImportPreview() {
-      if (!el.bulkImportQuestionsFile || !el.bulkImportAnswerKeysFile) return;
-      bulkImportPreviewData = null;
-      el.bulkImportSubmitBtn.disabled = true;
-      if (el.bulkImportStatus) el.bulkImportStatus.textContent = "";
-      try {
-        const qFile = el.bulkImportQuestionsFile.files[0];
-        const kFile = el.bulkImportAnswerKeysFile.files[0];
-        if (!qFile || !kFile) {
-          el.bulkImportPreview.textContent = "Please select both the Questions JSON and AnswerKeys JSON files.";
-          return;
-        }
-        const [qText, kText] = await Promise.all([qFile.text(), kFile.text()]);
-        const questions = parseBulkImportObject(qText, "Questions");
-        const keys = parseBulkImportObject(kText, "AnswerKeys");
-        const existingIds = new Set((state.questions || []).map((item) => item.id));
-        let newCount = 0;
-        let overwriteCount = 0;
-        let newKeyCount = 0;
-        let overwriteKeyCount = 0;
-        Object.entries(questions).forEach(([qid, q]) => {
-          if (!qid || !q || typeof q !== "object" || !q.question || !q.options) {
-            throw new Error(`Question "${qid}" must include at least "question" and "options".`);
-          }
-          const enLen = normalizeOptionsToArray(q.options).length;
-          const urLen = normalizeOptionsToArray(q.options_ur).length;
-          if (urLen > 0 && urLen !== enLen) {
-            throw new Error(`Question "${qid}" has ${urLen} Urdu option(s) but ${enLen} English option(s).`);
-          }
-          if (existingIds.has(qid)) overwriteCount++; else newCount++;
-        });
-        Object.entries(keys).forEach(([qid, value]) => {
-          if (!qid || typeof value !== "string" || !value.trim()) {
-            throw new Error(`Answer key for "${qid}" must be a non-empty answer letter.`);
-          }
-          if (Object.prototype.hasOwnProperty.call(state.answerKeys || {}, qid)) overwriteKeyCount++;
-          else newKeyCount++;
-        });
-        bulkImportQuestionsText = qText;
-        bulkImportAnswerKeysText = kText;
-        bulkImportPreviewData = { questionCount: Object.keys(questions).length, keyCount: Object.keys(keys).length, newCount, overwriteCount, newKeyCount, overwriteKeyCount, questionFileName: qFile.name, keyFileName: kFile.name };
-        el.bulkImportPreview.textContent = `Questions: ${bulkImportPreviewData.questionCount} • Answer keys: ${bulkImportPreviewData.keyCount} • New questions: ${newCount} • Existing question IDs to overwrite: ${overwriteCount} • New answer keys: ${newKeyCount} • Existing answer keys to overwrite: ${overwriteKeyCount}. Files: ${qFile.name} / ${kFile.name}`;
-        el.bulkImportSubmitBtn.disabled = false;
-      } catch (err) {
-        el.bulkImportPreview.textContent = err && err.message ? err.message : "Could not read the selected JSON files.";
-      }
+    function parseImportJson(text, label) {
+      let data;
+      try { data = JSON.parse(text); } catch (_) { throw new Error(`${label}: JSON درست نہیں ہے۔`); }
+      if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error(`${label}: JSON object ہونا چاہیے۔`);
+      return data;
     }
 
-    if (el.bulkImportQuestionsFile) el.bulkImportQuestionsFile.addEventListener("change", refreshBulkImportPreview);
-    if (el.bulkImportAnswerKeysFile) el.bulkImportAnswerKeysFile.addEventListener("change", refreshBulkImportPreview);
-
-    if (el.bulkImportSubmitBtn) {
-      el.bulkImportSubmitBtn.addEventListener("click", () => {
-        if (!bulkImportPreviewData || !bulkImportQuestionsText || !bulkImportAnswerKeysText) return;
-        const preview = bulkImportPreviewData;
-        const message = `You are about to import ${preview.questionCount} questions and ${preview.keyCount} answer keys. ${preview.newCount} questions and ${preview.newKeyCount} answer keys are new. ${preview.overwriteCount} existing question IDs and ${preview.overwriteKeyCount} existing answer keys will be overwritten. Continue?`;
-        openActionConfirmModal("Confirm JSON Import", message, async () => {
-          el.bulkImportSubmitBtn.disabled = true;
-          if (el.bulkImportStatus) el.bulkImportStatus.textContent = "Importing…";
-          try {
-            const result = await importQuestionsAndAnswerKeysFromJson(bulkImportQuestionsText, bulkImportAnswerKeysText);
-            if (el.bulkImportStatus) el.bulkImportStatus.textContent = result.message;
-            if (result.ok) {
-              showToast(result.message);
-              el.bulkImportQuestionsFile.value = "";
-              el.bulkImportAnswerKeysFile.value = "";
-              bulkImportQuestionsText = "";
-              bulkImportAnswerKeysText = "";
-              bulkImportPreviewData = null;
-              el.bulkImportPreview.textContent = "Import completed. Select the next pair of JSON files when ready.";
-            }
-          } catch (err) {
-            console.error("Bulk import failed:", err);
-            const msg = err && err.message ? err.message : "Import failed.";
-            if (el.bulkImportStatus) el.bulkImportStatus.textContent = msg;
-            showToast(msg);
-          } finally {
-            el.bulkImportSubmitBtn.disabled = false;
-          }
-        });
+    function getQuestionImportPlan() {
+      const rows = [...(el.bulkImportFileAssignments?.children || [])];
+      return rows.map((row, i) => {
+        const select = row.querySelector("select");
+        const input = row.querySelector("input");
+        const group = select.value === "__custom__" ? input.value.trim() : select.value;
+        return { file: questionImportFiles[i], group };
       });
     }
+
+    async function updateQuestionImportPreview() {
+      if (!el.bulkImportPreview) return;
+      el.bulkImportSubmitBtn.disabled = true;
+      try {
+        if (!questionImportFiles.length) { el.bulkImportPreview.textContent = "Question JSON فائلیں منتخب کریں۔"; return; }
+        if (questionImportFiles.length > 5) throw new Error("ایک وقت میں زیادہ سے زیادہ 5 فائلیں منتخب کریں۔");
+        const plan = getQuestionImportPlan();
+        if (plan.some(x => !x.group)) throw new Error("ہر فائل کے لیے Group منتخب کریں یا نیا Group نام لکھیں۔");
+        const seen = new Set(); let total = 0, newCount = 0, existingCount = 0;
+        const existing = new Set((state.questions || []).map(q => String(q.id)));
+        for (const item of plan) {
+          const data = parseImportJson(await item.file.text(), item.file.name);
+          Object.entries(data).forEach(([id, q]) => {
+            if (!id || !q || typeof q !== "object" || !q.question || !q.options) throw new Error(`${item.file.name}: سوال ${id} میں question یا options موجود نہیں۔`);
+            if (seen.has(id)) throw new Error(`ID ${id} ایک سے زیادہ منتخب فائلوں میں موجود ہے۔`);
+            seen.add(id); total++;
+            if (existing.has(id)) existingCount++; else newCount++;
+            const en = normalizeOptionsToArray(q.options).length;
+            const ur = normalizeOptionsToArray(q.options_ur).length;
+            if (ur && ur !== en) throw new Error(`${id}: English اور Urdu options کی تعداد مختلف ہے۔`);
+          });
+        }
+        el.bulkImportPreview.textContent = `${plan.length} فائلیں • ${total} سوالات • نئی IDs: ${newCount} • پہلے سے موجود IDs (سوال replace ہوں گے): ${existingCount}۔ Answer Keys اس import سے تبدیل نہیں ہوں گی۔`;
+        el.bulkImportSubmitBtn.disabled = total === 0;
+      } catch (err) { el.bulkImportPreview.textContent = err.message || "فائلیں پڑھنے میں مسئلہ ہوا۔"; }
+    }
+
+    if (el.bulkImportQuestionsFile) el.bulkImportQuestionsFile.addEventListener("change", () => {
+      questionImportFiles = [...(el.bulkImportQuestionsFile.files || [])];
+      questionImportAssignments.clear();
+      renderQuestionImportAssignments();
+    });
+
+    if (el.bulkImportSubmitBtn) el.bulkImportSubmitBtn.addEventListener("click", () => {
+      const plan = getQuestionImportPlan();
+      const message = `آپ ${plan.length} فائلوں کے سوالات Firebase میں شامل/اپڈیٹ کرنے والے ہیں۔ موجودہ IDs والے سوالات replace ہوں گے، نئی IDs شامل ہوں گی۔ Answer Keys محفوظ رہیں گی۔ جاری رکھیں؟`;
+      openActionConfirmModal("Confirm Questions Import", message, async () => {
+        el.bulkImportSubmitBtn.disabled = true;
+        el.bulkImportStatus.textContent = "Importing…";
+        try {
+          const updates = {}; let added = 0, replaced = 0, total = 0;
+          const existing = new Set((state.questions || []).map(q => String(q.id)));
+          const allIds = new Set();
+          for (const item of plan) {
+            const data = parseImportJson(await item.file.text(), item.file.name);
+            for (const [id, q] of Object.entries(data)) {
+              if (allIds.has(id)) throw new Error(`Duplicate ID ${id} منتخب فائلوں میں دوبارہ موجود ہے۔`);
+              allIds.add(id);
+              if (!q || typeof q !== "object" || !q.question || !q.options) throw new Error(`Question ${id} نامکمل ہے۔`);
+              const { answer, correctAnswer, correct_option, key, ...questionOnly } = q;
+              updates[`questions/${item.group}/${id}`] = questionOnly;
+              if (existing.has(id)) replaced++; else added++;
+              total++;
+            }
+          }
+          if (!state.isOwner || !ensureOnlineOrWarn()) throw new Error("اجازت یا انٹرنیٹ دستیاب نہیں۔");
+          await db.ref().update(updates);
+          const msg = `${total} سوالات اپڈیٹ: ${added} نئی، ${replaced} پہلے سے موجود۔ Answer Keys تبدیل نہیں ہوئیں۔`;
+          el.bulkImportStatus.textContent = msg; showToast(msg);
+          el.bulkImportQuestionsFile.value = ""; questionImportFiles = []; renderQuestionImportAssignments();
+        } catch (err) { el.bulkImportStatus.textContent = err.message || "Import ناکام ہوا۔"; showToast(el.bulkImportStatus.textContent); }
+        finally { el.bulkImportSubmitBtn.disabled = false; }
+      });
+    });
+
+    async function refreshAnswerKeysImportPreview() {
+      if (!el.answerKeysImportFile) return;
+      el.answerKeysImportSubmitBtn.disabled = true; answerKeysImportPreview = null; answerKeysImportText = "";
+      try {
+        const file = el.answerKeysImportFile.files[0];
+        if (!file) { el.answerKeysImportPreview.textContent = "Answer Keys فائل منتخب کریں۔"; return; }
+        const raw = await file.text(); const keys = parseImportJson(raw, "Answer Keys");
+        const mode = el.answerKeysImportMode.value;
+        const existing = state.answerKeys || {}; const ids = Object.keys(keys);
+        const invalid = ids.filter(id => !id.trim() || typeof keys[id] !== "string" || !/^[ABCD]$/i.test(keys[id].trim()));
+        if (invalid.length) throw new Error(`غلط Answer Key: ${invalid.slice(0,10).join(", ")}۔ صرف A/B/C/D قبول ہیں۔`);
+        const duplicates = ids.filter(id => Object.prototype.hasOwnProperty.call(existing, id));
+        const fresh = ids.filter(id => !Object.prototype.hasOwnProperty.call(existing, id));
+        answerKeysImportText = raw;
+        answerKeysImportPreview = { mode, count: ids.length, duplicates, fresh };
+        if (mode === "partial") {
+          el.answerKeysImportPreview.textContent = `Partial: نئی IDs ${fresh.length} شامل ہوں گی۔ پہلے سے موجود IDs ${duplicates.length}: ${duplicates.slice(0,20).join(", ") || "کوئی نہیں"}۔ یہ موجودہ keys تبدیل نہیں ہوں گی؛ duplicate IDs skip ہوں گی۔`;
+        } else {
+          el.answerKeysImportPreview.textContent = `Full Master Update: کل ${ids.length} IDs • نئی ${fresh.length} • پہلے سے موجود ${duplicates.length} (ان کی values اپڈیٹ ہوں گی)۔ فائل میں نہ ہونے والی IDs محفوظ رہیں گی۔`;
+        }
+        el.answerKeysImportSubmitBtn.disabled = ids.length === 0;
+      } catch (err) { el.answerKeysImportPreview.textContent = err.message || "فائل پڑھنے میں مسئلہ ہوا۔"; }
+    }
+    if (el.answerKeysImportFile) el.answerKeysImportFile.addEventListener("change", refreshAnswerKeysImportPreview);
+    if (el.answerKeysImportMode) el.answerKeysImportMode.addEventListener("change", refreshAnswerKeysImportPreview);
+    if (el.answerKeysImportSubmitBtn) el.answerKeysImportSubmitBtn.addEventListener("click", () => {
+      if (!answerKeysImportPreview || !answerKeysImportText) return;
+      const p = answerKeysImportPreview;
+      const confirmText = p.mode === "partial"
+        ? `صرف ${p.fresh.length} نئی Answer Keys شامل ہوں گی۔ ${p.duplicates.length} پہلے سے موجود IDs skip ہوں گی اور محفوظ رہیں گی۔ کیا جاری رکھیں؟`
+        : `Master فائل کی ${p.count} keys اپڈیٹ ہوں گی۔ ${p.duplicates.length} موجودہ IDs کی values replace ہوں گی؛ فائل میں نہ ہونے والی IDs حذف نہیں ہوں گی۔ کیا جاری رکھیں؟`;
+      openActionConfirmModal("Confirm Answer Keys Update", confirmText, async () => {
+        el.answerKeysImportSubmitBtn.disabled = true; el.answerKeysImportStatus.textContent = "Updating…";
+        try {
+          if (!state.isOwner || !ensureOnlineOrWarn()) throw new Error("اجازت یا انٹرنیٹ دستیاب نہیں۔");
+          const keys = parseImportJson(answerKeysImportText, "Answer Keys"); const updates = {};
+          let added = 0, updated = 0, skipped = 0;
+          Object.entries(keys).forEach(([id, value]) => {
+            const exists = Object.prototype.hasOwnProperty.call(state.answerKeys || {}, id);
+            if (p.mode === "partial" && exists) { skipped++; return; }
+            updates[`answerKeys/${id}`] = value.trim().toUpperCase();
+            if (exists) updated++; else added++;
+          });
+          if (Object.keys(updates).length) await db.ref().update(updates);
+          const msg = `Answer Keys مکمل: ${added} نئی شامل، ${updated} موجودہ اپڈیٹ، ${skipped} duplicate IDs محفوظ رکھ کر skip کی گئیں۔`;
+          el.answerKeysImportStatus.textContent = msg; showToast(msg);
+          el.answerKeysImportFile.value = ""; answerKeysImportText = ""; answerKeysImportPreview = null;
+          el.answerKeysImportPreview.textContent = "Answer Keys فائل منتخب کریں۔";
+        } catch (err) { el.answerKeysImportStatus.textContent = err.message || "Update ناکام ہوا۔"; showToast(el.answerKeysImportStatus.textContent); }
+        finally { el.answerKeysImportSubmitBtn.disabled = false; }
+      });
+    });
 
     async function saveAdminEditedQuestion() {
       if (!state.isOwner || !state.editingQuestionId) return;
@@ -2970,17 +3022,20 @@
 
       el.saveAdminEditQuestionBtn.disabled = true;
       try {
+        // Questions created before the group split live at questions/<qid>;
+        // questions imported into a group live at questions/<group>/<qid>.
+        const qBasePath = existing._group ? `questions/${existing._group}/${qid}` : `questions/${qid}`;
         const qUpdates = {
-          [`questions/${qid}/question`]: nextEnText,
-          [`questions/${qid}/question_ur`]: nextUrText || null,
-          [`questions/${qid}/options`]: serializedEnOptions,
-          [`questions/${qid}/options_ur`]: nextUrOpts.length > 0 ? serializedUrOptions : null,
-          [`questions/${qid}/explanation`]: nextExpEn || null,
-          [`questions/${qid}/explanation_ur`]: nextExpUr || null,
-          [`questions/${qid}/isActive`]: nextIsActive
+          [`${qBasePath}/question`]: nextEnText,
+          [`${qBasePath}/question_ur`]: nextUrText || null,
+          [`${qBasePath}/options`]: serializedEnOptions,
+          [`${qBasePath}/options_ur`]: nextUrOpts.length > 0 ? serializedUrOptions : null,
+          [`${qBasePath}/explanation`]: nextExpEn || null,
+          [`${qBasePath}/explanation_ur`]: nextExpUr || null,
+          [`${qBasePath}/isActive`]: nextIsActive
         };
         if (existing.text !== undefined) {
-          qUpdates[`questions/${qid}/text`] = nextEnText;
+          qUpdates[`${qBasePath}/text`] = nextEnText;
         }
         if (state.editingReportId) {
           qUpdates[`questionReports/${state.editingReportId}/status`] = "resolved";
@@ -3370,7 +3425,55 @@
       business: "Business",
       technology: "Technology",
       transportation: "Transportation",
-      law: "Law"
+      law: "Law",
+      islamic_history: "Islamic History",
+      pakistan: "Pakistan Studies"
+    };
+
+    // Which Firebase "questions" folder (group) each categoryId belongs to.
+    // Used to sanity-check bulk imports and to label questions with no
+    // explicit group. When a brand-new category is created, decide its group
+    // in chat first, then add one line here.
+    const CATEGORY_ID_TO_GROUP = {
+      islamic: "group1_islamiat_pakistan_currentaffairs",
+      islamic_history: "group1_islamiat_pakistan_currentaffairs",
+      pakistan: "group1_islamiat_pakistan_currentaffairs",
+      current_affair: "group1_islamiat_pakistan_currentaffairs",
+      civics_government: "group1_islamiat_pakistan_currentaffairs",
+      history: "group1_islamiat_pakistan_currentaffairs",
+
+      science: "group2_science_math_space",
+      math_logic: "group2_science_math_space",
+      space_astronomy: "group2_science_math_space",
+      environment_ecology: "group2_science_math_space",
+      agriculture: "group2_science_math_space",
+      inventions_discoveries: "group2_science_math_space",
+
+      computer: "group3_computer_business_law",
+      technology: "group3_computer_business_law",
+      business: "group3_computer_business_law",
+      economics_finance: "group3_computer_business_law",
+      transportation: "group3_computer_business_law",
+      law: "group3_computer_business_law",
+
+      literature: "group4_arts_language_mythology",
+      arts_music: "group4_arts_language_mythology",
+      language_grammar: "group4_arts_language_mythology",
+      psychology_sociology: "group4_arts_language_mythology",
+      mythology: "group4_arts_language_mythology",
+      general: "group4_arts_language_mythology",
+
+      geography: "group5_geography_sports_health",
+      sports: "group5_geography_sports_health",
+      health: "group5_geography_sports_health"
+    };
+
+    const QUESTION_GROUP_LABELS = {
+      group1_islamiat_pakistan_currentaffairs: "Group 1 — Islamiat / Pakistan / Current Affairs",
+      group2_science_math_space: "Group 2 — Science / Math / Space",
+      group3_computer_business_law: "Group 3 — Computer / Business / Law",
+      group4_arts_language_mythology: "Group 4 — Arts / Language / Mythology",
+      group5_geography_sports_health: "Group 5 — Geography / Sports / Health"
     };
 
     function categoryIdToDisplayName(categoryId) {
@@ -4639,7 +4742,9 @@
           const nextActive = btn.getAttribute("data-next-active") === "true";
           if (!qid) return;
           try {
-            await db.ref(`questions/${qid}/isActive`).set(nextActive);
+            const q = getQuestionById(qid);
+            const qBasePath = q && q._group ? `questions/${q._group}/${qid}` : `questions/${qid}`;
+            await db.ref(`${qBasePath}/isActive`).set(nextActive);
             showToast(nextActive ? "Question enabled." : "Question disabled and hidden from players.");
           } catch (err) {
             console.error("Failed to toggle question active status:", err);
@@ -5292,14 +5397,30 @@
         if (!val) {
           state.questions = [];
         } else if (Array.isArray(val)) {
+          // Legacy flat array shape (questions/<index>): no group folders.
           state.questions = val
             .map((item, idx) => (item ? { id: item.id || String(idx), ...item } : null))
             .filter(Boolean);
         } else {
-          state.questions = Object.entries(val).map(([id, item]) => ({
-            id,
-            ...(item || {})
-          }));
+          // Each top-level child is either:
+          //  a) a group folder, e.g. questions/group1_.../<qid> -> question data, or
+          //  b) (legacy) a question directly under questions/<qid>.
+          // Detect by shape: a question record has a "question" (or "text") field.
+          const flattened = [];
+          Object.entries(val).forEach(([key, value]) => {
+            if (!value || typeof value !== "object") return;
+            const looksLikeQuestion = typeof value.question === "string" || typeof value.text === "string";
+            if (looksLikeQuestion) {
+              flattened.push({ id: key, ...value });
+            } else {
+              const groupName = key;
+              Object.entries(value).forEach(([qid, qdata]) => {
+                if (!qdata || typeof qdata !== "object") return;
+                flattened.push({ id: qid, _group: groupName, ...qdata });
+              });
+            }
+          });
+          state.questions = flattened;
         }
         updateBadges();
         if (!state.isOwner && !state.session) {
