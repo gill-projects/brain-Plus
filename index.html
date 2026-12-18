@@ -1453,9 +1453,18 @@
                 </select>
               </div>
 
-              <button id="homeStartGameBtn" class="btn-primary home-play-btn" type="button" aria-label="Start a 10-question quiz from a random category">
-                Play Quiz
-              </button>
+              <div id="homePracticeNote" class="list-row-meta hidden" style="margin-bottom:12px;color:var(--warning-text);font-weight:600;">
+                Note: Practice Mode has no timer and does not award credits.
+              </div>
+
+              <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                <button id="homeStartGameBtn" class="btn-primary home-play-btn" type="button" aria-label="Start a 10-question quiz from a random category">
+                  Play Quiz
+                </button>
+                <button id="homeDailyChallengeBtn" class="btn-secondary home-play-btn" type="button" aria-label="Start today's 5-question Daily Challenge">
+                  Daily Challenge (5 Qs)
+                </button>
+              </div>
 
               <div style="margin-top:14px;">
                 <span id="playerStatsSummary" class="badge badge-info">Sessions: 0 • Best Accuracy: 0%</span>
@@ -1486,7 +1495,7 @@
               <option value="timed">Timed Mode (30s per question)</option>
               <option value="practice">Practice Mode (No timer)</option>
             </select>
-            <span class="list-row-meta">Practice Mode lets you play any category with no timer.</span>
+            <span class="list-row-meta">Practice Mode lets you play any category with no timer (no credits awarded).</span>
           </div>
 
           <div class="mode-bar" style="gap: 12px;">
@@ -1607,7 +1616,10 @@
               <h2 class="section-title">Account &amp; About</h2>
               <p class="section-desc">Manage display theme, account details, credit issue reports, privacy policy, data deletion, and sign out.</p>
             </div>
-            <button id="aboutDarkModeToggleBtn" class="btn-ghost btn-sm" type="button" aria-label="Toggle dark mode" aria-pressed="false" title="Toggle dark mode">🌙 Dark Mode</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="aboutSoundToggleBtn" class="btn-ghost btn-sm" type="button" aria-label="Toggle sound effects" aria-pressed="true" title="Toggle sound effects">🔊 Sound On</button>
+              <button id="aboutDarkModeToggleBtn" class="btn-ghost btn-sm" type="button" aria-label="Toggle dark mode" aria-pressed="false" title="Toggle dark mode">🌙 Dark Mode</button>
+            </div>
           </div>
 
           <div class="list-row" style="margin-bottom:16px;">
@@ -1725,6 +1737,20 @@
             <div id="adminSubmissionsList" class="list-stack"></div>
           </div>
 
+          <!-- Admin Backup Export -->
+          <div class="admin-box-card" aria-label="Export backup data">
+            <div class="admin-box-header" style="margin-bottom:0;padding-bottom:0;border-bottom:none;">
+              <div>
+                <div class="admin-box-title">Backup &amp; Export (JSON)</div>
+                <div class="list-row-meta">Download a JSON snapshot of questions, answer keys, users, and credits.</div>
+              </div>
+              <div class="admin-actions">
+                <button id="exportQuestionsJsonBtn" class="btn-secondary btn-sm" type="button">Export Questions + Keys</button>
+                <button id="exportFullBackupBtn" class="btn-ghost btn-sm" type="button">Export Full Backup</button>
+              </div>
+            </div>
+          </div>
+
           <!-- Admin Bulk Import: Questions JSON + Answer Keys JSON -->
           <div class="admin-box-card" aria-label="Bulk import questions and answer keys from JSON">
             <div class="admin-box-header">
@@ -1811,6 +1837,16 @@
               style="flex: 1; min-width: 200px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13px;"
             />
             <button id="clearUserSearchBtn" class="btn-ghost btn-sm" type="button">Reset</button>
+          </div>
+
+          <div class="admin-box-card" aria-label="Top 10 Leaderboard">
+            <div class="admin-box-header" style="margin-bottom:10px;padding-bottom:8px;">
+              <div>
+                <div class="admin-box-title">Top 10 Leaderboard (By Credits)</div>
+                <div class="list-row-meta">Highest-scoring players excluding the owner account.</div>
+              </div>
+            </div>
+            <div id="adminLeaderboardList" class="list-stack"></div>
           </div>
 
           <div id="adminUsersList" class="list-stack"></div>
@@ -2128,7 +2164,13 @@
     };
 
     const el = {
+      aboutSoundToggleBtn: document.getElementById("aboutSoundToggleBtn"),
       aboutDarkModeToggleBtn: document.getElementById("aboutDarkModeToggleBtn"),
+      homeDailyChallengeBtn: document.getElementById("homeDailyChallengeBtn"),
+      homePracticeNote: document.getElementById("homePracticeNote"),
+      exportQuestionsJsonBtn: document.getElementById("exportQuestionsJsonBtn"),
+      exportFullBackupBtn: document.getElementById("exportFullBackupBtn"),
+      adminLeaderboardList: document.getElementById("adminLeaderboardList"),
       offlineBanner: document.getElementById("offlineBanner"),
       topbarAuthArea: document.getElementById("topbarAuthArea"),
       streakBadge: document.getElementById("streakBadge"),
@@ -2396,6 +2438,41 @@
 
     let lastDialogTrigger = null;
 
+    let soundEnabled = (() => {
+      try {
+        return localStorage.getItem("insightplay-sound") !== "off";
+      } catch (err) {
+        return true;
+      }
+    })();
+
+    function syncSoundButton() {
+      if (!el.aboutSoundToggleBtn) return;
+      el.aboutSoundToggleBtn.textContent = soundEnabled ? "🔊 Sound On" : "🔇 Sound Off";
+      el.aboutSoundToggleBtn.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+    }
+
+    function playTone(freq = 520, duration = 0.08, type = "sine", volume = 0.05) {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = volume;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+        setTimeout(() => ctx.close().catch(() => {}), Math.ceil(duration * 1000) + 120);
+      } catch (err) {
+        // Ignore audio errors if blocked by browser autoplay policy
+      }
+    }
+
     function syncDarkModeButton() {
       if (!el.aboutDarkModeToggleBtn) return;
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
@@ -2422,6 +2499,7 @@
       const val = state.sessionMode === "practice" ? "practice" : "timed";
       if (el.sessionModeSelect) el.sessionModeSelect.value = val;
       if (el.homeModeSelect) el.homeModeSelect.value = val;
+      if (el.homePracticeNote) el.homePracticeNote.classList.toggle("hidden", val !== "practice");
     }
 
     function syncOfflineBanner() {
@@ -2673,6 +2751,8 @@
 
       let qCount = 0;
       let kCount = 0;
+      let newCount = 0;
+      let overwrittenCount = 0;
       const updates = {};
 
       if (questionsJsonStr && questionsJsonStr.trim()) {
@@ -2685,10 +2765,18 @@
         if (typeof parsedQ !== "object" || Array.isArray(parsedQ) || parsedQ === null) {
           throw new Error("Questions JSON must be an object mapping question ID to question data.");
         }
+        const existingIds = new Set((state.questions || []).map((item) => item.id));
         Object.entries(parsedQ).forEach(([qid, q]) => {
           if (!qid || !q || typeof q !== "object" || !q.question || !q.options) {
             throw new Error(`Question "${qid}" must include at least "question" and "options".`);
           }
+          const enLen = normalizeOptionsToArray(q.options).length;
+          const urLen = normalizeOptionsToArray(q.options_ur).length;
+          if (urLen > 0 && urLen !== enLen) {
+            throw new Error(`Question "${qid}" has ${urLen} Urdu option(s) but ${enLen} English option(s).`);
+          }
+          if (existingIds.has(qid)) overwrittenCount++;
+          else newCount++;
           updates[`questions/${qid}`] = q;
           qCount++;
         });
@@ -2715,7 +2803,8 @@
       }
 
       await db.ref().update(updates);
-      return { ok: true, message: `Imported ${qCount} question(s) and ${kCount} answer key(s).` };
+      const dupNote = qCount > 0 ? ` (${newCount} new, ${overwrittenCount} overwritten)` : "";
+      return { ok: true, message: `Imported ${qCount} question(s)${dupNote} and ${kCount} answer key(s).` };
     }
 
     if (el.bulkImportSubmitBtn) {
@@ -3235,6 +3324,37 @@
       });
     }
 
+    function startDailyChallenge() {
+      const activeQs = state.questions.filter((q) => isQuestionActive(q));
+      if (activeQs.length === 0) {
+        showToast("No active questions available for Daily Challenge.");
+        return;
+      }
+      const dayKey = getDayKey(0);
+      let seed = 0;
+      for (let i = 0; i < dayKey.length; i++) {
+        seed = (seed * 31 + dayKey.charCodeAt(i)) >>> 0;
+      }
+      const ordered = activeQs.slice().sort((a, b) => String(a.id).localeCompare(String(b.id)));
+      const picks = [];
+      const used = new Set();
+      const target = Math.min(5, ordered.length);
+      let idx = seed;
+      while (picks.length < target && used.size < ordered.length) {
+        idx = (idx * 1664525 + 1013904223) >>> 0;
+        const pick = ordered[idx % ordered.length];
+        if (!used.has(pick.id)) {
+          used.add(pick.id);
+          picks.push(pick);
+        }
+      }
+      startSession({
+        mode: "new",
+        title: `Daily Challenge (${dayKey})`,
+        questions: picks
+      });
+    }
+
     function getUnsolvedQuestionIds() {
       const uq = state.userData.unresolvedQuestions || {};
       return Object.keys(uq).filter((qid) => Boolean(uq[qid]) && isQuestionActive(getQuestionById(qid)));
@@ -3695,6 +3815,9 @@
       timerEl.setAttribute("aria-label", `Time remaining ${t} seconds`);
       timerEl.classList.toggle("urgent", t <= 5);
       const announcement = document.getElementById("timerAnnouncement");
+      if ([5, 4, 3, 2, 1].includes(t)) {
+        playTone(760, 0.05, "square", 0.02);
+      }
       if (announcement && [10, 5, 3, 2, 1].includes(t)) {
         announcement.textContent = t === 1 ? "One second remaining." : `${t} seconds remaining.`;
       }
@@ -3762,6 +3885,11 @@
               <button id="qLangUrBtn" type="button" class="${isUrLang ? "btn-primary" : "btn-ghost"} btn-sm" aria-pressed="${isUrLang ? "true" : "false"}">UR</button>
             </div>
           </div>
+
+          <div class="progress-track" aria-hidden="true" style="margin-top:0;margin-bottom:14px;">
+            <div class="progress-fill" style="width:${Math.round(((s.index + 1) / Math.max(1, s.questions.length)) * 100)}%;"></div>
+          </div>
+          ${!s.timed ? `<div class="list-row-meta" style="margin-bottom:10px;color:var(--warning-text);font-weight:600;">Practice Mode: No timer — credits are not awarded for Practice submissions.</div>` : ""}
 
           <h2 id="currentQuestionText" class="question-text ${useUrduRtl ? "urdu-q" : ""}" dir="${useUrduRtl ? "rtl" : "auto"}" tabindex="-1">${escapeHtml(displayQuestion || "Untitled Question")}</h2>
 
@@ -3851,10 +3979,13 @@
       document.getElementById("endSessionEarlyBtn").addEventListener("click", () => {
         const remaining = Math.max(0, s.questions.length - (s.index + (s.submittedCurrent ? 1 : 0)));
         if (remaining > 0) {
-          const ok = window.confirm(
-            `End session early? ${remaining} remaining question${remaining === 1 ? "" : "s"} will not be submitted in this session.`
+          openActionConfirmModal(
+            "End Session Early?",
+            `${remaining} remaining question${remaining === 1 ? "" : "s"} will not be submitted in this session.`,
+            () => finishSession(),
+            false
           );
-          if (!ok) return;
+          return;
         }
         finishSession();
       });
@@ -3878,6 +4009,7 @@
             otherBtn.disabled = true;
           });
 
+          playTone(540, 0.07, "sine", 0.04);
           handleSubmitAnswer(q);
         });
       });
@@ -4105,6 +4237,9 @@
           ${getSessionEndExtraHtml(s)}
 
           <div class="session-footer">
+            <button id="shareSessionResultBtn" class="btn-secondary" type="button">
+              Copy / Share Result
+            </button>
             <button id="backToQuizzesBtn" class="btn-primary" type="button">
               Back to Home
             </button>
@@ -4114,6 +4249,27 @@
 
       const summaryHeading = document.getElementById("sessionSummaryHeading");
       if (summaryHeading) summaryHeading.focus();
+      playTone(660, 0.14, "triangle", 0.05);
+      const shareBtn = document.getElementById("shareSessionResultBtn");
+      if (shareBtn) {
+        shareBtn.addEventListener("click", async () => {
+          const shareText = `InsightPlay Result (${s.title}): Answered ${s.answeredCount}/${s.questions.length}, Timed Out: ${s.timedOutCount}, Bookmarked: ${s.bookmarkedInSessionCount || 0}.`;
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: "InsightPlay Quiz Result", text: shareText });
+              return;
+            } catch (err) {}
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            try {
+              await navigator.clipboard.writeText(shareText);
+              showToast("Result copied to clipboard!");
+              return;
+            } catch (err) {}
+          }
+          showToast(shareText);
+        });
+      }
       document.getElementById("backToQuizzesBtn").addEventListener("click", () => {
         state.session = null;
         switchTab("home");
@@ -4526,11 +4682,15 @@
           if (!claimId || !uid) return;
           btn.disabled = true;
           try {
-            const creditRef = db.ref(`userCredits/${uid}`);
-            const tx = await creditRef.transaction((curr) => Number(curr || 0) + CREDIT_REWARD);
-            const newTotal = Number(tx.snapshot.val() || 0);
+            const legacySnap = await db.ref(`userCredits/${uid}`).once("value");
+            const legacyTotal = Number(legacySnap.val() || 0);
+            const tx = await db.ref(`userData/${uid}/creditTotal`).transaction((curr) => {
+              const base = (curr !== null && curr !== undefined && Number.isFinite(Number(curr))) ? Number(curr) : legacyTotal;
+              return base + CREDIT_REWARD;
+            }, undefined, false);
+            const newTotal = Number(tx.snapshot.val() || legacyTotal + CREDIT_REWARD);
             await db.ref().update({
-              [`userData/${uid}/creditTotal`]: newTotal,
+              [`userCredits/${uid}`]: newTotal,
               [`creditClaims/${claimId}/status`]: "resolved",
               [`creditClaims/${claimId}/resolutionNote`]: `Granted +${CREDIT_REWARD} credits`,
               [`creditClaims/${claimId}/resolvedAt`]: firebase.database.ServerValue.TIMESTAMP
@@ -4783,6 +4943,22 @@
       renderAdminCreditClaimsBox();
 
       const users = getAllUsersSummary();
+      if (el.adminLeaderboardList) {
+        const top10 = buildLeaderboard(users, OWNER_UID).slice(0, 10);
+        if (top10.length === 0) {
+          el.adminLeaderboardList.innerHTML = `<div class="empty-state">No ranked players yet.</div>`;
+        } else {
+          el.adminLeaderboardList.innerHTML = top10.map((u, idx) => `
+            <div class="list-row">
+              <div>
+                <div class="list-row-title">#${idx + 1} ${escapeHtml(u.name)}</div>
+                <div class="list-row-meta">Streak: ${u.streakDays}d • Credited: ${u.creditedCount}</div>
+              </div>
+              <span class="badge badge-success">${u.credits} Credits</span>
+            </div>
+          `).join("");
+        }
+      }
       if (users.length === 0) {
         el.adminUsersList.innerHTML = `<div class="empty-state">No player activity recorded yet.</div>`;
         return;
@@ -4833,30 +5009,36 @@
       });
     }
 
-    async function deleteTargetUserRecord(targetUid, displayName) {
+    function deleteTargetUserRecord(targetUid, displayName) {
       if (!state.isOwner || !targetUid) return;
-      const confirmed = window.confirm(
-        `Delete all quiz data and credits for "${displayName}" (${targetUid})? This cannot be undone.`
-      );
-      if (!confirmed) return;
+      openActionConfirmModal(
+        "Delete User Data",
+        `Delete all quiz data, credits, submissions, reports and claims for "${displayName}" (${targetUid})? This cannot be undone.`,
+        async () => {
+          try {
+            const updates = {};
+            updates[`userData/${targetUid}`] = null;
+            updates[`userCredits/${targetUid}`] = null;
 
-      try {
-        const updates = {};
-        updates[`userData/${targetUid}`] = null;
-        updates[`userCredits/${targetUid}`] = null;
+            Object.entries(state.submissions || {}).forEach(([subId, sub]) => {
+              if (sub && sub.uid === targetUid) updates[`submissions/${subId}`] = null;
+            });
+            Object.entries(state.questionReports || {}).forEach(([repId, rep]) => {
+              if (rep && rep.reportedByUid === targetUid) updates[`questionReports/${repId}`] = null;
+            });
+            Object.entries(state.creditClaims || {}).forEach(([claimId, claim]) => {
+              if (claim && claim.uid === targetUid) updates[`creditClaims/${claimId}`] = null;
+            });
 
-        Object.entries(state.submissions || {}).forEach(([subId, sub]) => {
-          if (sub && sub.uid === targetUid) {
-            updates[`submissions/${subId}`] = null;
+            await db.ref().update(updates);
+            showToast(`Deleted profile, credits and related records for ${displayName}.`);
+          } catch (err) {
+            console.error("Failed to delete user record:", err);
+            showToast("Could not delete user data.");
           }
-        });
-
-        await db.ref().update(updates);
-        showToast(`Deleted profile, credits and ${Object.keys(updates).filter((path) => path.startsWith("submissions/")).length} submission(s) for ${displayName}.`);
-      } catch (err) {
-        console.error("Failed to delete user record:", err);
-        showToast("Could not delete user data.");
-      }
+        },
+        false
+      );
     }
 
     async function creditSubmission(item) {
@@ -5081,6 +5263,50 @@
 
     if (el.homeStartGameBtn) {
       el.homeStartGameBtn.addEventListener("click", startRandomCategoryGame);
+    }
+    if (el.homeDailyChallengeBtn) {
+      el.homeDailyChallengeBtn.addEventListener("click", startDailyChallenge);
+    }
+    function downloadJsonBackup(filename, dataObj) {
+      const blob = new Blob([JSON.stringify(dataObj, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    if (el.exportQuestionsJsonBtn) {
+      el.exportQuestionsJsonBtn.addEventListener("click", () => {
+        if (!state.isOwner) return;
+        const qMap = {};
+        (state.questions || []).forEach((q) => { qMap[q.id] = q; });
+        downloadJsonBackup(`insightplay-questions-${getDayKey(0)}.json`, {
+          exportedAt: new Date().toISOString(),
+          questions: qMap,
+          answerKeys: state.answerKeys || {}
+        });
+        showToast("Questions & answer keys exported as JSON.");
+      });
+    }
+    if (el.exportFullBackupBtn) {
+      el.exportFullBackupBtn.addEventListener("click", () => {
+        if (!state.isOwner) return;
+        const qMap = {};
+        (state.questions || []).forEach((q) => { qMap[q.id] = q; });
+        downloadJsonBackup(`insightplay-full-backup-${getDayKey(0)}.json`, {
+          exportedAt: new Date().toISOString(),
+          questions: qMap,
+          answerKeys: state.answerKeys || {},
+          userData: state.allUsersData || {},
+          userCredits: state.allUsersCredits || {},
+          questionReports: state.questionReports || {},
+          creditClaims: state.creditClaims || {}
+        });
+        showToast("Full backup exported as JSON.");
+      });
     }
 
     if (el.homeModeSelect) {
@@ -5316,12 +5542,18 @@
       state.session = null;
       el.confirmDeleteMyDataBtn.disabled = true;
       try {
-        const ownSubsSnap = await db.ref("submissions").orderByChild("uid").equalTo(uid).once("value");
+        const [ownSubsSnap, ownReportsSnap, ownClaimsSnap] = await Promise.all([
+          db.ref("submissions").orderByChild("uid").equalTo(uid).once("value"),
+          db.ref("questionReports").orderByChild("reportedByUid").equalTo(uid).once("value").catch(() => null),
+          db.ref("creditClaims").orderByChild("uid").equalTo(uid).once("value").catch(() => null)
+        ]);
         const updates = {
           [`userData/${uid}`]: null,
           [`userCredits/${uid}`]: null
         };
         ownSubsSnap.forEach((child) => { updates[`submissions/${child.key}`] = null; });
+        if (ownReportsSnap) ownReportsSnap.forEach((child) => { updates[`questionReports/${child.key}`] = null; });
+        if (ownClaimsSnap) ownClaimsSnap.forEach((child) => { updates[`creditClaims/${child.key}`] = null; });
         await db.ref().update(updates);
         state.dataDeletedThisSession = true;
         state.userData = {
@@ -5540,6 +5772,18 @@
 
     syncOfflineBanner();
     syncSessionModeSelectors();
+
+    if (el.aboutSoundToggleBtn) {
+      syncSoundButton();
+      el.aboutSoundToggleBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        try {
+          localStorage.setItem("insightplay-sound", soundEnabled ? "on" : "off");
+        } catch (err) {}
+        syncSoundButton();
+        if (soundEnabled) playTone(560, 0.08, "sine", 0.04);
+      });
+    }
 
     if (el.aboutDarkModeToggleBtn) {
       syncDarkModeButton();
