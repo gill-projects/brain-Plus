@@ -1725,6 +1725,24 @@
             <div id="adminSubmissionsList" class="list-stack"></div>
           </div>
 
+          <!-- Admin Bulk Import: Questions JSON + Answer Keys JSON -->
+          <div class="admin-box-card" aria-label="Bulk import questions and answer keys from JSON">
+            <div class="admin-box-header">
+              <div>
+                <div class="admin-box-title">Bulk Import (Questions + Answer Keys JSON)</div>
+                <div class="list-row-meta">Paste a questions object (ID → question data) and/or an answer-keys object (ID → letter). Existing IDs will be overwritten; new IDs will be added.</div>
+              </div>
+            </div>
+            <div class="list-row-meta" style="font-weight:700;color:var(--text);margin-top:8px;">Questions JSON (optional)</div>
+            <textarea id="bulkImportQuestionsInput" rows="6" placeholder='{"g216": {"categoryId": "geography", "isActive": true, "question": "...", "options": {"a":"...","b":"...","c":"...","d":"..."}, "question_ur": "...", "options_ur": {"a":"...","b":"...","c":"...","d":"..."}}}' style="width:100%; padding:8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 12px; font-family: monospace;"></textarea>
+            <div class="list-row-meta" style="font-weight:700;color:var(--text);margin-top:8px;">Answer Keys JSON (optional)</div>
+            <textarea id="bulkImportAnswerKeysInput" rows="3" placeholder='{"g216": "b"}' style="width:100%; padding:8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 12px; font-family: monospace;"></textarea>
+            <div class="mode-bar" style="gap: 10px; margin-top: 10px;">
+              <button id="bulkImportSubmitBtn" class="btn-primary btn-sm" type="button">Import</button>
+              <span id="bulkImportStatus" class="list-row-meta"></span>
+            </div>
+          </div>
+
           <!-- Admin Question Bank Filter & Search -->
           <div class="admin-box-card" aria-label="Question bank search and filter">
             <div class="admin-box-header">
@@ -1854,6 +1872,20 @@
       <div id="infoModalBody" class="modal-body" tabindex="0"></div>
       <div class="modal-footer">
         <button id="closeInfoModalFooterBtn" class="btn-secondary btn-sm" type="button" aria-label="Close information dialog">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Confirm/Alert Modal (replaces window.confirm / window.alert) -->
+  <div id="actionConfirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-dialog small">
+      <div class="modal-header">
+        <h2 id="confirmModalTitle" class="modal-title">Confirm</h2>
+      </div>
+      <div id="confirmModalMessage" class="modal-body" tabindex="0"></div>
+      <div class="modal-footer">
+        <button id="confirmModalCancel" class="btn-secondary btn-sm" type="button">Cancel</button>
+        <button id="confirmModalOk" class="btn-primary btn-sm" type="button">OK</button>
       </div>
     </div>
   </div>
@@ -2170,6 +2202,10 @@
       adminReportFilterSelect: document.getElementById("adminReportFilterSelect"),
       adminReportedQuestionsList: document.getElementById("adminReportedQuestionsList"),
       adminQuestionBankSummary: document.getElementById("adminQuestionBankSummary"),
+      bulkImportQuestionsInput: document.getElementById("bulkImportQuestionsInput"),
+      bulkImportAnswerKeysInput: document.getElementById("bulkImportAnswerKeysInput"),
+      bulkImportSubmitBtn: document.getElementById("bulkImportSubmitBtn"),
+      bulkImportStatus: document.getElementById("bulkImportStatus"),
       adminQBankSearchInput: document.getElementById("adminQBankSearchInput"),
       adminQBankFilterSelect: document.getElementById("adminQBankFilterSelect"),
       adminQuestionBankList: document.getElementById("adminQuestionBankList"),
@@ -2197,6 +2233,11 @@
       toggleModalLangBtn: document.getElementById("toggleModalLangBtn"),
       closeInfoModalBtn: document.getElementById("closeInfoModalBtn"),
       closeInfoModalFooterBtn: document.getElementById("closeInfoModalFooterBtn"),
+      actionConfirmModal: document.getElementById("actionConfirmModal"),
+      confirmModalTitle: document.getElementById("confirmModalTitle"),
+      confirmModalMessage: document.getElementById("confirmModalMessage"),
+      confirmModalCancel: document.getElementById("confirmModalCancel"),
+      confirmModalOk: document.getElementById("confirmModalOk"),
       reportQuestionModal: document.getElementById("reportQuestionModal"),
       closeReportQuestionXBtn: document.getElementById("closeReportQuestionXBtn"),
       reportQuestionPreview: document.getElementById("reportQuestionPreview"),
@@ -2412,6 +2453,50 @@
       if (lastDialogTrigger && typeof lastDialogTrigger.focus === "function") lastDialogTrigger.focus();
     }
 
+    let pendingConfirmAction = null;
+
+    function openActionConfirmModal(title, message, onConfirm, alertOnly = false) {
+      if (!el.actionConfirmModal) return;
+      lastDialogTrigger = document.activeElement;
+      el.confirmModalTitle.textContent = title;
+      el.confirmModalMessage.textContent = message;
+      el.confirmModalCancel.classList.toggle("hidden", alertOnly);
+      pendingConfirmAction = typeof onConfirm === "function" ? onConfirm : null;
+      el.actionConfirmModal.classList.add("open");
+      el.confirmModalOk.focus();
+    }
+
+    function closeActionConfirmModal() {
+      if (!el.actionConfirmModal) return;
+      el.actionConfirmModal.classList.remove("open");
+      pendingConfirmAction = null;
+      if (lastDialogTrigger && typeof lastDialogTrigger.focus === "function") lastDialogTrigger.focus();
+    }
+
+    if (el.confirmModalCancel) el.confirmModalCancel.addEventListener("click", closeActionConfirmModal);
+    if (el.confirmModalOk) {
+      el.confirmModalOk.addEventListener("click", () => {
+        const action = pendingConfirmAction;
+        closeActionConfirmModal();
+        if (typeof action === "function") action();
+      });
+    }
+
+    function ensureOnlineOrWarn() {
+      const isOnline = navigator.onLine;
+      if (el.offlineBanner) el.offlineBanner.classList.toggle("hidden", isOnline);
+      if (!isOnline) {
+        openActionConfirmModal(
+          "No Internet Connection",
+          "You're currently offline. Please check your connection and try again.",
+          null,
+          true
+        );
+        return false;
+      }
+      return true;
+    }
+
     function renderInfoModal() {
       const data = POLICY_CONTENT[state.modalDoc][state.modalLang];
       const isUrdu = state.modalLang === "ur";
@@ -2580,6 +2665,83 @@
       if (lastDialogTrigger && typeof lastDialogTrigger.focus === "function") {
         lastDialogTrigger.focus();
       }
+    }
+
+    async function importQuestionsAndAnswerKeysFromJson(questionsJsonStr, answerKeysJsonStr) {
+      if (!state.isOwner) return { ok: false, message: "Not authorized." };
+      if (!ensureOnlineOrWarn()) return { ok: false, message: "Offline." };
+
+      let qCount = 0;
+      let kCount = 0;
+      const updates = {};
+
+      if (questionsJsonStr && questionsJsonStr.trim()) {
+        let parsedQ;
+        try {
+          parsedQ = JSON.parse(questionsJsonStr.trim());
+        } catch (err) {
+          throw new Error("Questions JSON is not valid JSON.");
+        }
+        if (typeof parsedQ !== "object" || Array.isArray(parsedQ) || parsedQ === null) {
+          throw new Error("Questions JSON must be an object mapping question ID to question data.");
+        }
+        Object.entries(parsedQ).forEach(([qid, q]) => {
+          if (!qid || !q || typeof q !== "object" || !q.question || !q.options) {
+            throw new Error(`Question "${qid}" must include at least "question" and "options".`);
+          }
+          updates[`questions/${qid}`] = q;
+          qCount++;
+        });
+      }
+
+      if (answerKeysJsonStr && answerKeysJsonStr.trim()) {
+        let parsedK;
+        try {
+          parsedK = JSON.parse(answerKeysJsonStr.trim());
+        } catch (err) {
+          throw new Error("Answer Keys JSON is not valid JSON.");
+        }
+        if (typeof parsedK !== "object" || Array.isArray(parsedK) || parsedK === null) {
+          throw new Error("Answer Keys JSON must be an object mapping question ID to the correct letter.");
+        }
+        Object.entries(parsedK).forEach(([qid, keyVal]) => {
+          updates[`answerKeys/${qid}`] = keyVal;
+          kCount++;
+        });
+      }
+
+      if (qCount === 0 && kCount === 0) {
+        return { ok: false, message: "Nothing to import — paste at least one JSON object." };
+      }
+
+      await db.ref().update(updates);
+      return { ok: true, message: `Imported ${qCount} question(s) and ${kCount} answer key(s).` };
+    }
+
+    if (el.bulkImportSubmitBtn) {
+      el.bulkImportSubmitBtn.addEventListener("click", async () => {
+        el.bulkImportSubmitBtn.disabled = true;
+        if (el.bulkImportStatus) el.bulkImportStatus.textContent = "Importing…";
+        try {
+          const result = await importQuestionsAndAnswerKeysFromJson(
+            el.bulkImportQuestionsInput ? el.bulkImportQuestionsInput.value : "",
+            el.bulkImportAnswerKeysInput ? el.bulkImportAnswerKeysInput.value : ""
+          );
+          if (el.bulkImportStatus) el.bulkImportStatus.textContent = result.message;
+          if (result.ok) {
+            showToast(result.message);
+            if (el.bulkImportQuestionsInput) el.bulkImportQuestionsInput.value = "";
+            if (el.bulkImportAnswerKeysInput) el.bulkImportAnswerKeysInput.value = "";
+          }
+        } catch (err) {
+          console.error("Bulk import failed:", err);
+          const msg = err && err.message ? err.message : "Import failed.";
+          if (el.bulkImportStatus) el.bulkImportStatus.textContent = msg;
+          showToast(msg);
+        } finally {
+          el.bulkImportSubmitBtn.disabled = false;
+        }
+      });
     }
 
     async function saveAdminEditedQuestion() {
@@ -2752,10 +2914,18 @@
 
     function getQuestionExplanation(q) {
       if (!q) return "";
-      if (state.questionLang === "ur" && q.explanation_ur) {
-        return q.explanation_ur;
+      const en = (q.explanation || "").trim();
+      const ur = (q.explanation_ur || "").trim();
+
+      if (state.questionLang === "ur") {
+        if (ur) return ur;
+        if (en) return `${en} (Urdu explanation not available, showing English)`;
+        return "";
       }
-      return q.explanation || "";
+
+      if (en) return en;
+      if (ur) return `${ur} (English explanation unavailable, showing Urdu)`;
+      return "";
     }
 
     function getQuestionOptions(q) {
@@ -3100,6 +3270,27 @@
       return Object.entries(raw)
         .map(([claimId, data]) => ({ claimId, ...(data || {}) }))
         .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    }
+
+    // Generic helper: filter a list of {id, text, status, bookmarked, ...} items by category/status and a search query.
+    function filterProgressItems(items, { category = "all", query = "" } = {}) {
+      const q = query.trim().toLowerCase();
+      return (items || []).filter((item) => {
+        const catMatch =
+          category === "all" ||
+          (category === "bookmarked" && Boolean(item.bookmarked)) ||
+          item.status === category;
+        const textMatch = !q || String(item.text || "").toLowerCase().includes(q) || String(item.id || "").toLowerCase().includes(q);
+        return catMatch && textMatch;
+      });
+    }
+
+    // Generic helper: sort users by credits (descending) for a leaderboard view, excluding the owner account.
+    function buildLeaderboard(usersList, ownerUid) {
+      return (usersList || [])
+        .filter((u) => u.uid !== ownerUid)
+        .slice()
+        .sort((a, b) => (Number(b.credits) || 0) - (Number(a.credits) || 0));
     }
 
     function getAllUsersSummary() {
@@ -3702,6 +3893,7 @@
     async function handleSubmitAnswer(question) {
       const s = state.session;
       if (!s || s.submittedCurrent || !s.selectedOption || !state.user || s.submissionInFlight) return;
+      if (!ensureOnlineOrWarn()) return;
 
       clearTimer();
       s.submittedCurrent = true;
@@ -5208,6 +5400,14 @@
       }
     });
 
+    async function resetNativeGoogleSignIn() {
+      if (typeof window.resetNativeGoogleSignIn === "function") {
+        await window.resetNativeGoogleSignIn();
+      } else if (window.AndroidBridge && typeof window.AndroidBridge.signOutGoogle === "function") {
+        window.AndroidBridge.signOutGoogle();
+      }
+    }
+
     el.signOutBtn.addEventListener("click", async () => {
       clearTimer();
       clearHeartbeat();
@@ -5217,6 +5417,7 @@
           await touchUserPresence(state.user, "signed out");
         }
         await auth.signOut();
+        await resetNativeGoogleSignIn();
       } catch (err) {
         console.error("Sign-out error:", err);
       }
@@ -5287,6 +5488,7 @@
         : el.reportQuestionModal.classList.contains("open") ? el.reportQuestionModal
         : el.reportCreditModal.classList.contains("open") ? el.reportCreditModal
         : el.adminEditQuestionModal.classList.contains("open") ? el.adminEditQuestionModal
+        : el.actionConfirmModal && el.actionConfirmModal.classList.contains("open") ? el.actionConfirmModal
         : el.infoModalBackdrop.classList.contains("open") ? el.infoModalBackdrop : null;
 
       if (e.key === "Tab" && activeModal) {
@@ -5304,6 +5506,7 @@
         if (el.reportQuestionModal.classList.contains("open")) closeReportQuestionModal();
         closeReportCreditModal();
         closeAdminEditQuestionModal();
+        closeActionConfirmModal();
         return;
       }
 
