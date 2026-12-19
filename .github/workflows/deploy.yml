@@ -7,8 +7,9 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: cloudflare/wrangler-action@v3
+      - uses: actions/checkout@v6
+      - uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.g_bilal6 }}
           accountId: ${{ secrets.g_bilal7 }}
+          wranglerVersion: "4"
