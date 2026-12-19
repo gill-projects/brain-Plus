@@ -1,0 +1,7 @@
+name = "gill92"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "Quiz_app"
+id = "5170058141654bba801c2b3487f5148a"
